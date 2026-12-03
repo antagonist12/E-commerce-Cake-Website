@@ -1,0 +1,55 @@
+import { cva } from "class-variance-authority"
+
+import { defineStyles } from "@/lib/utils/defineStyles"
+
+/*
+ * Keys without a suffix are the mobile (base) styles. Keys ending in "Desktop" hold the `lg:`
+ * overrides. The component joins them with cn(base, desktop).
+ */
+export const styles = defineStyles({
+  root: cva("z-20 w-full text-primary-foreground transition-colors duration-300", {
+    variants: {
+      // overlay: fixed on top of the hero (Home). inline: sticky and takes up its own space.
+      position: {
+        overlay: "fixed inset-x-0 top-0",
+        inline: "sticky top-0",
+      },
+      variant: {
+        transparent: "bg-transparent",
+        solid: "bg-primary",
+      },
+    },
+  }),
+
+  // Figma "Mobile/header": 64px tall, padding 14px 16px.
+  inner: "mx-auto flex h-16 max-w-page items-center justify-between px-4 py-3.5",
+  // Figma "MASTER NAVBAR": 72px tall, padding 12px 40px.
+  innerDesktop: "lg:h-18 lg:px-10 lg:py-3",
+
+  logoLink: "shrink-0",
+  logo: "h-9 w-auto",
+  logoDesktop: "lg:h-12",
+
+  menu: "flex items-center gap-4",
+  menuDesktop: "lg:gap-6",
+
+  // Show or hide an item per screen size.
+  desktopOnly: "hidden lg:block",
+  mobileOnly: "flex lg:hidden",
+
+  cartButton: "cursor-pointer text-xs font-bold uppercase transition-opacity hover:opacity-80",
+
+  // ── Desktop links (SHOP, GROUP ORDER, FAQ • CART, ACCOUNT) ─────────────────────────────
+  desktopLink: "text-xs font-bold uppercase transition-opacity hover:opacity-80",
+  separator: "text-xs font-bold",
+
+  // ── Mobile menu (hamburger + side panel) ──────────────────────────────────────────────
+  // Figma "Mobile/header" shows a 24px hamburger icon next to CART.
+  mobileMenuTrigger: "flex size-6 cursor-pointer items-center justify-center",
+  mobileMenuIcon: "size-6",
+  // No open-menu frame in Figma: a green side panel that matches the navbar.
+  mobileMenuPanel: "w-full border-none bg-primary px-4 pt-20 text-primary-foreground sm:max-w-sm",
+  mobileMenuTitle: "sr-only",
+  mobileMenuLinks: "flex flex-col gap-6",
+  mobileMenuLink: "text-base font-bold uppercase transition-opacity hover:opacity-80",
+})

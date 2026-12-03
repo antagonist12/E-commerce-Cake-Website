@@ -18,6 +18,7 @@
 :root {
   /* Palette (Figma color styles) */
   --army-green: #3f4b1f;
+  --army-green-dark: #2f3916;
   --raisin-black: #211d1f;
   --philippine-brown: #661419;
   --white: #ffffff;
@@ -27,17 +28,42 @@
   --price: var(--philippine-brown); /* prices and cake size numbers */
   --option-border: color-mix(in oklab, var(--charcoal) 60%, transparent); /* size option, default */
   --option-border-selected: var(--army-green); /* size option, selected (2px) */
+  --divider: color-mix(in oklab, var(--raisin-black) 40%, transparent); /* solid section lines */
+  --breadcrumb: var(--army-green-dark); /* breadcrumb bar under the navbar */
+  --card-border: color-mix(
+    in oklab,
+    var(--charcoal) 15%,
+    transparent
+  ); /* product card outline (not in Figma) */
+
+  /* Semantic: footer (dark surface) */
+  --footer: var(--raisin-black);
+  --footer-foreground: var(--white);
+  --footer-muted: color-mix(in oklab, var(--white) 60%, transparent); /* column headings, labels */
+  --footer-border: color-mix(in oklab, var(--white) 20%, transparent); /* divider above copyright */
+
+  /* Page background: cream paper texture (Figma layer "BG", 20% opacity baked into the image) */
+  --page-texture: url("/images/paper-texture.jpg");
 }
 
 @theme inline {
   --color-price: var(--price);
   --color-option-border: var(--option-border);
+  --color-card-border: var(--card-border);
   --color-option-border-selected: var(--option-border-selected);
+  --color-divider: var(--divider);
+  --color-breadcrumb: var(--breadcrumb);
+  --color-footer: var(--footer);
+  --color-footer-foreground: var(--footer-foreground);
+  --color-footer-muted: var(--footer-muted);
+  --color-footer-border: var(--footer-border);
+  --container-page: 1440px; /* Figma desktop frame width, used as `max-w-page` */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-montserrat); /* main font */
   --font-heading: var(--font-montserrat); /* headings are Montserrat bold, uppercase */
   --font-display: var(--font-rozha-one); /* prices and size numbers */
+  --font-note: var(--font-eb-garamond); /* small italic notes, use with `italic` */
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -155,6 +181,9 @@
   }
   body {
     @apply bg-background text-foreground;
+    background-image: var(--page-texture);
+    background-position: top center;
+    background-size: 100% auto;
   }
   html {
     @apply font-sans;

@@ -2,13 +2,29 @@
 
 Agreed rules for this project. Change them only after agreeing first.
 
-## 1. One component = one folder
+## 1. What goes where
+
+| Folder                | What                                                                                       |
+| --------------------- | ------------------------------------------------------------------------------------------ |
+| `src/components/`     | Only components used in more than one place or on every page (Navbar, Footer, ProductCard) |
+| `src/components/ui/`  | shadcn components (see 5)                                                                  |
+| `src/screens/<Name>/` | One page. Sections used only on that page are written inside the screen file               |
+| `src/config/site.ts`  | Site-wide data: navbar links, footer columns, contact, copyright, `NavLink` type           |
+
+- A section used on one page only stays in that screen file (as JSX, or a small function in the
+  same file when that reads better). No `sections/` folder. Move it to `src/components/` only
+  once a second page needs it.
+- No `*.constants.ts` files. Static page content (copy, image paths) is written directly in the
+  screen file. Site-wide data goes in `src/config/site.ts`.
+- Placeholder data must be clearly marked `PLACEHOLDER` with a note on what replaces it.
+
+A shared component gets its own folder:
 
 ```
-src/components/ProductCard/
-  ProductCard.tsx          markup and layout only
-  ProductCard.styles.ts    Tailwind classes for this component
-  ProductCard.utils.ts     only if the component needs its own helpers
+src/components/Navbar/
+  Navbar.tsx          markup and layout only
+  Navbar.styles.ts    Tailwind classes for this component
+  Navbar.utils.ts     helpers or hooks for this component only (never inside the .tsx file)
 ```
 
 - No `index.ts`. Import the file directly:
@@ -71,12 +87,34 @@ export function ProductCard({ title, price, isSelected }: ProductCardProps) {
   sort the classes (Prettier skips plain objects) and lets TypeScript check the values.
 - To merge classes from props, use `cn(styles.root, className)` from `@/lib/utils`.
 
-## 3. Screens compose components
+### Mobile and desktop styles in separate keys
+
+Mobile is the base. Desktop overrides (`lg:`, 1024px and up) go in a second key ending in
+`Desktop`, and the component joins both with `cn()`. This way you can see at a glance which
+classes are for mobile and which are for desktop.
+
+```ts
+export const styles = defineStyles({
+  // Mobile: left 16, 40px from the bottom, 20/28.
+  headline: "absolute bottom-10 left-4 text-xl leading-7 font-bold uppercase",
+  // Desktop: top 556, 186px from the right, 30/40.
+  headlineDesktop: "lg:top-[556px] lg:right-[186px] lg:bottom-auto lg:left-auto lg:text-3xl",
+})
+```
+
+```tsx
+<h1 className={cn(styles.headline, styles.headlineDesktop)}>...</h1>
+```
+
+Elements shown on one screen size only get a `MobileOnly` / `DesktopOnly` suffix
+(`cakesShopButtonMobileOnly: "flex ... lg:hidden"`).
+
+## 3. Screens hold the page
 
 ```
 src/screens/HomeScreen/
-  HomeScreen.tsx          the "canvas" that arranges components for one page
-  HomeScreen.styles.ts    optional, same rules as components
+  HomeScreen.tsx          the whole page: its sections, static content and placeholder data
+  HomeScreen.styles.ts    styles for all sections, grouped per section with comments
 ```
 
 ## 4. Route files stay thin
@@ -106,13 +144,28 @@ pattern. Small fixes inside a file are fine; note them in the commit message.
 | Styles object                          | always `styles` | `export const styles = defineStyles({...})` |
 | Helpers in `lib/`                      | camelCase       | `lib/utils/formatPrice.ts`                  |
 
-## 7. Colors and fonts only through tokens
+## 7. Props get a named type
+
+Never write the props type inline. Declare a named type `<ComponentName>Props` right above
+the component (above its doc comment), and destructure the props:
+
+```tsx
+type SignatureCakesSectionProps = {
+  products: ProductCardProps[]
+}
+
+function SignatureCakesSection({ products }: SignatureCakesSectionProps) {
+```
+
+Export the type only when another file needs it (e.g. `ProductCardProps`).
+
+## 8. Colors and fonts only through tokens
 
 Use semantic tokens from `src/app/globals.css`: `bg-primary`, `text-foreground`, `text-price`,
 `font-display`, and so on. No hex values or arbitrary colors (`bg-[#3F4B1F]`) in components.
 Need a new color? Add a token in `globals.css` first. See `docs/DESIGN.md` for the full list.
 
-## 8. Formatting
+## 9. Formatting
 
 Run `npm run format` before committing. `npm run format:check`, `npm run lint` and
 `npm run build` must pass.

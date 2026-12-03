@@ -16,39 +16,42 @@ Next.js (App Router, >= 15), TypeScript, Tailwind CSS, shadcn/ui (Radix base), P
 ```
 src/
   app/                 routes (pages and layouts)
-  screens/             one folder per page: HomeScreen/HomeScreen.tsx composes components
-  components/          one folder per component: ProductCard/ProductCard.tsx (+ .styles.ts)
+  screens/             one folder per page: HomeScreen/HomeScreen.tsx holds the page and its sections
+  components/          shared components only: ProductCard/ProductCard.tsx (+ .styles.ts)
     ui/                shadcn/ui primitives (generated, edit with care)
   lib/
     api/               API client, response types, error handling
     utils/             small shared helpers (cn, defineStyles, formatting)
-  config/              app-wide constants (env, site info)
+  config/              site-wide data (site.ts: nav links, footer, copyright)
 docs/                  plan, decisions, design reference, code conventions
 ```
 
-Code rules (folder per component, `.styles.ts`, thin `page.tsx`, tokens only):
+Code rules (what goes where, `.styles.ts`, thin `page.tsx`, tokens only):
 see [CONVENTIONS.md](CONVENTIONS.md). Design values: see [DESIGN.md](DESIGN.md).
 
 ## Phases
 
-| #   | Phase                    | Scope                                                                           | Status |
-| --- | ------------------------ | ------------------------------------------------------------------------------- | ------ |
-| 0   | Setup                    | Next.js, Tailwind, shadcn/ui, Prettier, folders, env, this plan                 | Done   |
-| 1   | Foundation: API + layout | API client with rate-limit handling, types, errors, header, footer, root layout | Todo   |
-| 2   | Home                     | Home page sections from Figma                                                   | Todo   |
-| 3   | Shop                     | Product listing, filters, sorting, pagination                                   | Todo   |
-| 4   | Product detail           | Gallery, variants, quantity, add to cart                                        | Todo   |
-| 5   | Cart drawer              | Sheet-based cart, update and remove items, totals                               | Todo   |
-| 6   | Auth                     | Login, register, session handling                                               | Todo   |
-| 7   | Delivery + checkout      | Delivery date and time, address, order summary, checkout                        | Todo   |
-| 8   | Polish                   | Mobile and tablet layouts, accessibility, loading and empty states              | Todo   |
-| 9   | Deploy + README          | Deploy, README with setup and decisions                                         | Todo   |
+| #   | Phase                            | Scope                                                                                                                                                                                                                                                                                                                                                                   | Status      |
+| --- | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| 0   | Setup                            | Next.js, Tailwind, shadcn/ui, Prettier, folders, env, this plan                                                                                                                                                                                                                                                                                                         | Done        |
+| 1   | Home layout                      | Navbar, footer, page background, all Home sections as static UI with placeholder data, responsive (no API calls)                                                                                                                                                                                                                                                        | In progress |
+| 2   | Shop layout (dummy)              | Title, price note, product grid (2 columns mobile, 4 desktop) with placeholder data (no API calls)                                                                                                                                                                                                                                                                      | In progress |
+| 3   | Product detail layout (dummy)    | `/products/[handle]`: breadcrumb, photo, size options, cake wording and greeting card, terms, sticky quantity bar, with placeholder data (no API calls)                                                                                                                                                                                                                 | In progress |
+| 4   | Cart drawer layout (dummy)       | Cart panel opened from the navbar CART (right on desktop, full screen from the bottom on mobile): lines, edit quantity and notes (Edit Cart), remove, subtotal. Local cart state (`CartProvider` + `useCart()`): Add to Cart on the product page adds the line (same product, size and notes add up) and opens the panel. Placeholder starting items, no API, not saved | In progress |
+| 5   | Delivery layout (dummy)          | From CHOOSE DELIVERY TIME in the cart panel: delivery date (calendar, no past days), time slot, phone number (checked), PROCEED TO CHECKOUT (does nothing yet). Local state (`DeliveryProvider` + `useDelivery()`), placeholder time slots, no API                                                                                                                      | In progress |
+| 6   | Home + Shop + Product detail API | `config/api.ts`, thin `apiFetch` with retry on 429, services for Home, Shop and Product detail, fetch in server components with cache                                                                                                                                                                                                                                   | Todo        |
+| 7   | Cart state (API)                 | Sync the local cart with the API cart, keep it between visits                                                                                                                                                                                                                                                                                                           | Todo        |
+| 8   | Auth                             | Login, register, session handling                                                                                                                                                                                                                                                                                                                                       | Todo        |
+| 9   | Delivery + checkout              | Delivery time slots from the API, address, order summary, checkout                                                                                                                                                                                                                                                                                                      | Todo        |
+| 10  | Polish                           | Accessibility, loading and empty states, final responsive check                                                                                                                                                                                                                                                                                                         | Todo        |
+| 11  | Deploy + README                  | Deploy, README with setup and decisions                                                                                                                                                                                                                                                                                                                                 | Todo        |
 
 ## Decisions
 
 - **Prices are shown exactly as in the design.** A value like "900" means thousands of rupiah; we do not reformat it.
 - **Group Order, FAQ and Account** are placeholder links only. No pages behind them.
 - **"Out of stock"** means the product variant has `availableForSale: false`.
-- **Rate limit:** the API is strict (about 3 requests per 1 to 10 seconds). The API client in phase 1 must handle this (caching, retry with backoff on 429).
-- **GitHub repo** is created after the phases are done. Until then, git is local only.
+- **Rate limit:** the API is strict (about 3 requests per 1 to 10 seconds). The API client in phase 6 must handle this (caching, retry with backoff on 429).
+- **Workflow:** one GitHub issue, one branch (e.g. `feat/1-home-layout`). Banyu builds and leaves the changes uncommitted, Sekar reviews, then Adit reviews. Adit commits, rebases and merges.
+- **Figma is the reference, not a pixel-perfect spec.** Desktop follows it closely; smaller screens are made responsive by us.
 - **Design tokens** (colors, fonts) live in `src/app/globals.css`. Full Figma reference (typography, layout) is in `docs/DESIGN.md`.
