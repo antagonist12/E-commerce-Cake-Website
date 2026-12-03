@@ -1,0 +1,68 @@
+/**
+ * Site-wide content used by the Navbar (incl. its mobile menu) and Footer.
+ * Page-specific content lives in that page's screen file instead.
+ */
+
+export type NavLink = {
+  label: string
+  href: string
+}
+
+export type FooterLink = NavLink & {
+  /** Small muted prefix shown before the link, e.g. "WA." or "E.". */
+  prefix?: string
+}
+
+export type FooterColumn = {
+  heading: string
+  links: FooterLink[]
+}
+
+/** Navbar links left of the separator dot (Figma: SHOP, GROUP ORDER, FAQ). */
+export const NAV_LINKS: NavLink[] = [
+  { label: "Shop", href: "/shop" },
+  { label: "Group Order", href: "#" }, // placeholder: no page planned
+  { label: "FAQ", href: "#" }, // placeholder: no page planned
+]
+
+/** Navbar link right of the cart (Figma: ACCOUNT). */
+export const ACCOUNT_LINK: NavLink = { label: "Account", href: "#" } // placeholder: no page planned
+
+/**
+ * Footer content, copied from Figma. Labels are written exactly as designed
+ * (most are uppercase, "WhatsApp" is not), so no CSS text-transform is applied.
+ */
+export const FOOTER_COLUMNS: FooterColumn[] = [
+  {
+    heading: "Union Bakery",
+    links: [
+      { label: "SHOP", href: "/shop" },
+      { label: "GROUP ORDER", href: "#" },
+      { label: "FAQ", href: "#" },
+    ],
+  },
+  {
+    heading: "Get in Touch",
+    links: [
+      { prefix: "WA.", label: "(+62)882 1157 3980", href: "tel:+6288211573980" },
+      { prefix: "E.", label: "BAKERY@UNIONJKT.COM", href: "mailto:bakery@unionjkt.com" },
+    ],
+  },
+  {
+    heading: "Connect With Us",
+    links: [
+      { label: "@UNIONJKT", href: "#" },
+      { label: "@UNION.SBY", href: "#" },
+      { label: "WhatsApp", href: "#" },
+    ],
+  },
+  {
+    heading: "Links",
+    links: [
+      { label: "TERMS OF SERVICE", href: "#" },
+      { label: "PRIVACY POLICY", href: "#" },
+    ],
+  },
+]
+
+export const COPYRIGHT_TEXT = "© 2024 The Union Group. All rights reserved.  Site by Antikode."
