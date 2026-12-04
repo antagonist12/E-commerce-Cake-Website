@@ -24,7 +24,12 @@ export const styles = defineStyles({
   root: "mx-auto flex w-full max-w-page flex-col",
   // Desktop: photo 708px wide on the left, 64px gap, info 628px wide, 40px from the right.
   rootDesktop: "lg:grid lg:grid-cols-[708fr_628fr] lg:gap-16 lg:pr-10",
+  // self-start: the photo keeps its own square height instead of stretching to the height of the
+  // info column. Mobile: full width right under the breadcrumb, no space above (unchanged).
   imageWrapper: "relative aspect-square w-full self-start",
+  // Desktop: 64px from the top, the same as the info column (`detailsDesktop` pt-16), so the top
+  // of the photo lines up with the first thing on the right (the badge, or the title).
+  imageWrapperDesktop: "lg:mt-16",
   image: "object-cover",
   // Mobile: 24px below the photo, 16px from the sides. Desktop: 64px from the top.
   details: "flex flex-col px-4 pt-6",
@@ -34,7 +39,9 @@ export const styles = defineStyles({
   // Figma: badge with a notch cut into its right end, 12/12 medium, padding 6px 8px.
   badge:
     "self-start bg-primary py-1.5 pr-4 pl-2 text-xs leading-3 font-medium text-primary-foreground uppercase [clip-path:polygon(0_0,100%_0,calc(100%-8px)_50%,100%_100%,0_100%)]",
-  titleRow: "mt-6 flex items-baseline justify-between gap-4",
+  // first:mt-0: with no badge above it, the title is the first item and starts at the top of the
+  // column, level with the top of the photo.
+  titleRow: "mt-6 flex items-baseline justify-between gap-4 first:mt-0",
   titleRowDesktop: "lg:mt-8",
   // Mobile 22/28, desktop 24/32 (Montserrat bold, uppercase).
   title: "text-[22px] leading-7 font-bold uppercase",
@@ -42,6 +49,8 @@ export const styles = defineStyles({
   // Mobile 24, desktop 30/32 (Rozha One).
   price: "shrink-0 font-display text-2xl text-price",
   priceDesktop: "lg:text-3xl lg:leading-8",
+  // "*Only available in Surabaya" under the title and price (same look as on the product card).
+  note: "mt-1 font-note text-sm text-foreground/50 italic",
   description: "mt-2 text-sm text-foreground/70",
 
   // ── Lines between sections ────────────────────────────────────────────────────────────
@@ -82,4 +91,27 @@ export const styles = defineStyles({
   // Figma button: Montserrat bold 14/20 uppercase, padding 14px 24px, 48px tall
   // (Button primary, cta-lg).
   addToCartButton: "shrink-0",
+
+  // ── Loading skeleton ──────────────────────────────────────────────────────────────────
+  // Grey shapes in the same places as the real parts, so the page does not jump when the
+  // product arrives. Heights follow the real text line heights.
+  // Product name in the breadcrumb: a light line, because the default grey does not show on the
+  // dark green bar.
+  skeletonBreadcrumbName: "h-3 w-32 bg-primary-foreground/30",
+  // The photo box: square from its own width (aspect-square), so it is exactly the size of the
+  // real photo and never stretches to the height of the info column.
+  skeletonImage: "aspect-square w-full rounded-none",
+  skeletonBadge: "h-6 w-24 rounded-none",
+  skeletonTitle: "h-7 w-2/3",
+  skeletonPrice: "h-7 w-16",
+  skeletonLines: "mt-2 flex flex-col gap-2",
+  skeletonLineFull: "h-4 w-full",
+  skeletonLineShort: "h-4 w-3/4",
+  skeletonLabel: "h-5 w-32",
+  // Cake size options: two rows of 80px boxes on mobile (2 columns), one row on desktop.
+  skeletonSizes: "mt-2 h-44 w-full rounded-none",
+  skeletonSizesDesktop: "lg:mt-3 lg:h-20",
+  // Same height as a NoteField row: label, hint, 16px above and below.
+  skeletonNoteRow: "flex flex-col gap-2 py-4",
+  skeletonHint: "h-4 w-48",
 })

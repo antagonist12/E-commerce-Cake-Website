@@ -20,7 +20,7 @@ antikode-cake-shop/
    │   ├─ globals.css           design tokens (colors, fonts) + Tailwind
    │   ├─ page.tsx              /                  → <HomeScreen />
    │   ├─ shop/page.tsx         /shop              → <ShopScreen />
-   │   ├─ products/[handle]/    /products/:handle  → <ProductDetailScreen />
+   │   ├─ products/[handle]/    /products/:handle  → <ProductDetailScreen params />; not-found.tsx → <ProductNotFoundScreen />
    │   ├─ login/page.tsx        /login             → <LoginScreen />
    │   └─ register/page.tsx     /register          → <RegisterScreen />
    │
@@ -28,9 +28,10 @@ antikode-cake-shop/
    │   ├─ HomeScreen/           hero, signature cakes, brand story, group order
    │   ├─ ShopScreen/           title + product grid (products from the API)
    │   ├─ ProductDetailScreen/
-   │   │   ├─ ProductDetailScreen.tsx   (server) breadcrumb, photo, info, terms
-   │   │   ├─ ProductPurchaseForm.tsx   (client) size, notes, quantity, Add to Cart
-   │   │   └─ ProductDetailScreen.utils.ts
+   │   │   ├─ ProductDetailScreen.tsx   (server) getProduct + skeleton + error popup; breadcrumb, photo, info, terms
+   │   │   ├─ ProductPurchaseForm.tsx   (client) size, notes, quantity, Add to Cart / Out of Stock
+   │   │   └─ ProductDetailScreen.utils.ts   splitSizeLabel, hasSizeChoice
+   │   ├─ ProductNotFoundScreen/  "Product not found" + BACK TO SHOP
    │   ├─ LoginScreen/          LoginScreen (server) + LoginForm (client)
    │   └─ RegisterScreen/       RegisterScreen (server) + RegisterForm (client)
    │
@@ -57,14 +58,14 @@ antikode-cake-shop/
    │   │   ├─ client.ts           apiFetch(path): base URL, JSON, throws ApiError(status, message). Shared
    │   │   ├─ debug.ts            TEMP (testing only): DEBUG_API switch, fakes slow / 429 / 500. Remove before commit
    │   │   └─ products/           one folder per domain
-   │   │       ├─ products.ts           getProducts() (cached) + mapper API → ProductSummary
+   │   │       ├─ products.ts           getProducts() + getProduct(handle) (cached) + mappers → ProductSummary / Product
    │   │       └─ products.response.ts  raw API response shapes (used only inside lib/api)
-   │   ├─ product/              product.types.ts (ProductSummary, Product, ProductVariant, ProductImage), product.utils.ts (withDemoBadges)
+   │   ├─ product/              product.types.ts (ProductSummary, Product, ProductVariant, ProductImage)
    │   ├─ cart/                 cart.types.ts (CartLine), notes.utils.ts (note limits, getNoteStatus, toSavedNote)
    │   ├─ delivery/             delivery.types.ts (DeliveryTimeSlot), delivery.utils.ts (dates, phone check)
    │   ├─ auth/validation.utils.ts   email and password rules
    │   ├─ price.ts              formatPrice(1100) → "1.100"
-   │   ├─ mock/                 dummy data not yet from the API (Product detail product, cart, delivery slots)
+   │   ├─ mock/                 dummy data not yet from the API (cart, delivery slots) + demo-labels.ts (demo badges/notes per handle)
    │   └─ utils/                cn() to merge classes, defineStyles()
    │
    └─ config/site.ts          navbar links, footer columns, copyright
@@ -102,8 +103,10 @@ Example: `/products/red-velvet-cake`.
 1. Next.js matches the URL to `app/products/[handle]/page.tsx` with `handle = "red-velvet-cake"`.
 2. `layout.tsx` renders the frame: `CartProvider` → `DeliveryProvider` → `Navbar`, `<main>`,
    `Footer`, `CartDrawer`.
-3. Inside `<main>`, `page.tsx` renders `<ProductDetailScreen />`.
-4. `ProductDetailScreen` (server) gets its data (now from `lib/mock`, later from `lib/api`) and
+3. Inside `<main>`, `page.tsx` renders `<ProductDetailScreen params={params} />`. `params` is a
+   Promise in Next 16; the screen awaits it inside `<Suspense>` (awaiting it outside would block
+   the whole page and fails `next build`).
+4. `ProductDetailScreen` (server) gets the product from the API (see "Product detail" in 5) and
    renders the breadcrumb, photo and info, with `<ProductPurchaseForm />` (client) inside.
 5. The browser receives finished HTML. Only the client parts are then hydrated to become interactive.
 
@@ -145,11 +148,35 @@ when you come back. Login and Register reset their forms on purpose when the pag
 4. On error: same `try/catch` + `connection()` + `ApiErrorDialog` as Home. The popup is portaled
    on top of the page, so after CLOSE the title stays and nothing is left where the grid was.
 
+**Product detail (`/products/:handle`)**
+
+1. `page.tsx` passes `params` (a Promise) to `ProductDetailScreen`. Its `generateMetadata` calls `getProduct(handle)` for the tab title "<Name> | Union Bakery"
+   ("Product not found | ..." when missing, a general title if the API fails). Identical `fetch`
+   calls in one render are shared, so this is one API request, not two.
+2. `ProductDetailScreen` puts `ProductDetailSection` in `<Suspense>`; the section awaits
+   `params` to get the handle. Until it is ready the user
+   sees `ProductDetailSkeleton`: the real breadcrumb links with a grey line for the name, a grey
+   square photo, and grey shapes for each part of the info column.
+3. `ProductDetailSection` calls `getProduct(handle)` (`"use cache"`, one copy per handle) →
+   `apiFetch("/product/<handle>")`. The mapper (`toProduct`) adds the handle from the URL (the
+   response has none), turns "850000.0" into 850 and "24" into "24 cm", sets `price` to the
+   lowest size price, and falls back to the placeholder photo and the product name as alt text.
+4. `data: null` → `getProduct` returns null → `notFound()` → `app/products/[handle]/not-found.tsx`
+   shows `ProductNotFoundScreen`. Because the page has already started streaming (the skeleton),
+   Next answers 200 with `<meta name="robots" content="noindex">` instead of a 404 status (Next
+   docs: with Cache Components a request-time 404 needs Proxy).
+5. API error → same `try/catch` + `connection()` + `ApiErrorDialog`; behind the popup only the
+   breadcrumb (HOME • SHOP) is shown.
+6. Otherwise the demo labels are added and `ProductPurchaseForm` renders. One "Default Title"
+   variant → no Cake Size block (`hasSizeChoice`), Add to Cart uses that variant. Every variant
+   sold out → the button reads OUT OF STOCK and is disabled.
+
 **Demo badges and notes (temporary data, not from the API)**
-The API sends no bestseller/seasonal and no "only in Surabaya" field yet. Each screen keeps a
-fixed list of badge positions (`SIGNATURE_DEMO_BADGES` on Home: 1, 3; `SHOP_DEMO_BADGES` on Shop)
-and `withDemoBadges` (`lib/product/product.utils.ts`) applies it after the API data arrives. A
-badge from the API always wins. Remove both once the API has the fields.
+The API sends no bestseller/seasonal and no "only in Surabaya" field yet. `lib/mock/demo-labels.ts`
+lists them per product handle, and `withDemoBadge` / `withDemoNote` add them after the API data
+arrives: Home adds badges only, Shop and Product detail add badges and notes. A label from the
+API always wins; a handle that is not listed is left as it is. Remove the file once the API has
+the fields.
 
 Because the result is cached, Home is built ahead of time (static) and refreshed at most once an
 hour; most visitors never trigger an API call.
@@ -177,8 +204,6 @@ Stored as numbers everywhere (`1100`). Formatted only when shown, with `formatPr
 
 ## 6. Next steps
 
-- Product detail moves from `lib/mock` to `lib/api` the same way (`getProduct(handle)`), reusing
-  `ApiErrorDialog`.
 - More services on the same `apiFetch`: `login()`, `register()`, and the cart calls. API data is
   mapped once to the domain types in `lib/<domain>/<domain>.types.ts`.
 - Store the login token, and make ACCOUNT reflect the logged-in state.

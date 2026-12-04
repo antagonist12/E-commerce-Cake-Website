@@ -11,7 +11,7 @@ Agreed rules for this project. Change them only after agreeing first.
 | `src/providers/`                     | Shared state: a Context plus its hook (`CartProvider` + `useCart()`, `DeliveryProvider`)                                  |
 | `src/screens/<Name>/`                | One page. Sections used only on that page are written inside the screen file                                              |
 | `src/config/site.ts`                 | Site-wide data: navbar links, footer columns, contact, copyright, `NavLink` type                                          |
-| `src/lib/mock/`                      | Dummy data not yet replaced by the API (Shop and Product detail products, starting cart, delivery slots)                  |
+| `src/lib/mock/`                      | Dummy data not yet replaced by the API (starting cart, delivery slots, demo badges/notes per product handle)              |
 | `src/lib/price.ts`                   | `formatPrice`: the only place a price number becomes text                                                                 |
 | `src/lib/<domain>/<domain>.types.ts` | Data shapes (domain types), e.g. `src/lib/product/product.types.ts` for `Product`                                         |
 | `src/lib/api/`                       | The only code that calls the API: `client.ts` (`apiFetch`, shared by all domains), plus one folder per domain (see below) |
@@ -24,7 +24,7 @@ Agreed rules for this project. Change them only after agreeing first.
 - Shared state (Context + hook) lives in `src/providers/<Name>/`, not in `components/`.
   `components/` is only for UI. A provider folder follows the same pattern
   (`CartProvider.tsx` + `CartProvider.utils.ts`).
-- Dummy data lives in `src/lib/mock/` (`products.ts`, `cart.ts`, `delivery.ts`), never as a const inside a
+- Dummy data lives in `src/lib/mock/` (`cart.ts`, `delivery.ts`, `demo-labels.ts`), never as a const inside a
   screen or provider. Each file starts with "Dummy data. Replaced by API data in the API phase."
   Small placeholders in the UI itself (a link to `#`) are marked `PLACEHOLDER` with a note.
 - Prices are numbers in thousands of rupiah (`1100`, not `"1.100"`). Format them only when

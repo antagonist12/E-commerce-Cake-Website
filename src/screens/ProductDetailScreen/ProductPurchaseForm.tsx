@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils"
 import { useCart } from "@/providers/CartProvider/CartProvider"
 
 import { styles } from "./ProductDetailScreen.styles"
-import { splitSizeLabel } from "./ProductDetailScreen.utils"
+import { hasSizeChoice, splitSizeLabel } from "./ProductDetailScreen.utils"
 
 type ProductPurchaseFormProps = {
   product: Product
@@ -42,7 +42,6 @@ export function ProductPurchaseForm({ product, children }: ProductPurchaseFormPr
   const [greetingCard, setGreetingCard] = useState<string | null>(null)
   const [quantity, setQuantity] = useState(1)
   const { addItem, openCart } = useCart()
-  const sizeLabelId = useId()
   const quantityLabelId = useId()
 
   // Undefined when the product has no variants at all.
@@ -54,6 +53,10 @@ export function ProductPurchaseForm({ product, children }: ProductPurchaseFormPr
     getNoteStatus(greetingCard, GREETING_CARD_MAX_LENGTH).isOverLimit
   // Only a size that is for sale can go into the cart (all sizes may be sold out, or none exist).
   const canAddToCart = selectedVariant?.availableForSale === true && !hasNoteOverLimit
+  // Every size sold out (or no sizes at all): the button says OUT OF STOCK instead.
+  const isSoldOut = product.variants.every((variant) => !variant.availableForSale)
+  // No sizes to pick (a single "Default Title" variant): hide the Cake Size block.
+  const showSizes = hasSizeChoice(product.variants)
 
   function handleAddToCart() {
     if (!selectedVariant || !canAddToCart) return
@@ -82,45 +85,21 @@ export function ProductPurchaseForm({ product, children }: ProductPurchaseFormPr
           {formatPrice(selectedVariant?.price ?? product.price)}
         </p>
       </div>
+      {product.note && <p className={styles.note}>{product.note}</p>}
       <p className={styles.description}>{product.description}</p>
 
       <hr className={styles.divider} />
 
-      <section className={cn(styles.sizeSection, styles.sizeSectionDesktop)}>
-        <h2 id={sizeLabelId} className={styles.sectionLabel}>
-          Cake Size
-        </h2>
-        <ToggleGroup
-          type="single"
-          variant="size-option"
-          size="option"
-          aria-labelledby={sizeLabelId}
-          value={selectedVariant?.id ?? ""}
-          // Clicking the size that is already picked would clear it; keep the current one.
-          onValueChange={(value) => {
-            if (value) setSelectedVariantId(value)
-          }}
-          className={cn(styles.sizeOptions, styles.sizeOptionsDesktop)}
-        >
-          {product.variants.map((variant) => {
-            const { value, unit } = splitSizeLabel(variant.title)
-
-            return (
-              <ToggleGroupItem
-                key={variant.id}
-                value={variant.id}
-                disabled={!variant.availableForSale}
-                aria-label={variant.title}
-              >
-                <span className={styles.sizeValue}>{value}</span>
-                {unit && <span className={styles.sizeUnit}>{unit}</span>}
-              </ToggleGroupItem>
-            )
-          })}
-        </ToggleGroup>
-      </section>
-
-      <hr className={styles.dashedDivider} />
+      {showSizes && (
+        <>
+          <SizeSection
+            variants={product.variants}
+            selectedVariantId={selectedVariant?.id}
+            onSelect={setSelectedVariantId}
+          />
+          <hr className={styles.dashedDivider} />
+        </>
+      )}
       <NoteField
         label="Add Cake Wording"
         maxLength={CAKE_WORDING_MAX_LENGTH}
@@ -153,9 +132,56 @@ export function ProductPurchaseForm({ product, children }: ProductPurchaseFormPr
           onClick={handleAddToCart}
           className={styles.addToCartButton}
         >
-          Add to Cart
+          {isSoldOut ? "Out of Stock" : "Add to Cart"}
         </Button>
       </div>
     </>
+  )
+}
+
+type SizeSectionProps = {
+  variants: ProductVariant[]
+  selectedVariantId: string | undefined
+  onSelect: (variantId: string) => void
+}
+
+/** "Cake Size" with one box per size. A sold-out size is faded and cannot be picked. */
+function SizeSection({ variants, selectedVariantId, onSelect }: SizeSectionProps) {
+  const sizeLabelId = useId()
+
+  return (
+    <section className={cn(styles.sizeSection, styles.sizeSectionDesktop)}>
+      <h2 id={sizeLabelId} className={styles.sectionLabel}>
+        Cake Size
+      </h2>
+      <ToggleGroup
+        type="single"
+        variant="size-option"
+        size="option"
+        aria-labelledby={sizeLabelId}
+        value={selectedVariantId ?? ""}
+        // Clicking the size that is already picked would clear it; keep the current one.
+        onValueChange={(value) => {
+          if (value) onSelect(value)
+        }}
+        className={cn(styles.sizeOptions, styles.sizeOptionsDesktop)}
+      >
+        {variants.map((variant) => {
+          const { value, unit } = splitSizeLabel(variant.title)
+
+          return (
+            <ToggleGroupItem
+              key={variant.id}
+              value={variant.id}
+              disabled={!variant.availableForSale}
+              aria-label={variant.title}
+            >
+              <span className={styles.sizeValue}>{value}</span>
+              {unit && <span className={styles.sizeUnit}>{unit}</span>}
+            </ToggleGroupItem>
+          )
+        })}
+      </ToggleGroup>
+    </section>
   )
 }

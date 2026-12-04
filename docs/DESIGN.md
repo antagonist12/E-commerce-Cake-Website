@@ -95,11 +95,13 @@ in the image's top-right corner with no folded corner (in Figma it sticks out pa
 which would cross the border).
 
 Demo badges and notes (not from the API, Adit's request, temporary): the API sends no
-bestseller/seasonal yet, so badges sit on fixed card positions so the design can be seen. Home
-(Signature Cakes): card 1 "Best Seller", card 3 "Seasonal". Shop: cards 1, 4, 8 "Best Seller"
-and 3, 6, 9 "Seasonal" (skipped when there are fewer products). Fixed, never random; a badge from
-the API wins; at most one per card. Shop also shows "*Only available in Surabaya" under the first
-2 products (as in Figma). Remove both once the API has these fields.
+bestseller/seasonal and no "only in Surabaya" field yet, so `lib/mock/demo-labels.ts` gives them
+to fixed product handles, and a product shows the same label on Home, Shop and its own page.
+"Best Seller": flash-sale-product-2, donuts, birthday-cake. "Seasonal":
+red-velvet-christmas-edition, red-velvet-pie, nutella-ferrero. "*Only available in Surabaya":
+flash-sale-product-2, flash-sale-product-1 (Shop and Product detail only; Home shows no notes).
+Never random; a label from the API wins; at most one badge per product. Remove once the API has
+these fields.
 
 Photos in `public/images/home/` are exported from Figma at 2x (for retina) and saved as JPG.
 
@@ -108,7 +110,7 @@ Photos in `public/images/home/` are exported from Figma at 2x (for retina) and s
 | Part          | Desktop                                                                   | Mobile                                             |
 | ------------- | ------------------------------------------------------------------------- | -------------------------------------------------- |
 | Breadcrumb    | 40px bar, `breadcrumb` color, 12/16 bold uppercase, padding 0 40px        | Same bar, padding 0 16px (not in Figma, see below) |
-| Photo         | 708 x 708 on the left                                                     | Full width, square                                 |
+| Photo         | 708 x 708 on the left, 64px from the top (level with the badge or title)  | Full width, square, right under the breadcrumb     |
 | Info column   | 628 wide, 64px gap from the photo, 40px from the right, 64px from the top | 16px from the sides, 24px below the photo          |
 | Badge         | Army green, notch cut into the right end, 12/12 medium, padding 6px 8px   | Same                                               |
 | Title / price | 24/32 bold uppercase / Rozha One 30                                       | 22/28 / Rozha One 24                               |
@@ -122,6 +124,24 @@ the size options and the two notes. A Figma note says the quantity bar is sticky
 Breadcrumb (not in Figma, Adit's request): shown on every screen size, not only desktop, and
 sticky right under the navbar (64px from the top on mobile, 72px on desktop), below the navbar
 and the mobile menu. A long product name is cut with "..." so the page never scrolls sideways.
+
+Surabaya note on this page: under the title and price, EB Garamond italic 14 at 50% black (same
+as on the product card).
+
+Loading skeleton: the breadcrumb links stay; the product name is a light line on the green bar.
+Grey `skeleton` shapes stand in for the photo (same square), badge, title and price, two
+description lines, the Cake Size options (one 80px row on desktop, two rows on mobile), the two
+note rows and the terms. The quantity bar is hidden while loading.
+
+Products without sizes (one "Default Title" variant from the API): no Cake Size block and no
+dashed line under it; the notes follow the solid line straight away.
+
+Out of stock: a sold-out size is faded (40%) and cannot be picked. When every size is sold out
+the button reads OUT OF STOCK and is disabled (the usual disabled button look).
+
+Product not found (not in Figma): centered on the page, title in the Shop title style ("Product
+not found"), one line of text at 70% black, then a primary BACK TO SHOP button (40px). Page
+spacing follows Shop.
 
 ## Cart (Figma "Add to Cart" and "Edit Cart")
 

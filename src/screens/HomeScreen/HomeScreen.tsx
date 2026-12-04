@@ -8,17 +8,14 @@ import { ProductCard, ProductCardSkeleton } from "@/components/ProductCard/Produ
 import { Button } from "@/components/ui/button"
 import { ApiError } from "@/lib/api/client"
 import { getProducts } from "@/lib/api/products/products"
+import { withDemoBadge } from "@/lib/mock/demo-labels"
 import type { ProductSummary } from "@/lib/product/product.types"
-import { withDemoBadges, type DemoBadges } from "@/lib/product/product.utils"
 import { cn } from "@/lib/utils"
 
 import { styles } from "./HomeScreen.styles"
 
 /** How many products "Our Signature Cakes" shows: the first ones, in the order the API sends. */
 const SIGNATURE_PRODUCT_COUNT = 3
-
-/** Demo badges: the API sends no bestseller/seasonal yet. Remove when it does. */
-const SIGNATURE_DEMO_BADGES: DemoBadges = { 1: "Best Seller", 3: "Seasonal" }
 
 /**
  * Home page: the sections from the Figma "Home" frame, top to bottom.
@@ -86,8 +83,10 @@ async function SignatureCakesSection() {
     return <ApiErrorDialog status={error instanceof ApiError ? error.status : undefined} />
   }
 
-  const signatureProducts = products.slice(0, SIGNATURE_PRODUCT_COUNT)
-  return <SignatureCakes products={withDemoBadges(signatureProducts, SIGNATURE_DEMO_BADGES)} />
+  // Demo badges until the API sends them (see lib/mock/demo-labels.ts). Home shows badges only,
+  // no notes, as in the Figma Home frame.
+  const signatureProducts = products.slice(0, SIGNATURE_PRODUCT_COUNT).map(withDemoBadge)
+  return <SignatureCakes products={signatureProducts} />
 }
 
 type SignatureCakesProps = {

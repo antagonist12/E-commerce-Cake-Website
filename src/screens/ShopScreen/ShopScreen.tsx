@@ -5,31 +5,14 @@ import { ApiErrorDialog } from "@/components/ApiErrorDialog/ApiErrorDialog"
 import { ProductCard, ProductCardSkeleton } from "@/components/ProductCard/ProductCard"
 import { ApiError } from "@/lib/api/client"
 import { getProducts } from "@/lib/api/products/products"
+import { withDemoBadge, withDemoNote } from "@/lib/mock/demo-labels"
 import type { ProductSummary } from "@/lib/product/product.types"
-import { withDemoBadges, type DemoBadges } from "@/lib/product/product.utils"
 import { cn } from "@/lib/utils"
 
 import { styles } from "./ShopScreen.styles"
 
 /** How many grey placeholder cards the grid shows while the products load (two desktop rows). */
 const SKELETON_CARD_COUNT = 8
-
-/** Demo badges: the API sends no bestseller/seasonal yet. Remove when it does. */
-const SHOP_DEMO_BADGES: DemoBadges = {
-  1: "Best Seller",
-  3: "Seasonal",
-  4: "Best Seller",
-  6: "Seasonal",
-  8: "Best Seller",
-  9: "Seasonal",
-}
-
-/**
- * Note under the first products, as in the Figma Shop frame. The API has no field for this yet,
- * so it is set here by hand on the first `SURABAYA_ONLY_COUNT` products.
- */
-const SURABAYA_ONLY_NOTE = "*Only available in Surabaya"
-const SURABAYA_ONLY_COUNT = 2
 
 /** Width of a card image, for next/image `sizes`: half the screen on mobile, a quarter on desktop. */
 const CARD_IMAGE_SIZES = "(min-width: 1440px) 322px, (min-width: 1024px) 25vw, 50vw"
@@ -84,14 +67,9 @@ async function ProductGridSection() {
     return <ApiErrorDialog status={error instanceof ApiError ? error.status : undefined} />
   }
 
-  return <ProductGrid products={withDemoBadges(withSurabayaNotes(products), SHOP_DEMO_BADGES)} />
-}
-
-/** Adds the "Only available in Surabaya" note to the first products (see SURABAYA_ONLY_NOTE). */
-function withSurabayaNotes(products: ProductSummary[]): ProductSummary[] {
-  return products.map((product, index) =>
-    index < SURABAYA_ONLY_COUNT ? { ...product, note: SURABAYA_ONLY_NOTE } : product
-  )
+  // Demo labels until the API sends them (see lib/mock/demo-labels.ts).
+  const labelled = products.map((product) => withDemoBadge(withDemoNote(product)))
+  return <ProductGrid products={labelled} />
 }
 
 type ProductGridProps = {
