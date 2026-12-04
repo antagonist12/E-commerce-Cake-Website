@@ -4,7 +4,7 @@
  * What the cart holds when the site opens: the two items from the Figma "Add to Cart" frame,
  * so the cart is not empty while testing.
  */
-import type { CartLine } from "@/lib/cart/types"
+import type { CartLine } from "@/lib/cart/cart.types"
 
 export const MOCK_CART_LINES: CartLine[] = [
   {

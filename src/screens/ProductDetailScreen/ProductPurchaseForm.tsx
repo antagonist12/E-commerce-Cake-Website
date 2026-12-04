@@ -13,7 +13,7 @@ import {
   toSavedNote,
 } from "@/lib/cart/notes.utils"
 import { formatPrice } from "@/lib/price"
-import type { Product, ProductVariant } from "@/lib/product/types"
+import type { Product, ProductVariant } from "@/lib/product/product.types"
 import { cn } from "@/lib/utils"
 import { useCart } from "@/providers/CartProvider/CartProvider"
 

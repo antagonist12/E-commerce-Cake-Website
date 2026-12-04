@@ -26,7 +26,7 @@ antikode-cake-shop/
    │
    ├─ screens/                ONE PAGE = ONE FOLDER
    │   ├─ HomeScreen/           hero, signature cakes, brand story, group order
-   │   ├─ ShopScreen/           title + product grid
+   │   ├─ ShopScreen/           title + product grid (products from the API)
    │   ├─ ProductDetailScreen/
    │   │   ├─ ProductDetailScreen.tsx   (server) breadcrumb, photo, info, terms
    │   │   ├─ ProductPurchaseForm.tsx   (client) size, notes, quantity, Add to Cart
@@ -35,10 +35,11 @@ antikode-cake-shop/
    │   └─ RegisterScreen/       RegisterScreen (server) + RegisterForm (client)
    │
    ├─ components/             UI USED IN MORE THAN ONE PLACE OR SITE-WIDE
-   │   ├─ ui/                   shadcn primitives (Button, Input, Sheet, ToggleGroup, ...)
+   │   ├─ ui/                   shadcn primitives (Button, Input, Sheet, ToggleGroup, AlertDialog, ...)
    │   ├─ Navbar/               + Navbar.utils.ts (useIsScrolledPast)
    │   ├─ Footer/
-   │   ├─ ProductCard/          product card (Home + Shop)
+   │   ├─ ProductCard/          product card (Home + Shop), takes a ProductSummary
+   │   ├─ ApiErrorDialog/       popup when an API request fails (TRY AGAIN / CLOSE)
    │   ├─ QuantityStepper/      +/- buttons (Product Detail + Edit Cart)
    │   ├─ NoteField/            checkbox + textarea + counter (Product Detail + Edit Cart)
    │   ├─ TextField/            input + label + error (Login + Register)
@@ -52,13 +53,18 @@ antikode-cake-shop/
    │   └─ DeliveryProvider/     delivery date, time slot, phone → useDelivery()
    │
    ├─ lib/                    NON-UI LOGIC AND DATA
-   │   ├─ product/types.ts      Product, ProductVariant, ProductImage
-   │   ├─ cart/                 types.ts (CartLine), notes.utils.ts (note limits, getNoteStatus, toSavedNote)
-   │   ├─ delivery/             types.ts (DeliveryTimeSlot), delivery.utils.ts (dates, phone check)
+   │   ├─ api/                  THE ONLY PLACE THAT CALLS THE API
+   │   │   ├─ client.ts           apiFetch(path): base URL, JSON, throws ApiError(status, message). Shared
+   │   │   ├─ debug.ts            TEMP (testing only): DEBUG_API switch, fakes slow / 429 / 500. Remove before commit
+   │   │   └─ products/           one folder per domain
+   │   │       ├─ products.ts           getProducts() (cached) + mapper API → ProductSummary
+   │   │       └─ products.response.ts  raw API response shapes (used only inside lib/api)
+   │   ├─ product/              product.types.ts (ProductSummary, Product, ProductVariant, ProductImage), product.utils.ts (withDemoBadges)
+   │   ├─ cart/                 cart.types.ts (CartLine), notes.utils.ts (note limits, getNoteStatus, toSavedNote)
+   │   ├─ delivery/             delivery.types.ts (DeliveryTimeSlot), delivery.utils.ts (dates, phone check)
    │   ├─ auth/validation.utils.ts   email and password rules
    │   ├─ price.ts              formatPrice(1100) → "1.100"
-   │   ├─ mock/                 dummy data (products, cart, delivery time slots), replaced by the API
-   │   ├─ api/                  (empty) API client, filled in the API phase
+   │   ├─ mock/                 dummy data not yet from the API (Product detail product, cart, delivery slots)
    │   └─ utils/                cn() to merge classes, defineStyles()
    │
    └─ config/site.ts          navbar links, footer columns, copyright
@@ -106,6 +112,48 @@ when you come back. Login and Register reset their forms on purpose when the pag
 
 ## 5. Data flows
 
+**Home "Our Signature Cakes" (API → server → screen)**
+
+1. `HomeScreen` renders the hero, brand story and group order straight away. The cakes section is
+   inside `<Suspense>`; until it is ready the user sees `SignatureCakesSkeleton` (title + three
+   grey cards).
+2. `SignatureCakesSection` (async server component) calls `getProducts()`.
+3. `getProducts()` (`lib/api/products/products.ts`, `"use cache"` + `cacheLife("hours")`) returns the
+   stored copy if there is one. If not, it calls `apiFetch("/all-products")`.
+4. `apiFetch` (`lib/api/client.ts`) sends the request. A 4xx/5xx answer or `success: false`
+   becomes an `ApiError` with the HTTP status. No automatic retry.
+5. Back in `getProducts()`, every API item goes through the mapper (`toProductSummary`): title →
+   name, "850000.0" → 850, bestseller/seasonal → badge, first photo (or the placeholder) →
+   image. The mapped list is what gets cached.
+6. `SignatureCakesSection` takes the first three and renders `ProductCard`s.
+7. If step 3–5 threw, the `try/catch` in `SignatureCakesSection` catches it (outside the cached
+   function, so errors are never stored). It waits for a real visitor (`connection()`, so a
+   failure during `next build` is not baked into the static page) and renders `ApiErrorDialog`
+   (client). TRY AGAIN → `router.refresh()` → the server renders the section again → back to
+   step 2. CLOSE → the popup closes and the section stays empty.
+
+**Shop product grid (same API flow as Home)**
+
+1. `ShopScreen` renders the title and the prices note straight away. The grid is inside
+   `<Suspense>`; until it is ready the user sees `ProductGridSkeleton` (8 grey cards in the same
+   grid, via the shared `ProductGridFrame`).
+2. `ProductGridSection` (async server component) calls the same `getProducts()`, so Home and Shop
+   share one cached copy of the list (steps 3–5 above).
+3. It adds the "*Only available in Surabaya" note to the first 2 products and the demo badges
+   (`withDemoBadges`, fixed positions 1, 3, 4, 6, 8, 9), then renders all products as
+   `ProductCard`s.
+4. On error: same `try/catch` + `connection()` + `ApiErrorDialog` as Home. The popup is portaled
+   on top of the page, so after CLOSE the title stays and nothing is left where the grid was.
+
+**Demo badges and notes (temporary data, not from the API)**
+The API sends no bestseller/seasonal and no "only in Surabaya" field yet. Each screen keeps a
+fixed list of badge positions (`SIGNATURE_DEMO_BADGES` on Home: 1, 3; `SHOP_DEMO_BADGES` on Shop)
+and `withDemoBadges` (`lib/product/product.utils.ts`) applies it after the API data arrives. A
+badge from the API always wins. Remove both once the API has the fields.
+
+Because the result is cached, Home is built ahead of time (static) and refreshed at most once an
+hour; most visitors never trigger an API call.
+
 **Add to Cart**
 `ProductPurchaseForm` → `useCart().addItem(line)` → `CartProvider.utils` merges identical lines
 → `openCart()` → `CartDrawer` reads `useCart()` → `CartView` lists the lines.
@@ -129,8 +177,8 @@ Stored as numbers everywhere (`1100`). Formatted only when shown, with `formatPr
 
 ## 6. Next steps
 
-- `lib/api/`: a small fetch client (base URL from env, retry on 429) and functions such as
-  `getProducts()`, `getProduct(handle)`, `login()`, `register()`, and the cart calls.
-- Screens swap `lib/mock` for `lib/api` calls in server components. API data is mapped once to the
-  domain types in `lib/<domain>/types.ts`.
+- Product detail moves from `lib/mock` to `lib/api` the same way (`getProduct(handle)`), reusing
+  `ApiErrorDialog`.
+- More services on the same `apiFetch`: `login()`, `register()`, and the cart calls. API data is
+  mapped once to the domain types in `lib/<domain>/<domain>.types.ts`.
 - Store the login token, and make ACCOUNT reflect the logged-in state.

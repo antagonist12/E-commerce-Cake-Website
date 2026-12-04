@@ -1,4 +1,4 @@
-import type { CartLine } from "@/lib/cart/types"
+import type { CartLine } from "@/lib/cart/cart.types"
 
 /**
  * The small line under the product name, e.g. "20cm with cake wording".

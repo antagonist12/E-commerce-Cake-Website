@@ -13,19 +13,20 @@ tokens in `src/app/globals.css`; this file is the reference for the rest.
 
 ## Colors
 
-| Figma style         | Hex       | Token                              | Used for                                                                  |
-| ------------------- | --------- | ---------------------------------- | ------------------------------------------------------------------------- |
-| army-green          | `#3F4B1F` | `primary`                          | Navbar bg, primary button bg, badge bg, selected size option border (2px) |
-| raisin-black        | `#211D1F` | `foreground`                       | Main text (often 60 to 78% opacity)                                       |
-| philippine-brown    | `#661419` | `price`                            | Prices, cake size numbers                                                 |
-| white               | `#FFFFFF` | `primary-foreground`, `background` | Text on green, quantity panel                                             |
-| #333333 at 60%      |           | `option-border`                    | Size option border, default (1px dashed, dash 4 4)                        |
-| raisin-black        | `#211D1F` | `footer`                           | Footer background (confirmed in Figma)                                    |
-| white               | `#FFFFFF` | `footer-foreground`                | Footer links                                                              |
-| white at 60%        |           | `footer-muted`                     | Footer column headings, "WA." / "E." prefixes, copyright                  |
-| white at 20%        |           | `footer-border`                    | Line above the copyright                                                  |
-| raisin-black at 40% |           | `divider`                          | Solid lines between product detail sections                               |
-| army-green, dark    | `#2F3916` | `breadcrumb`                       | Breadcrumb bar under the navbar (product detail)                          |
+| Figma style         | Hex       | Token                              | Used for                                                                                            |
+| ------------------- | --------- | ---------------------------------- | --------------------------------------------------------------------------------------------------- |
+| army-green          | `#3F4B1F` | `primary`                          | Navbar bg, primary button bg, badge bg, selected size option border (2px)                           |
+| raisin-black        | `#211D1F` | `foreground`                       | Main text (often 60 to 78% opacity)                                                                 |
+| philippine-brown    | `#661419` | `price`                            | Prices, cake size numbers                                                                           |
+| white               | `#FFFFFF` | `primary-foreground`, `background` | Text on green, quantity panel                                                                       |
+| #333333 at 60%      |           | `option-border`                    | Size option border, default (1px dashed, dash 4 4)                                                  |
+| raisin-black        | `#211D1F` | `footer`                           | Footer background (confirmed in Figma)                                                              |
+| white               | `#FFFFFF` | `footer-foreground`                | Footer links                                                                                        |
+| white at 60%        |           | `footer-muted`                     | Footer column headings, "WA." / "E." prefixes, copyright                                            |
+| white at 20%        |           | `footer-border`                    | Line above the copyright                                                                            |
+| raisin-black at 40% |           | `divider`                          | Solid lines between product detail sections                                                         |
+| army-green, dark    | `#2F3916` | `breadcrumb`                       | Breadcrumb bar under the navbar (product detail)                                                    |
+| raisin-black at 15% |           | `skeleton`                         | Loading placeholders (shadcn Skeleton default, not in Figma): grey enough to show on the cream page |
 
 **Page background:** Figma layer "BG" is a paper texture image at 20% opacity over white.
 The 20% is baked into `public/images/paper-texture.jpg` and set on `body` through the
@@ -92,6 +93,13 @@ outline (charcoal at 15%) so the clickable area is visible. Padding 12px inside 
 transition) and keyboard focus shows a 2px `ring` outline. Square corners. The badge sits flush
 in the image's top-right corner with no folded corner (in Figma it sticks out past the image,
 which would cross the border).
+
+Demo badges and notes (not from the API, Adit's request, temporary): the API sends no
+bestseller/seasonal yet, so badges sit on fixed card positions so the design can be seen. Home
+(Signature Cakes): card 1 "Best Seller", card 3 "Seasonal". Shop: cards 1, 4, 8 "Best Seller"
+and 3, 6, 9 "Seasonal" (skipped when there are fewer products). Fixed, never random; a badge from
+the API wins; at most one per card. Shop also shows "*Only available in Surabaya" under the first
+2 products (as in Figma). Remove both once the API has these fields.
 
 Photos in `public/images/home/` are exported from Figma at 2x (for retina) and saved as JPG.
 
@@ -181,28 +189,45 @@ yet (the API has no field for it).
 
 ACCOUNT in the navbar (desktop and the mobile menu) also goes to Login.
 
+## API error popup (not in Figma)
+
+Shown when a section's API request fails (Home "Our Signature Cakes" for now). shadcn
+AlertDialog, variant `flat`: square white box, no visible title (a screen-reader-only title
+"Error"), one line of text, then CLOSE (Button `text`) and TRY AGAIN (Button `primary`, `cta`).
+
+- 429: "Too many requests. Please try again in a moment."
+- Any other error: "Something went wrong. Please try again."
+- TRY AGAIN reloads the data and keeps the popup open (button reads "Trying again...") until the
+  new result arrives. CLOSE closes it and the section stays empty.
+
+While the products load, the section shows its title and three `ProductCardSkeleton`s: one grey
+block (`skeleton` color, pulsing) exactly the size of a product card, border included, so the
+page does not move when the real cards replace them.
+
 ## Changes to shadcn components (`src/components/ui/`)
 
 Design variants added to the shadcn files. Each change is marked in its file with a
 "Union Bakery change (not from shadcn)" comment. Nothing else in these files was changed, apart
 from `overlayClassName` on `SheetContent` (cart backdrop).
 
-| File           | Added                                                    | Used for                                                                                                                                        |
-| -------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `button.tsx`   | variant `primary`                                        | Army green, square, bold uppercase: Add to Cart, Shop Now, Discover More, cart and auth buttons                                                 |
-|                | variant `text`                                           | Bold uppercase text, no box: CART, BACK, EDIT, REMOVE, Shop now (desktop), close and menu icons                                                 |
-|                | variant `quantity`                                       | Round green outline +/- (product page, Edit Cart), faded when it can't go lower                                                                 |
-|                | variant `field`                                          | Delivery date: looks like an underlined field, grey while empty (`data-empty`)                                                                  |
-|                | sizes `cta-sm` `cta` `cta-lg`                            | 40px / 12px text, 40px / 14px, 48px / 14px                                                                                                      |
-|                | sizes `inline` `inline-sm`                               | No height or padding, 12px / 14px text (for `text`)                                                                                             |
-|                | sizes `icon-round` `field`                               | 32px circle (for `quantity`); 48px tall, no side padding (for `field`)                                                                          |
-| `input.tsx`    | variant `underline`, `underline-lg`                      | No box, line under the text; 40px/14px (Login, Register), 48px/18px (Delivery phone)                                                            |
-| `label.tsx`    | variant `field`, `field-sm`                              | Semibold uppercase grey label, 14px (Delivery) or 10px (Login, Register)                                                                        |
-| `checkbox.tsx` | variant `square`, size `lg`                              | Square dark box filled when ticked; 24px with thicker border (notes), 16px (Register)                                                           |
-| `textarea.tsx` | variant `note`                                           | Note box: dark border, room for the counter, red border over the limit                                                                          |
-| `select.tsx`   | trigger `underline-lg`, content `flat`, item `highlight` | Delivery time: underlined field, flat white list, picked slot dark red with the tick on the left                                                |
-| `popover.tsx`  | content `flat`                                           | Delivery calendar box: square, thin border, no shadow                                                                                           |
-| `toggle.tsx`   | variant `size-option`, size `option`                     | Cake size options (via `ToggleGroup` in `toggle-group.tsx`, installed unchanged): 80px, 1px dashed; picked 2px solid army green; sold out faded |
+| File               | Added                                                          | Used for                                                                                                                                        |
+| ------------------ | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `button.tsx`       | variant `primary`                                              | Army green, square, bold uppercase: Add to Cart, Shop Now, Discover More, cart and auth buttons                                                 |
+|                    | variant `text`                                                 | Bold uppercase text, no box: CART, BACK, EDIT, REMOVE, Shop now (desktop), close and menu icons                                                 |
+|                    | variant `quantity`                                             | Round green outline +/- (product page, Edit Cart), faded when it can't go lower                                                                 |
+|                    | variant `field`                                                | Delivery date: looks like an underlined field, grey while empty (`data-empty`)                                                                  |
+|                    | sizes `cta-sm` `cta` `cta-lg`                                  | 40px / 12px text, 40px / 14px, 48px / 14px                                                                                                      |
+|                    | sizes `inline` `inline-sm`                                     | No height or padding, 12px / 14px text (for `text`)                                                                                             |
+|                    | sizes `icon-round` `field`                                     | 32px circle (for `quantity`); 48px tall, no side padding (for `field`)                                                                          |
+| `skeleton.tsx`     | default color `bg-skeleton` (was `bg-muted`)                   | Darker grey placeholders that show on the cream page                                                                                            |
+| `alert-dialog.tsx` | variant `flat` on `AlertDialogContent` and `AlertDialogFooter` | Square white popup, centered text, buttons side by side with no grey strip: API error popup (`ApiErrorDialog`)                                  |
+| `input.tsx`        | variant `underline`, `underline-lg`                            | No box, line under the text; 40px/14px (Login, Register), 48px/18px (Delivery phone)                                                            |
+| `label.tsx`        | variant `field`, `field-sm`                                    | Semibold uppercase grey label, 14px (Delivery) or 10px (Login, Register)                                                                        |
+| `checkbox.tsx`     | variant `square`, size `lg`                                    | Square dark box filled when ticked; 24px with thicker border (notes), 16px (Register)                                                           |
+| `textarea.tsx`     | variant `note`                                                 | Note box: dark border, room for the counter, red border over the limit                                                                          |
+| `select.tsx`       | trigger `underline-lg`, content `flat`, item `highlight`       | Delivery time: underlined field, flat white list, picked slot dark red with the tick on the left                                                |
+| `popover.tsx`      | content `flat`                                                 | Delivery calendar box: square, thin border, no shadow                                                                                           |
+| `toggle.tsx`       | variant `size-option`, size `option`                           | Cake size options (via `ToggleGroup` in `toggle-group.tsx`, installed unchanged): 80px, 1px dashed; picked 2px solid army green; sold out faded |
 
 `Button` adds shadcn's focus ring and a 1px press nudge to every button; that is the only change
 in how they look or behave.

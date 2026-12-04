@@ -11,9 +11,12 @@ import { defineStyles } from "@/lib/utils/defineStyles"
  * Figma frames: mobile 360 wide, desktop 1440 wide. Values are kept in px to compare easily.
  */
 export const styles = defineStyles({
-  // Figma: 40px between sections on mobile, 80px on desktop (also before the footer).
-  root: "flex flex-col gap-10 pb-12",
-  rootDesktop: "lg:gap-20 lg:pb-20",
+  // Figma: 40px between sections on mobile, 80px on desktop. The space between sections is set
+  // on the sections themselves (Signature Cakes and Group Order), not as a gap here, so a section
+  // that is not shown (Signature Cakes after an API error) leaves no empty space behind.
+  // Space before the footer: 48px mobile, 80px desktop.
+  root: "flex flex-col pb-12",
+  rootDesktop: "lg:pb-20",
 
   // ── Hero ──────────────────────────────────────────────────────────────────────────────
   // Figma: 360 x 640 (mobile), 1440 x 780 (desktop).
@@ -44,8 +47,10 @@ export const styles = defineStyles({
 
   // ── Signature Cakes ───────────────────────────────────────────────────────────────────
   // Figma: padding 0 16px (mobile) / 0 40px (desktop), gap 24px between the parts.
-  cakes: "mx-auto flex w-full max-w-page flex-col gap-6 px-4",
-  cakesDesktop: "lg:px-10",
+  // my-10 / lg:my-20: the 40px / 80px space above (after the hero) and below (before the brand
+  // story). It sits on this section so it disappears with it when the section is not shown.
+  cakes: "mx-auto my-10 flex w-full max-w-page flex-col gap-6 px-4",
+  cakesDesktop: "lg:my-20 lg:px-10",
   cakesHeader: "flex items-center justify-between",
   // Figma: 22/28 (mobile), 30/40 (desktop).
   cakesTitle: "text-[22px] leading-7 font-bold uppercase",
@@ -78,10 +83,10 @@ export const styles = defineStyles({
   storyDescription: "text-sm",
 
   // ── Group Order ───────────────────────────────────────────────────────────────────────
-  // Mobile: text on top, photo below (Figma gap 32px), padding 0 16px.
-  groupOrder: "mx-auto flex w-full max-w-page flex-col gap-8 px-4",
-  // Desktop: text left, photo right, padding 0 40px.
-  groupOrderDesktop: "lg:flex-row lg:items-center lg:justify-between lg:gap-10 lg:px-10",
+  // Mobile: text on top, photo below (Figma gap 32px), padding 0 16px, 40px below the brand story.
+  groupOrder: "mx-auto mt-10 flex w-full max-w-page flex-col gap-8 px-4",
+  // Desktop: text left, photo right, padding 0 40px, 80px below the brand story.
+  groupOrderDesktop: "lg:mt-20 lg:flex-row lg:items-center lg:justify-between lg:gap-10 lg:px-10",
   groupOrderContent: "flex flex-col gap-6",
   // Figma desktop: text block 438px wide, 80px from the page edge.
   groupOrderContentDesktop: "lg:ml-10 lg:w-[438px] lg:shrink-0",

@@ -1,4 +1,4 @@
-import type { CartLine, NewCartLine } from "@/lib/cart/types"
+import type { CartLine, NewCartLine } from "@/lib/cart/cart.types"
 
 /** True when two lines are the same product, size and notes (so their quantities can be added). */
 function isSameLine(a: NewCartLine, b: NewCartLine) {

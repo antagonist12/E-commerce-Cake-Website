@@ -12,7 +12,7 @@ import {
   GREETING_CARD_MAX_LENGTH,
   toSavedNote,
 } from "@/lib/cart/notes.utils"
-import type { CartLine } from "@/lib/cart/types"
+import type { CartLine } from "@/lib/cart/cart.types"
 import { formatPrice } from "@/lib/price"
 import { cn } from "@/lib/utils"
 import type { CartLineChanges } from "@/providers/CartProvider/CartProvider.utils"

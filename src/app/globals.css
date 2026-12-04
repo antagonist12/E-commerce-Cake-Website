@@ -35,6 +35,11 @@
     var(--charcoal) 15%,
     transparent
   ); /* product card outline (not in Figma) */
+  --skeleton: color-mix(
+    in oklab,
+    var(--raisin-black) 15%,
+    transparent
+  ); /* loading placeholders (not in Figma); grey enough to show on the cream paper */
 
   /* Semantic: footer (dark surface) */
   --footer: var(--raisin-black);
@@ -50,6 +55,7 @@
   --color-price: var(--price);
   --color-option-border: var(--option-border);
   --color-card-border: var(--card-border);
+  --color-skeleton: var(--skeleton);
   --color-option-border-selected: var(--option-border-selected);
   --color-divider: var(--divider);
   --color-breadcrumb: var(--breadcrumb);

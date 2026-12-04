@@ -1,20 +1,39 @@
+import { Suspense, type ReactNode } from "react"
 import Image from "next/image"
 import Link from "next/link"
+import { connection } from "next/server"
 
-import { ProductCard } from "@/components/ProductCard/ProductCard"
+import { ApiErrorDialog } from "@/components/ApiErrorDialog/ApiErrorDialog"
+import { ProductCard, ProductCardSkeleton } from "@/components/ProductCard/ProductCard"
 import { Button } from "@/components/ui/button"
-import { MOCK_HOME_PRODUCTS } from "@/lib/mock/products"
-import type { Product } from "@/lib/product/types"
+import { ApiError } from "@/lib/api/client"
+import { getProducts } from "@/lib/api/products/products"
+import type { ProductSummary } from "@/lib/product/product.types"
+import { withDemoBadges, type DemoBadges } from "@/lib/product/product.utils"
 import { cn } from "@/lib/utils"
 
 import { styles } from "./HomeScreen.styles"
 
-/** Home page: the sections from the Figma "Home" frame, top to bottom. */
+/** How many products "Our Signature Cakes" shows: the first ones, in the order the API sends. */
+const SIGNATURE_PRODUCT_COUNT = 3
+
+/** Demo badges: the API sends no bestseller/seasonal yet. Remove when it does. */
+const SIGNATURE_DEMO_BADGES: DemoBadges = { 1: "Best Seller", 3: "Seasonal" }
+
+/**
+ * Home page: the sections from the Figma "Home" frame, top to bottom.
+ *
+ * Only "Our Signature Cakes" needs API data. It sits in a `<Suspense>` boundary, so the other
+ * sections show straight away and the cakes section shows grey placeholder cards until its
+ * products are ready.
+ */
 export function HomeScreen() {
   return (
     <div className={cn(styles.root, styles.rootDesktop)}>
       <HeroSection />
-      <SignatureCakesSection products={MOCK_HOME_PRODUCTS} />
+      <Suspense fallback={<SignatureCakesSkeleton />}>
+        <SignatureCakesSection />
+      </Suspense>
       <BrandStorySection />
       <GroupOrderSection />
     </div>
@@ -47,8 +66,32 @@ function HeroSection() {
   )
 }
 
-type SignatureCakesSectionProps = {
-  products: Product[]
+/**
+ * Gets the products on the server, then shows the section. An async server component: the API
+ * is never called from the browser.
+ *
+ * The try/catch is here, outside `getProducts`, on purpose: `getProducts` is cached, and an
+ * error thrown inside it is not stored, so the next visit (or TRY AGAIN) asks the API again.
+ * On error the section shows only the error popup; after CLOSE it stays empty.
+ */
+async function SignatureCakesSection() {
+  let products: ProductSummary[]
+
+  try {
+    products = await getProducts()
+  } catch (error) {
+    // Wait for a real visitor before showing the popup. Without this, an API error during
+    // `next build` would be saved into the prebuilt Home page and shown to everyone.
+    await connection()
+    return <ApiErrorDialog status={error instanceof ApiError ? error.status : undefined} />
+  }
+
+  const signatureProducts = products.slice(0, SIGNATURE_PRODUCT_COUNT)
+  return <SignatureCakes products={withDemoBadges(signatureProducts, SIGNATURE_DEMO_BADGES)} />
+}
+
+type SignatureCakesProps = {
+  products: ProductSummary[]
 }
 
 /**
@@ -56,7 +99,38 @@ type SignatureCakesSectionProps = {
  * Mobile: cards scroll sideways and the link is a full-width button below them.
  * Desktop: the link sits next to the title and the cards are in three columns.
  */
-function SignatureCakesSection({ products }: SignatureCakesSectionProps) {
+function SignatureCakes({ products }: SignatureCakesProps) {
+  return (
+    <SignatureCakesFrame>
+      {products.map((product) => (
+        <li key={product.handle} className={cn(styles.cakesItem, styles.cakesItemDesktop)}>
+          <ProductCard product={product} imageSizes="(min-width: 1024px) 33vw, 288px" />
+        </li>
+      ))}
+    </SignatureCakesFrame>
+  )
+}
+
+/** Shown while the products load: the same section with grey boxes instead of the cards. */
+function SignatureCakesSkeleton() {
+  return (
+    <SignatureCakesFrame>
+      {Array.from({ length: SIGNATURE_PRODUCT_COUNT }, (_, index) => (
+        <li key={index} className={cn(styles.cakesItem, styles.cakesItemDesktop)}>
+          <ProductCardSkeleton />
+        </li>
+      ))}
+    </SignatureCakesFrame>
+  )
+}
+
+type SignatureCakesFrameProps = {
+  /** The list items: product cards, or grey boxes while loading. */
+  children: ReactNode
+}
+
+/** The parts the real section and its skeleton share: title, links and the card list. */
+function SignatureCakesFrame({ children }: SignatureCakesFrameProps) {
   return (
     <section className={cn(styles.cakes, styles.cakesDesktop)}>
       <div className={styles.cakesHeader}>
@@ -66,13 +140,7 @@ function SignatureCakesSection({ products }: SignatureCakesSectionProps) {
         </Button>
       </div>
 
-      <ul className={cn(styles.cakesList, styles.cakesListDesktop)}>
-        {products.map((product) => (
-          <li key={product.handle} className={cn(styles.cakesItem, styles.cakesItemDesktop)}>
-            <ProductCard product={product} imageSizes="(min-width: 1024px) 33vw, 288px" />
-          </li>
-        ))}
-      </ul>
+      <ul className={cn(styles.cakesList, styles.cakesListDesktop)}>{children}</ul>
 
       <Button asChild variant="primary" size="cta" className={styles.cakesShopButtonMobileOnly}>
         <Link href="/shop">Shop now</Link>

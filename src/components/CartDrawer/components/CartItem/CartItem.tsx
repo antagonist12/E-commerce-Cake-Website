@@ -1,7 +1,7 @@
 import Image from "next/image"
 
 import { Button } from "@/components/ui/button"
-import type { CartLine } from "@/lib/cart/types"
+import type { CartLine } from "@/lib/cart/cart.types"
 import { formatPrice } from "@/lib/price"
 import { getLineTotal } from "@/providers/CartProvider/CartProvider.utils"
 

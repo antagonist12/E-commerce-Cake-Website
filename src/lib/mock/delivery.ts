@@ -4,7 +4,7 @@
  * Delivery time slots: the three from the Figma "Choose Delivery Date" dropdown. The delivery +
  * checkout phase replaces them with the slots from the API.
  */
-import type { DeliveryTimeSlot } from "@/lib/delivery/types"
+import type { DeliveryTimeSlot } from "@/lib/delivery/delivery.types"
 
 export const DELIVERY_TIME_SLOTS: DeliveryTimeSlot[] = [
   { id: "11-14", label: "11AM - 2PM" },

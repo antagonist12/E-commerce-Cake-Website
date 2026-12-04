@@ -4,16 +4,17 @@ Agreed rules for this project. Change them only after agreeing first.
 
 ## 1. What goes where
 
-| Folder                      | What                                                                                           |
-| --------------------------- | ---------------------------------------------------------------------------------------------- |
-| `src/components/`           | UI only: components used in more than one place or on every page (Navbar, Footer, ProductCard) |
-| `src/components/ui/`        | shadcn components (see 5)                                                                      |
-| `src/providers/`            | Shared state: a Context plus its hook (`CartProvider` + `useCart()`, `DeliveryProvider`)       |
-| `src/screens/<Name>/`       | One page. Sections used only on that page are written inside the screen file                   |
-| `src/config/site.ts`        | Site-wide data: navbar links, footer columns, contact, copyright, `NavLink` type               |
-| `src/lib/mock/`             | All dummy data (products, starting cart, delivery slots) until the API phase                   |
-| `src/lib/price.ts`          | `formatPrice`: the only place a price number becomes text                                      |
-| `src/lib/<domain>/types.ts` | Data shapes (domain types), e.g. `src/lib/product/types.ts` for `Product`                      |
+| Folder                               | What                                                                                                                      |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| `src/components/`                    | UI only: components used in more than one place or on every page (Navbar, Footer, ProductCard)                            |
+| `src/components/ui/`                 | shadcn components (see 5)                                                                                                 |
+| `src/providers/`                     | Shared state: a Context plus its hook (`CartProvider` + `useCart()`, `DeliveryProvider`)                                  |
+| `src/screens/<Name>/`                | One page. Sections used only on that page are written inside the screen file                                              |
+| `src/config/site.ts`                 | Site-wide data: navbar links, footer columns, contact, copyright, `NavLink` type                                          |
+| `src/lib/mock/`                      | Dummy data not yet replaced by the API (Shop and Product detail products, starting cart, delivery slots)                  |
+| `src/lib/price.ts`                   | `formatPrice`: the only place a price number becomes text                                                                 |
+| `src/lib/<domain>/<domain>.types.ts` | Data shapes (domain types), e.g. `src/lib/product/product.types.ts` for `Product`                                         |
+| `src/lib/api/`                       | The only code that calls the API: `client.ts` (`apiFetch`, shared by all domains), plus one folder per domain (see below) |
 
 - A section used on one page only stays in that screen file (as JSX, or a small function in the
   same file when that reads better). No `sections/` folder. Move it to `src/components/` only
@@ -28,9 +29,16 @@ Agreed rules for this project. Change them only after agreeing first.
   Small placeholders in the UI itself (a link to `#`) are marked `PLACEHOLDER` with a note.
 - Prices are numbers in thousands of rupiah (`1100`, not `"1.100"`). Format them only when
   shown, with `formatPrice` from `src/lib/price.ts`.
-- Data shapes (domain types) live in `src/lib/<domain>/types.ts`. Component props describe what
-  the component needs to show; app components may take a domain object
+- Data shapes (domain types) live in `src/lib/<domain>/<domain>.types.ts` (e.g.
+  `product.types.ts`, `cart.types.ts`), the same naming as `*.utils.ts`. Component props describe
+  what the component needs to show; app components may take a domain object
   (e.g. `<ProductCard product={product} />`).
+- The API layer has one folder per domain: `src/lib/api/<domain>/<domain>.ts` (the service, e.g.
+  `getProducts`, with its API → app mapper) and `<domain>.response.ts` (the raw response shapes,
+  named with an `Api` prefix, e.g. `ApiProductListItem`). `src/lib/api/client.ts` is shared by
+  all of them.
+- Raw response types (`*.response.ts`) are used only inside `src/lib/api/`. Everything outside it
+  (screens, components, providers) uses the domain types from `src/lib/<domain>/<domain>.types.ts`.
 
 A shared component gets its own folder:
 
@@ -204,7 +212,7 @@ the component (above its doc comment), and destructure the props:
 
 ```tsx
 type SignatureCakesSectionProps = {
-  products: Product[]
+  products: ProductSummary[]
 }
 
 function SignatureCakesSection({ products }: SignatureCakesSectionProps) {
@@ -222,3 +230,6 @@ Need a new color? Add a token in `globals.css` first. See `docs/DESIGN.md` for t
 
 Run `npm run format` before committing. `npm run format:check`, `npm run lint` and
 `npm run build` must pass.
+
+Line endings are always LF. `.gitattributes` (`* text=auto eol=lf`) makes Git write LF on every
+computer, even on Windows with `core.autocrlf=true`, so Prettier and `git status` agree.

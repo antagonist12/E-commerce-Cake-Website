@@ -2,7 +2,7 @@ import { XIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { SheetClose, SheetTitle } from "@/components/ui/sheet"
-import type { CartLine } from "@/lib/cart/types"
+import type { CartLine } from "@/lib/cart/cart.types"
 import { formatPrice } from "@/lib/price"
 import { cn } from "@/lib/utils"
 import { getSubtotal } from "@/providers/CartProvider/CartProvider.utils"

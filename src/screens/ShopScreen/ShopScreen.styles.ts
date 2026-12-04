@@ -11,7 +11,8 @@ import { defineStyles } from "@/lib/utils/defineStyles"
  */
 export const styles = defineStyles({
   // Mobile: 32px below the navbar, padding 0 16px, 32px between header and grid, 48px before
-  // the footer.
+  // the footer. The gap only sits between parts that are shown, so when the grid is not shown
+  // (API error) no empty space is left under the header.
   root: "mx-auto flex w-full max-w-page flex-col gap-8 px-4 pt-8 pb-12",
   // Desktop: 60px below the navbar, padding 0 40px, 40px between header and grid, 80px before
   // the footer.

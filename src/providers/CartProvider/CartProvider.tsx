@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useState, type ReactNode } from "react"
 
-import type { CartLine, NewCartLine } from "@/lib/cart/types"
+import type { CartLine, NewCartLine } from "@/lib/cart/cart.types"
 import { MOCK_CART_LINES } from "@/lib/mock/cart"
 
 import { addLine, updateLine, type CartLineChanges } from "./CartProvider.utils"

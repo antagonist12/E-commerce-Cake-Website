@@ -49,4 +49,10 @@ export const styles = defineStyles({
   }),
   // Figma: EB Garamond italic at 50% black, e.g. "*Only available in Surabaya".
   note: "mt-0.5 font-note text-xs text-foreground/50 italic lg:text-base lg:leading-6",
+
+  // ── Loading skeleton (ProductCardSkeleton) ────────────────────────────────────────────
+  // Same box as `root` (border, padding, gap), as a plain block instead of a link.
+  skeletonRoot: "relative",
+  // One grey block over the whole card, border included (-inset-px reaches over the 1px border).
+  skeletonBlock: "absolute -inset-px rounded-none",
 })
