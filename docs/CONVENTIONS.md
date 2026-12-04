@@ -4,19 +4,33 @@ Agreed rules for this project. Change them only after agreeing first.
 
 ## 1. What goes where
 
-| Folder                | What                                                                                       |
-| --------------------- | ------------------------------------------------------------------------------------------ |
-| `src/components/`     | Only components used in more than one place or on every page (Navbar, Footer, ProductCard) |
-| `src/components/ui/`  | shadcn components (see 5)                                                                  |
-| `src/screens/<Name>/` | One page. Sections used only on that page are written inside the screen file               |
-| `src/config/site.ts`  | Site-wide data: navbar links, footer columns, contact, copyright, `NavLink` type           |
+| Folder                      | What                                                                                           |
+| --------------------------- | ---------------------------------------------------------------------------------------------- |
+| `src/components/`           | UI only: components used in more than one place or on every page (Navbar, Footer, ProductCard) |
+| `src/components/ui/`        | shadcn components (see 5)                                                                      |
+| `src/providers/`            | Shared state: a Context plus its hook (`CartProvider` + `useCart()`, `DeliveryProvider`)       |
+| `src/screens/<Name>/`       | One page. Sections used only on that page are written inside the screen file                   |
+| `src/config/site.ts`        | Site-wide data: navbar links, footer columns, contact, copyright, `NavLink` type               |
+| `src/lib/mock/`             | All dummy data (products, starting cart, delivery slots) until the API phase                   |
+| `src/lib/price.ts`          | `formatPrice`: the only place a price number becomes text                                      |
+| `src/lib/<domain>/types.ts` | Data shapes (domain types), e.g. `src/lib/product/types.ts` for `Product`                      |
 
 - A section used on one page only stays in that screen file (as JSX, or a small function in the
   same file when that reads better). No `sections/` folder. Move it to `src/components/` only
   once a second page needs it.
 - No `*.constants.ts` files. Static page content (copy, image paths) is written directly in the
   screen file. Site-wide data goes in `src/config/site.ts`.
-- Placeholder data must be clearly marked `PLACEHOLDER` with a note on what replaces it.
+- Shared state (Context + hook) lives in `src/providers/<Name>/`, not in `components/`.
+  `components/` is only for UI. A provider folder follows the same pattern
+  (`CartProvider.tsx` + `CartProvider.utils.ts`).
+- Dummy data lives in `src/lib/mock/` (`products.ts`, `cart.ts`, `delivery.ts`), never as a const inside a
+  screen or provider. Each file starts with "Dummy data. Replaced by API data in the API phase."
+  Small placeholders in the UI itself (a link to `#`) are marked `PLACEHOLDER` with a note.
+- Prices are numbers in thousands of rupiah (`1100`, not `"1.100"`). Format them only when
+  shown, with `formatPrice` from `src/lib/price.ts`.
+- Data shapes (domain types) live in `src/lib/<domain>/types.ts`. Component props describe what
+  the component needs to show; app components may take a domain object
+  (e.g. `<ProductCard product={product} />`).
 
 A shared component gets its own folder:
 
@@ -27,6 +41,26 @@ src/components/Navbar/
   Navbar.utils.ts     helpers or hooks for this component only (never inside the .tsx file)
 ```
 
+Sub-components used by only one component may go in `<Component>/components/<Name>/`, with
+the same folder pattern. Use this when a file gets long (about 300 lines or more):
+
+```
+src/components/CartDrawer/
+  CartDrawer.tsx              the shell: the panel and which view shows
+  CartDrawer.styles.ts        panel styles, plus the parts every view shares
+  CartDrawer.utils.ts         helpers used by more than one view
+  components/
+    CartView/CartView.tsx + CartView.styles.ts
+    CartItem/CartItem.tsx + CartItem.styles.ts + CartItem.utils.ts
+    EditLineView/EditLineView.tsx + EditLineView.styles.ts
+    DeliveryView/DeliveryView.tsx + DeliveryView.styles.ts
+```
+
+- A helper used by one sub-component moves into that sub-component's `.utils.ts`.
+- A sub-component that imports its parent's styles names them on import:
+  `import { styles as drawerStyles } from "../../CartDrawer.styles"`.
+- Once a second component needs it, move it up to `src/components/`.
+
 - No `index.ts`. Import the file directly:
 
   ```ts
@@ -34,6 +68,10 @@ src/components/Navbar/
   ```
 
 - Use named exports (`export function ProductCard`), not default exports.
+
+- Order imports by hand in four groups, with a blank line between groups: react/next →
+  third-party packages → `@/` (project alias) → relative (`./`, `../`). Type imports stay in
+  their group. Prettier does not sort imports, so keep this order when adding one.
 
 ## 2. Styles live in `.styles.ts`, not inline in JSX
 
@@ -113,7 +151,7 @@ Elements shown on one screen size only get a `MobileOnly` / `DesktopOnly` suffix
 
 ```
 src/screens/HomeScreen/
-  HomeScreen.tsx          the whole page: its sections, static content and placeholder data
+  HomeScreen.tsx          the whole page: its sections and static content (dummy data comes from lib/mock)
   HomeScreen.styles.ts    styles for all sections, grouped per section with comments
 ```
 
@@ -136,13 +174,28 @@ export default function HomePage() {
 Generated by the shadcn CLI. Do not restructure it or move it into the folder-per-component
 pattern. Small fixes inside a file are fine; note them in the commit message.
 
+**Use the ui component whenever one exists.** Buttons (and links that look like buttons),
+inputs, labels, tick boxes, text boxes, dropdowns, popovers, calendars, side panels: always
+`Button`, `Input`, `Label`, `Checkbox`, `Textarea`, `Select`, `Popover`, `Calendar`, `Sheet`, not
+a plain HTML element styled by hand. A link that looks like a button is
+`<Button asChild variant="..."><Link href="...">...</Link></Button>`.
+
+**Design looks go into variants in `ui/*`**, not into long class strings repeated at each use.
+For example `<Button variant="primary" size="cta-lg">`. When you add or change a variant:
+
+- mark it in the file with a `Union Bakery change (not from shadcn)` comment, and
+- add it to "Changes to shadcn components" in `docs/DESIGN.md`.
+
+A small layout class at the place of use (`w-full`, `hidden lg:flex`, a text color) is fine.
+Elements with no shadcn match (product card, size options) stay as they are.
+
 ## 6. Naming
 
 | What                                   | Style           | Example                                     |
 | -------------------------------------- | --------------- | ------------------------------------------- |
 | Component and screen folders and files | PascalCase      | `ProductCard/ProductCard.tsx`               |
 | Styles object                          | always `styles` | `export const styles = defineStyles({...})` |
-| Helpers in `lib/`                      | camelCase       | `lib/utils/formatPrice.ts`                  |
+| Helpers in `lib/`                      | camelCase       | `lib/price.ts`                              |
 
 ## 7. Props get a named type
 
@@ -151,7 +204,7 @@ the component (above its doc comment), and destructure the props:
 
 ```tsx
 type SignatureCakesSectionProps = {
-  products: ProductCardProps[]
+  products: Product[]
 }
 
 function SignatureCakesSection({ products }: SignatureCakesSectionProps) {

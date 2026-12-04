@@ -2,10 +2,10 @@ import type { Metadata } from "next"
 import { EB_Garamond, Montserrat, Rozha_One } from "next/font/google"
 
 import { CartDrawer } from "@/components/CartDrawer/CartDrawer"
-import { CartProvider } from "@/components/CartProvider/CartProvider"
-import { DeliveryProvider } from "@/components/DeliveryProvider/DeliveryProvider"
 import { Footer } from "@/components/Footer/Footer"
 import { Navbar } from "@/components/Navbar/Navbar"
+import { CartProvider } from "@/providers/CartProvider/CartProvider"
+import { DeliveryProvider } from "@/providers/DeliveryProvider/DeliveryProvider"
 
 import "./globals.css"
 

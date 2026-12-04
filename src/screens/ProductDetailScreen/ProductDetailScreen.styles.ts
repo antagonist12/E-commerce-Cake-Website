@@ -1,9 +1,7 @@
-import { cva } from "class-variance-authority"
-
 import { defineStyles } from "@/lib/utils/defineStyles"
 
 /*
- * Figma "Product Detail": desktop frame 1440 (node 80:10524), mobile frame 360 (node 121:2142).
+ * Figma "Product Detail": desktop frame 1440, mobile frame 360.
  * Keys without a suffix are mobile (base). Keys ending in "Desktop" hold the `lg:` overrides.
  */
 export const styles = defineStyles({
@@ -59,22 +57,10 @@ export const styles = defineStyles({
   // ── Cake size ─────────────────────────────────────────────────────────────────────────
   sizeSection: "mt-4 pb-4",
   sizeSectionDesktop: "lg:mt-6",
-  // Mobile: 2 columns. Desktop: 4 columns. Gap 16px.
-  sizeOptions: "mt-2 grid grid-cols-2 gap-4",
+  // Mobile: 2 columns. Desktop: 4 columns. Gap 16px. The options are the shadcn ToggleGroup
+  // with variant "size-option" and size "option" (dashed box, 2px green when picked).
+  sizeOptions: "mt-2 grid w-full grid-cols-2 gap-4",
   sizeOptionsDesktop: "lg:mt-3 lg:grid-cols-4",
-  // Figma: 80px tall, padding 16px 24px (8px on the sides here so "SLICE" fits at 1024).
-  // Default 1px dashed, selected 2px solid army green.
-  sizeOption: cva(
-    "flex h-20 cursor-pointer flex-col items-center justify-center px-2 py-4 transition-colors disabled:cursor-not-allowed disabled:opacity-40",
-    {
-      variants: {
-        selected: {
-          true: "border-2 border-option-border-selected",
-          false: "border border-dashed border-option-border hover:border-option-border-selected",
-        },
-      },
-    }
-  ),
   // Figma: Rozha One 32/24 in the price color, "cm" Montserrat Medium 14/20.
   sizeValue: "font-display text-[32px] leading-6 text-price uppercase",
   sizeUnit: "text-sm font-medium",
@@ -92,13 +78,8 @@ export const styles = defineStyles({
   quantityBarDesktop: "lg:mx-0 lg:mt-15 lg:border-x lg:p-6",
   quantity: "flex flex-col gap-2",
   quantityLabel: "text-sm text-foreground/70 uppercase",
-  quantityControls: "flex items-center gap-4",
-  // Figma: 32px circles. Army green when active, faded when it can't go lower.
-  quantityButton:
-    "flex size-8 cursor-pointer items-center justify-center rounded-full border border-primary text-primary transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:border-foreground/30 disabled:text-foreground/30 disabled:hover:opacity-100",
-  quantityIcon: "size-5 stroke-[1.5]",
-  quantityValue: "w-6 text-center font-display text-xl",
-  // Figma button: Montserrat bold 14/20 uppercase, padding 14px 24px, 48px tall.
-  addToCartButton:
-    "h-12 shrink-0 cursor-pointer bg-primary px-6 text-sm font-bold text-primary-foreground uppercase transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-primary",
+  // The +/- control is the shared QuantityStepper.
+  // Figma button: Montserrat bold 14/20 uppercase, padding 14px 24px, 48px tall
+  // (Button primary, cta-lg).
+  addToCartButton: "shrink-0",
 })

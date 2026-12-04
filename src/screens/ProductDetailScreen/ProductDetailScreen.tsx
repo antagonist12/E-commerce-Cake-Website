@@ -1,54 +1,11 @@
 import Image from "next/image"
 import Link from "next/link"
 
+import { MOCK_PRODUCT_DETAIL } from "@/lib/mock/products"
 import { cn } from "@/lib/utils"
 
-import { ProductPurchaseForm } from "./ProductPurchaseForm"
 import { styles } from "./ProductDetailScreen.styles"
-
-export type ProductImage = {
-  url: string
-  altText: string
-}
-
-/** One buyable option of a product, here a cake size ("18 cm", "Slice"). */
-export type ProductVariant = {
-  id: string
-  title: string
-  /** Shown exactly as given, e.g. "900" (thousands of rupiah, as in the design). */
-  price: string
-  availableForSale: boolean
-}
-
-/** Same shape as the product the API phase will return (Shopify-style). */
-export type Product = {
-  handle: string
-  title: string
-  description: string
-  /** Optional label above the title, e.g. "Best Seller". */
-  badge?: string
-  images: ProductImage[]
-  variants: ProductVariant[]
-}
-
-/**
- * PLACEHOLDER product: text copied from the Figma "Product Detail" frame, with the shared
- * dummy cake photo. The API phase replaces this with the product for the `handle` in the URL;
- * the layout below does not need to change.
- */
-const PLACEHOLDER_PRODUCT: Product = {
-  handle: "red-velvet-cake",
-  title: "Red Velvet Cake",
-  description: "Red velvet sponge, cream cheese, nougat, rum",
-  badge: "Best Seller",
-  images: [{ url: "/images/home/product-placeholder.jpg", altText: "Red Velvet Cake" }],
-  variants: [
-    { id: "18cm", title: "18 cm", price: "750", availableForSale: true },
-    { id: "20cm", title: "20 cm", price: "900", availableForSale: true },
-    { id: "24cm", title: "24 cm", price: "1.100", availableForSale: false },
-    { id: "slice", title: "Slice", price: "85", availableForSale: true },
-  ],
-}
+import { ProductPurchaseForm } from "./ProductPurchaseForm"
 
 /** Terms shown on every product (Figma "Terms & Conditions"). */
 const TERMS = [
@@ -67,12 +24,13 @@ const TERMS = [
  * quantity) live in ProductPurchaseForm, which is a client component.
  */
 export function ProductDetailScreen() {
-  const product = PLACEHOLDER_PRODUCT
+  // Dummy data for now; the API phase looks the product up by the `handle` in the URL.
+  const product = MOCK_PRODUCT_DETAIL
   const image = product.images[0]
 
   return (
     <>
-      <Breadcrumb productTitle={product.title} />
+      <Breadcrumb productName={product.name} />
 
       <div className={cn(styles.root, styles.rootDesktop)}>
         <div className={styles.imageWrapper}>
@@ -97,14 +55,14 @@ export function ProductDetailScreen() {
 }
 
 type BreadcrumbProps = {
-  productTitle: string
+  productName: string
 }
 
 /**
  * HOME • SHOP • PRODUCT bar, sticky under the navbar. Figma shows it on desktop only; Adit
  * asked for it on mobile too.
  */
-function Breadcrumb({ productTitle }: BreadcrumbProps) {
+function Breadcrumb({ productName }: BreadcrumbProps) {
   return (
     <nav aria-label="Breadcrumb" className={cn(styles.breadcrumb, styles.breadcrumbDesktop)}>
       <ol className={cn(styles.breadcrumbList, styles.breadcrumbListDesktop)}>
@@ -124,8 +82,8 @@ function Breadcrumb({ productTitle }: BreadcrumbProps) {
         <li aria-hidden className={styles.breadcrumbItem}>
           •
         </li>
-        <li aria-current="page" title={productTitle} className={styles.breadcrumbCurrent}>
-          {productTitle}
+        <li aria-current="page" title={productName} className={styles.breadcrumbCurrent}>
+          {productName}
         </li>
       </ol>
     </nav>

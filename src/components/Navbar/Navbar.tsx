@@ -1,23 +1,26 @@
 "use client"
 
 import { Suspense } from "react"
-
 import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 
 import { MenuIcon } from "lucide-react"
 
-import { useCart } from "@/components/CartProvider/CartProvider"
+import { Button } from "@/components/ui/button"
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { ACCOUNT_LINK, NAV_LINKS, type NavLink } from "@/config/site"
 import { cn } from "@/lib/utils"
+import { useCart } from "@/providers/CartProvider/CartProvider"
 
 import { styles } from "./Navbar.styles"
 import { useIsScrolledPast } from "./Navbar.utils"
 
 /** Pages where the navbar starts transparent on top of a full-width hero image. */
 const TRANSPARENT_NAVBAR_PATHS = ["/"]
+
+/** Pages that show only the logo instead of the full navbar (Figma "Login/Register", "Register"). */
+const LOGO_ONLY_PATHS = ["/login", "/register"]
 
 /** How far (px) the page must be scrolled before a transparent navbar turns solid green. */
 const SOLID_NAVBAR_SCROLL_THRESHOLD = 50
@@ -30,6 +33,8 @@ const SOLID_NAVBAR_SCROLL_THRESHOLD = 50
  *
  * Desktop shows every link. Mobile shows only the logo, Cart and a menu button
  * (Figma "Mobile/header"); the other links move into the menu.
+ *
+ * Login and Register show only the logo, centred, as in Figma.
  */
 export function Navbar() {
   // On pages whose URL has a param that is only known per request (e.g. /products/[handle]),
@@ -42,9 +47,10 @@ export function Navbar() {
   )
 }
 
-/** Reads the current page to decide if the navbar starts transparent. */
+/** Reads the current page to decide which header to show and if it starts transparent. */
 function NavbarForCurrentPage() {
   const pathname = usePathname()
+  if (LOGO_ONLY_PATHS.includes(pathname)) return <LogoHeader />
   return <NavbarBar startsTransparent={TRANSPARENT_NAVBAR_PATHS.includes(pathname)} />
 }
 
@@ -90,9 +96,9 @@ function NavbarBar({ startsTransparent }: NavbarBarProps) {
 
           <li>
             {/* Opens the cart panel (same button on desktop and mobile). */}
-            <button type="button" onClick={openCart} className={styles.cartButton}>
+            <Button variant="text" size="inline" onClick={openCart}>
               Cart
-            </button>
+            </Button>
           </li>
 
           <li className={styles.desktopOnly}>
@@ -118,8 +124,10 @@ type MobileMenuProps = {
 function MobileMenu({ links }: MobileMenuProps) {
   return (
     <Sheet>
-      <SheetTrigger className={styles.mobileMenuTrigger} aria-label="Open menu">
-        <MenuIcon className={styles.mobileMenuIcon} />
+      <SheetTrigger asChild>
+        <Button variant="text" size="icon-xs" aria-label="Open menu">
+          <MenuIcon className={styles.mobileMenuIcon} />
+        </Button>
       </SheetTrigger>
 
       <SheetContent side="right" className={styles.mobileMenuPanel}>
@@ -141,5 +149,21 @@ function MobileMenu({ links }: MobileMenuProps) {
         </nav>
       </SheetContent>
     </Sheet>
+  )
+}
+
+/**
+ * Header on Login and Register: only the logo, centred, in green on the page background.
+ * The logo file is white, so it is used as a mask over the primary color (no extra file).
+ */
+function LogoHeader() {
+  return (
+    <header className={cn(styles.logoHeader, styles.logoHeaderDesktop)}>
+      <Link
+        href="/"
+        aria-label="Union Bakery home"
+        className={cn(styles.logoMark, styles.logoMarkDesktop)}
+      />
+    </header>
   )
 }

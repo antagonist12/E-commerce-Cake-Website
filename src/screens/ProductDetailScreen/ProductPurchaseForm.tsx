@@ -1,21 +1,22 @@
 "use client"
 
-import { useState, type ReactNode } from "react"
+import { useId, useState, type ReactNode } from "react"
 
-import { MinusIcon, PlusIcon } from "lucide-react"
-
-import { useCart } from "@/components/CartProvider/CartProvider"
-import { parsePrice } from "@/components/CartProvider/CartProvider.utils"
 import { NoteField } from "@/components/NoteField/NoteField"
+import { QuantityStepper } from "@/components/QuantityStepper/QuantityStepper"
+import { Button } from "@/components/ui/button"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import {
   CAKE_WORDING_MAX_LENGTH,
-  GREETING_CARD_MAX_LENGTH,
   getNoteStatus,
+  GREETING_CARD_MAX_LENGTH,
   toSavedNote,
-} from "@/components/NoteField/NoteField.utils"
+} from "@/lib/cart/notes.utils"
+import { formatPrice } from "@/lib/price"
+import type { Product } from "@/lib/product/types"
 import { cn } from "@/lib/utils"
+import { useCart } from "@/providers/CartProvider/CartProvider"
 
-import type { Product } from "./ProductDetailScreen"
 import { styles } from "./ProductDetailScreen.styles"
 import { splitSizeLabel } from "./ProductDetailScreen.utils"
 
@@ -41,6 +42,8 @@ export function ProductPurchaseForm({ product, children }: ProductPurchaseFormPr
   const [greetingCard, setGreetingCard] = useState<string | null>(null)
   const [quantity, setQuantity] = useState(1)
   const { addItem, openCart } = useCart()
+  const sizeLabelId = useId()
+  const quantityLabelId = useId()
 
   const selectedVariant =
     product.variants.find((variant) => variant.id === selectedVariantId) ?? product.variants[0]
@@ -52,10 +55,10 @@ export function ProductPurchaseForm({ product, children }: ProductPurchaseFormPr
   function handleAddToCart() {
     addItem({
       productHandle: product.handle,
-      productName: product.title,
+      productName: product.name,
       variantId: selectedVariant.id,
       variantTitle: selectedVariant.title,
-      price: parsePrice(selectedVariant.price),
+      price: selectedVariant.price,
       quantity,
       image: product.images[0],
       cakeWording: toSavedNote(cakeWording),
@@ -69,42 +72,47 @@ export function ProductPurchaseForm({ product, children }: ProductPurchaseFormPr
       {product.badge && <span className={styles.badge}>{product.badge}</span>}
 
       <div className={cn(styles.titleRow, styles.titleRowDesktop)}>
-        <h1 className={cn(styles.title, styles.titleDesktop)}>{product.title}</h1>
-        <p className={cn(styles.price, styles.priceDesktop)}>{selectedVariant.price}</p>
+        <h1 className={cn(styles.title, styles.titleDesktop)}>{product.name}</h1>
+        <p className={cn(styles.price, styles.priceDesktop)}>
+          {formatPrice(selectedVariant.price)}
+        </p>
       </div>
       <p className={styles.description}>{product.description}</p>
 
       <hr className={styles.divider} />
 
       <section className={cn(styles.sizeSection, styles.sizeSectionDesktop)}>
-        <h2 id="cake-size-label" className={styles.sectionLabel}>
+        <h2 id={sizeLabelId} className={styles.sectionLabel}>
           Cake Size
         </h2>
-        <div
-          role="radiogroup"
-          aria-labelledby="cake-size-label"
+        <ToggleGroup
+          type="single"
+          variant="size-option"
+          size="option"
+          aria-labelledby={sizeLabelId}
+          value={selectedVariant.id}
+          // Clicking the size that is already picked would clear it; keep the current one.
+          onValueChange={(value) => {
+            if (value) setSelectedVariantId(value)
+          }}
           className={cn(styles.sizeOptions, styles.sizeOptionsDesktop)}
         >
           {product.variants.map((variant) => {
             const { value, unit } = splitSizeLabel(variant.title)
-            const isSelected = variant.id === selectedVariant.id
 
             return (
-              <button
+              <ToggleGroupItem
                 key={variant.id}
-                type="button"
-                role="radio"
-                aria-checked={isSelected}
+                value={variant.id}
                 disabled={!variant.availableForSale}
-                onClick={() => setSelectedVariantId(variant.id)}
-                className={styles.sizeOption({ selected: isSelected })}
+                aria-label={variant.title}
               >
                 <span className={styles.sizeValue}>{value}</span>
                 {unit && <span className={styles.sizeUnit}>{unit}</span>}
-              </button>
+              </ToggleGroupItem>
             )
           })}
-        </div>
+        </ToggleGroup>
       </section>
 
       <hr className={styles.dashedDivider} />
@@ -127,41 +135,21 @@ export function ProductPurchaseForm({ product, children }: ProductPurchaseFormPr
 
       <div className={cn(styles.quantityBar, styles.quantityBarDesktop)}>
         <div className={styles.quantity}>
-          <span id="quantity-label" className={styles.quantityLabel}>
+          <span id={quantityLabelId} className={styles.quantityLabel}>
             Quantity
           </span>
-          <div role="group" aria-labelledby="quantity-label" className={styles.quantityControls}>
-            <button
-              type="button"
-              aria-label="Decrease quantity"
-              disabled={quantity <= 1}
-              onClick={() => setQuantity(quantity - 1)}
-              className={styles.quantityButton}
-            >
-              <MinusIcon className={styles.quantityIcon} />
-            </button>
-            <span aria-live="polite" className={styles.quantityValue}>
-              {quantity}
-            </span>
-            <button
-              type="button"
-              aria-label="Increase quantity"
-              onClick={() => setQuantity(quantity + 1)}
-              className={styles.quantityButton}
-            >
-              <PlusIcon className={styles.quantityIcon} />
-            </button>
-          </div>
+          <QuantityStepper value={quantity} onChange={setQuantity} labelId={quantityLabelId} />
         </div>
 
-        <button
-          type="button"
+        <Button
+          variant="primary"
+          size="cta-lg"
           disabled={hasNoteOverLimit}
           onClick={handleAddToCart}
           className={styles.addToCartButton}
         >
           Add to Cart
-        </button>
+        </Button>
       </div>
     </>
   )
