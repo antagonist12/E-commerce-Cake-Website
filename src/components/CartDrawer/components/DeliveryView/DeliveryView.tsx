@@ -43,13 +43,16 @@ type DeliveryViewProps = {
  * saved in the shared delivery state (`useDelivery()`), so they stay after BACK or closing.
  */
 export function DeliveryView({ onBack }: DeliveryViewProps) {
-  const { date, timeSlotId, phone, setDate, setTimeSlotId, setPhone } = useDelivery()
+  const { date: savedDate, timeSlotId, phone, setDate, setTimeSlotId, setPhone } = useDelivery()
   const { closeCart } = useCart()
   const router = useRouter()
   const [isCalendarOpen, setIsCalendarOpen] = useState(false)
   // The phone error waits until the field is left once, so it does not show while typing.
   const [hasLeftPhone, setHasLeftPhone] = useState(false)
   const [today] = useState(() => new Date())
+  // A saved date that has passed (picked yesterday, cart opened today) is shown as not picked,
+  // so the field asks for a new date and PROCEED stays disabled until one is chosen.
+  const date = savedDate && !isPastDate(savedDate, today) ? savedDate : undefined
 
   const id = useId()
   const dateId = `${id}-date`
@@ -60,7 +63,7 @@ export function DeliveryView({ onBack }: DeliveryViewProps) {
 
   const phoneError = getPhoneError(phone)
   const showPhoneError = hasLeftPhone && phoneError !== null
-  const canProceed = isDeliveryComplete({ date, timeSlotId, phone })
+  const canProceed = isDeliveryComplete({ date, timeSlotId, phone }, today)
 
   return (
     <>

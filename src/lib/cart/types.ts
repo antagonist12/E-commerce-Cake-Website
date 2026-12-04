@@ -1,3 +1,5 @@
+import type { ProductImage } from "@/lib/product/types"
+
 /** One line in the cart: a product variant with its quantity (same shape as an API cart line). */
 export type CartLine = {
   id: string
@@ -10,7 +12,7 @@ export type CartLine = {
   /** Price of one item, in thousands of rupiah (800 = "800"). */
   price: number
   quantity: number
-  image: { url: string; altText: string }
+  image: ProductImage
   cakeWording?: string
   greetingCard?: string
 }

@@ -13,7 +13,7 @@ import {
   toSavedNote,
 } from "@/lib/cart/notes.utils"
 import { formatPrice } from "@/lib/price"
-import type { Product } from "@/lib/product/types"
+import type { Product, ProductVariant } from "@/lib/product/types"
 import { cn } from "@/lib/utils"
 import { useCart } from "@/providers/CartProvider/CartProvider"
 
@@ -45,14 +45,19 @@ export function ProductPurchaseForm({ product, children }: ProductPurchaseFormPr
   const sizeLabelId = useId()
   const quantityLabelId = useId()
 
-  const selectedVariant =
+  // Undefined when the product has no variants at all.
+  const selectedVariant: ProductVariant | undefined =
     product.variants.find((variant) => variant.id === selectedVariantId) ?? product.variants[0]
   // A note over its limit blocks Add to Cart until it is shortened.
   const hasNoteOverLimit =
     getNoteStatus(cakeWording, CAKE_WORDING_MAX_LENGTH).isOverLimit ||
     getNoteStatus(greetingCard, GREETING_CARD_MAX_LENGTH).isOverLimit
+  // Only a size that is for sale can go into the cart (all sizes may be sold out, or none exist).
+  const canAddToCart = selectedVariant?.availableForSale === true && !hasNoteOverLimit
 
   function handleAddToCart() {
+    if (!selectedVariant || !canAddToCart) return
+
     addItem({
       productHandle: product.handle,
       productName: product.name,
@@ -74,7 +79,7 @@ export function ProductPurchaseForm({ product, children }: ProductPurchaseFormPr
       <div className={cn(styles.titleRow, styles.titleRowDesktop)}>
         <h1 className={cn(styles.title, styles.titleDesktop)}>{product.name}</h1>
         <p className={cn(styles.price, styles.priceDesktop)}>
-          {formatPrice(selectedVariant.price)}
+          {formatPrice(selectedVariant?.price ?? product.price)}
         </p>
       </div>
       <p className={styles.description}>{product.description}</p>
@@ -90,7 +95,7 @@ export function ProductPurchaseForm({ product, children }: ProductPurchaseFormPr
           variant="size-option"
           size="option"
           aria-labelledby={sizeLabelId}
-          value={selectedVariant.id}
+          value={selectedVariant?.id ?? ""}
           // Clicking the size that is already picked would clear it; keep the current one.
           onValueChange={(value) => {
             if (value) setSelectedVariantId(value)
@@ -144,7 +149,7 @@ export function ProductPurchaseForm({ product, children }: ProductPurchaseFormPr
         <Button
           variant="primary"
           size="cta-lg"
-          disabled={hasNoteOverLimit}
+          disabled={!canAddToCart}
           onClick={handleAddToCart}
           className={styles.addToCartButton}
         >

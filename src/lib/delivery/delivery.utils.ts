@@ -56,14 +56,27 @@ export function getPhoneError(phone: string): string | null {
   return null
 }
 
-/** True when a date, a time slot and a valid phone number are all filled in. */
-export function isDeliveryComplete(delivery: {
-  date: Date | undefined
-  timeSlotId: string | null
-  phone: string
-}) {
+/**
+ * True when a date that has not passed yet, a time slot and a valid phone number are all filled
+ * in. A date picked yesterday no longer counts.
+ *
+ * @example
+ * isDeliveryComplete(
+ *   { date: new Date("2025-12-23"), timeSlotId: "11-14", phone: "081234567890" },
+ *   new Date("2025-12-24T10:00")
+ * ) // false (the date has passed)
+ */
+export function isDeliveryComplete(
+  delivery: {
+    date: Date | undefined
+    timeSlotId: string | null
+    phone: string
+  },
+  now: Date
+) {
   return (
     delivery.date !== undefined &&
+    !isPastDate(delivery.date, now) &&
     delivery.timeSlotId !== null &&
     getPhoneError(delivery.phone) === null
   )
