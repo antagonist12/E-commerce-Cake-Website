@@ -3,36 +3,9 @@
 import { createContext, useContext, useState, type ReactNode } from "react"
 
 import type { CartLine, NewCartLine } from "@/lib/cart/types"
+import { MOCK_CART_LINES } from "@/lib/mock/cart"
 
 import { addLine, updateLine, type CartLineChanges } from "./CartProvider.utils"
-
-/**
- * PLACEHOLDER cart: the two items from the Figma "Add to Cart" frame, so the cart is not empty
- * while testing. The cart state phase replaces this with the cart from the API.
- */
-const PLACEHOLDER_CART_ITEMS: CartLine[] = [
-  {
-    id: "line-1",
-    productHandle: "red-velvet-cake",
-    productName: "Red Velvet Cake",
-    variantId: "20cm",
-    variantTitle: "20 cm",
-    price: 800,
-    quantity: 1,
-    image: { url: "/images/home/product-placeholder.jpg", altText: "Red Velvet Cake" },
-    cakeWording: "Happy Birthday!",
-  },
-  {
-    id: "line-2",
-    productHandle: "peach-oolong-cake",
-    productName: "Peach Oolong Cake",
-    variantId: "20cm",
-    variantTitle: "20 cm",
-    price: 560,
-    quantity: 1,
-    image: { url: "/images/home/product-placeholder.jpg", altText: "Peach Oolong Cake" },
-  },
-]
 
 type CartContextValue = {
   items: CartLine[]
@@ -59,7 +32,7 @@ type CartProviderProps = {
  * Local only for now: nothing is sent to the API or saved between visits yet.
  */
 export function CartProvider({ children }: CartProviderProps) {
-  const [items, setItems] = useState(PLACEHOLDER_CART_ITEMS)
+  const [items, setItems] = useState(MOCK_CART_LINES)
   const [isOpen, setIsOpen] = useState(false)
 
   const value: CartContextValue = {

@@ -56,13 +56,3 @@ export function getLineTotal(line: CartLine) {
 export function getSubtotal(lines: CartLine[]) {
   return lines.reduce((total, line) => total + getLineTotal(line), 0)
 }
-
-/**
- * Turns a price as the design shows it into a number.
- *
- * @example
- * parsePrice("1.100") // 1100
- */
-export function parsePrice(price: string) {
-  return Number(price.replaceAll(".", ""))
-}

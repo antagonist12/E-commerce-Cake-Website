@@ -1,47 +1,20 @@
 import Image from "next/image"
 import Link from "next/link"
 
-import { ProductCard, type ProductCardProps } from "@/components/ProductCard/ProductCard"
+import { ProductCard } from "@/components/ProductCard/ProductCard"
+import { Button } from "@/components/ui/button"
+import { MOCK_HOME_PRODUCTS } from "@/lib/mock/products"
+import type { Product } from "@/lib/product/types"
 import { cn } from "@/lib/utils"
 
 import { styles } from "./HomeScreen.styles"
-
-/**
- * PLACEHOLDER products: one default image and obviously fake text.
- * The API phase (PLAN phase 6) replaces this with products from the API (GET /all-products).
- */
-const PLACEHOLDER_PRODUCTS: ProductCardProps[] = [
-  {
-    name: "Placeholder Cake 1",
-    price: "000",
-    badge: "Badge",
-    imageUrl: "/images/home/product-placeholder.jpg",
-    imageAlt: "Placeholder product image",
-    href: "/products/placeholder-cake-1",
-  },
-  {
-    name: "Placeholder Cake 2",
-    price: "000",
-    badge: "Badge",
-    imageUrl: "/images/home/product-placeholder.jpg",
-    imageAlt: "Placeholder product image",
-    href: "/products/placeholder-cake-2",
-  },
-  {
-    name: "Placeholder Cake 3",
-    price: "000",
-    imageUrl: "/images/home/product-placeholder.jpg",
-    imageAlt: "Placeholder product image",
-    href: "/products/placeholder-cake-3",
-  },
-]
 
 /** Home page: the sections from the Figma "Home" frame, top to bottom. */
 export function HomeScreen() {
   return (
     <div className={cn(styles.root, styles.rootDesktop)}>
       <HeroSection />
-      <SignatureCakesSection products={PLACEHOLDER_PRODUCTS} />
+      <SignatureCakesSection products={MOCK_HOME_PRODUCTS} />
       <BrandStorySection />
       <GroupOrderSection />
     </div>
@@ -75,7 +48,7 @@ function HeroSection() {
 }
 
 type SignatureCakesSectionProps = {
-  products: ProductCardProps[]
+  products: Product[]
 }
 
 /**
@@ -88,22 +61,22 @@ function SignatureCakesSection({ products }: SignatureCakesSectionProps) {
     <section className={cn(styles.cakes, styles.cakesDesktop)}>
       <div className={styles.cakesHeader}>
         <h2 className={cn(styles.cakesTitle, styles.cakesTitleDesktop)}>Our Signature Cakes</h2>
-        <Link href="/shop" className={styles.cakesShopLinkDesktopOnly}>
-          Shop now
-        </Link>
+        <Button asChild variant="text" size="inline-sm" className={styles.cakesShopLinkDesktopOnly}>
+          <Link href="/shop">Shop now</Link>
+        </Button>
       </div>
 
       <ul className={cn(styles.cakesList, styles.cakesListDesktop)}>
         {products.map((product) => (
-          <li key={product.name} className={cn(styles.cakesItem, styles.cakesItemDesktop)}>
-            <ProductCard {...product} imageSizes="(min-width: 1024px) 33vw, 288px" />
+          <li key={product.handle} className={cn(styles.cakesItem, styles.cakesItemDesktop)}>
+            <ProductCard product={product} imageSizes="(min-width: 1024px) 33vw, 288px" />
           </li>
         ))}
       </ul>
 
-      <Link href="/shop" className={styles.cakesShopButtonMobileOnly}>
-        Shop now
-      </Link>
+      <Button asChild variant="primary" size="cta" className={styles.cakesShopButtonMobileOnly}>
+        <Link href="/shop">Shop now</Link>
+      </Button>
     </section>
   )
 }
@@ -159,9 +132,9 @@ function GroupOrderSection() {
         </div>
 
         {/* placeholder link: no Group Order page planned */}
-        <Link href="#" className={styles.groupOrderCta}>
-          Discover more
-        </Link>
+        <Button asChild variant="primary" size="cta" className={styles.groupOrderCta}>
+          <Link href="#">Discover more</Link>
+        </Button>
       </div>
 
       <div className={cn(styles.groupOrderImageWrapper, styles.groupOrderImageWrapperDesktop)}>

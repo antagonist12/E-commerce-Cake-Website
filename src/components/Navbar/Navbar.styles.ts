@@ -37,19 +37,24 @@ export const styles = defineStyles({
   desktopOnly: "hidden lg:block",
   mobileOnly: "flex lg:hidden",
 
-  cartButton: "cursor-pointer text-xs font-bold uppercase transition-opacity hover:opacity-80",
-
   // ── Desktop links (SHOP, GROUP ORDER, FAQ • CART, ACCOUNT) ─────────────────────────────
   desktopLink: "text-xs font-bold uppercase transition-opacity hover:opacity-80",
   separator: "text-xs font-bold",
 
   // ── Mobile menu (hamburger + side panel) ──────────────────────────────────────────────
   // Figma "Mobile/header" shows a 24px hamburger icon next to CART.
-  mobileMenuTrigger: "flex size-6 cursor-pointer items-center justify-center",
   mobileMenuIcon: "size-6",
   // No open-menu frame in Figma: a green side panel that matches the navbar.
   mobileMenuPanel: "w-full border-none bg-primary px-4 pt-20 text-primary-foreground sm:max-w-sm",
   mobileMenuTitle: "sr-only",
   mobileMenuLinks: "flex flex-col gap-6",
   mobileMenuLink: "text-base font-bold uppercase transition-opacity hover:opacity-80",
+
+  // ── Logo-only header (Login, Register) ────────────────────────────────────────────────
+  logoHeader: "flex justify-center px-4 pt-6",
+  logoHeaderDesktop: "lg:pt-5",
+  // The white logo file used as a mask, filled with the primary green. Same size as the navbar logo.
+  logoMark:
+    "block aspect-[136/48] h-9 bg-primary mask-[url(/images/logo-union-bakery-white.svg)] mask-contain mask-center mask-no-repeat transition-opacity hover:opacity-80",
+  logoMarkDesktop: "lg:h-12",
 })

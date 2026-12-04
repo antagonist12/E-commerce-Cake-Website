@@ -50,8 +50,8 @@ export const styles = defineStyles({
   // Figma: 22/28 (mobile), 30/40 (desktop).
   cakesTitle: "text-[22px] leading-7 font-bold uppercase",
   cakesTitleDesktop: "lg:text-3xl lg:leading-10",
-  cakesShopLinkDesktopOnly:
-    "hidden text-sm font-bold text-primary uppercase transition-opacity hover:opacity-80 lg:block",
+  // Desktop: green text link next to the title (Button variant "text", size "inline-sm").
+  cakesShopLinkDesktopOnly: "hidden text-primary lg:inline-flex",
   // Mobile: cards scroll sideways (288px wide, gap 8px, the next card peeks in).
   cakesList:
     "-mx-4 flex snap-x snap-mandatory scroll-px-4 [scrollbar-width:none] gap-2 overflow-x-auto px-4",
@@ -59,9 +59,9 @@ export const styles = defineStyles({
   cakesListDesktop: "lg:mx-0 lg:grid lg:grid-cols-3 lg:gap-6 lg:overflow-visible lg:px-0",
   cakesItem: "w-[288px] shrink-0 snap-start",
   cakesItemDesktop: "lg:w-auto",
-  // Mobile: full-width "Shop now" button under the cards (Figma 40px tall, padding 10px 16px).
-  cakesShopButtonMobileOnly:
-    "flex h-10 items-center justify-center bg-primary px-4 text-sm font-bold text-primary-foreground uppercase transition-colors hover:bg-primary/90 lg:hidden",
+  // Mobile: full-width "Shop now" button under the cards (Figma 40px tall, padding 10px 16px;
+  // Button primary, cta).
+  cakesShopButtonMobileOnly: "flex lg:hidden",
 
   // ── Brand story ("Union made is well made") ───────────────────────────────────────────
   // Figma: full-width image, 360 x 480 (mobile) / 1440 x 660 (desktop).
@@ -91,8 +91,8 @@ export const styles = defineStyles({
   groupOrderTitle: "text-xl font-bold uppercase",
   groupOrderTitleDesktop: "lg:text-3xl lg:leading-8",
   groupOrderDescription: "text-sm text-muted-foreground",
-  groupOrderCta:
-    "inline-flex h-10 w-fit items-center bg-primary px-4 text-sm font-bold text-primary-foreground uppercase transition-colors hover:bg-primary/90",
+  // Button primary, cta (40px tall).
+  groupOrderCta: "w-fit",
   // Figma: 328 x 262 on mobile (full width), 668 x 534 on desktop. Same 5:4 ratio.
   groupOrderImageWrapper: "relative aspect-[5/4] w-full",
   groupOrderImageWrapperDesktop: "lg:w-[668px] lg:shrink",

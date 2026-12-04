@@ -7,7 +7,7 @@ import { defineStyles } from "@/lib/utils/defineStyles"
  * - Keys ending in "Desktop" hold the `lg:` overrides (1024px and up). The screen joins them
  *   with cn(base, desktop).
  *
- * Figma frames: mobile 360 wide (node 119:26), desktop 1440 wide (node 77:972).
+ * Figma frames: mobile 360 wide, desktop 1440 wide.
  */
 export const styles = defineStyles({
   // Mobile: 32px below the navbar, padding 0 16px, 32px between header and grid, 48px before

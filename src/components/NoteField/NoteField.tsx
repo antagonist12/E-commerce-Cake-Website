@@ -3,11 +3,12 @@
 import { useId } from "react"
 
 import { Checkbox } from "@/components/ui/checkbox"
+import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
+import { getNoteStatus } from "@/lib/cart/notes.utils"
 import { cn } from "@/lib/utils"
 
 import { styles } from "./NoteField.styles"
-import { getNoteStatus } from "./NoteField.utils"
 
 type NoteFieldProps = {
   label: string
@@ -32,15 +33,16 @@ export function NoteField({ label, maxLength, value, onChange }: NoteFieldProps)
   return (
     <div className={styles.root}>
       <div className={styles.row}>
-        <label htmlFor={id} className={cn(styles.text, styles.textDesktop)}>
+        <Label htmlFor={id} className={cn(styles.text, styles.textDesktop)}>
           <span className={styles.label}>{label}</span>
           <span className={styles.hint}>Optional · max. {maxLength} characters</span>
-        </label>
+        </Label>
         <Checkbox
           id={id}
+          variant="square"
+          size="lg"
           checked={isChecked}
           onCheckedChange={(checked) => onChange(checked === true ? "" : null)}
-          className={styles.checkbox}
         />
       </div>
 
@@ -48,12 +50,12 @@ export function NoteField({ label, maxLength, value, onChange }: NoteFieldProps)
         <>
           <div className={styles.textareaWrapper}>
             <Textarea
+              variant="note"
               aria-label={label}
               aria-invalid={isOverLimit}
               aria-describedby={isOverLimit ? `${counterId} ${errorId}` : counterId}
               value={value}
               onChange={(event) => onChange(event.target.value)}
-              className={styles.textarea}
             />
             <span id={counterId} className={styles.counter({ overLimit: isOverLimit })}>
               {count}/{maxLength}

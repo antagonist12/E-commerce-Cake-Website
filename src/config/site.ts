@@ -26,7 +26,8 @@ export const NAV_LINKS: NavLink[] = [
 ]
 
 /** Navbar link right of the cart (Figma: ACCOUNT). */
-export const ACCOUNT_LINK: NavLink = { label: "Account", href: "#" } // placeholder: no page planned
+/** Goes to Login (Register is linked from there). Later, a signed-in customer may go elsewhere. */
+export const ACCOUNT_LINK: NavLink = { label: "Account", href: "/login" }
 
 /**
  * Footer content, copied from Figma. Labels are written exactly as designed

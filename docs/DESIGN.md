@@ -69,7 +69,7 @@ Values marked in the code with "Figma:" were read from the Figma properties pane
 for the card, footer and Group Order text were measured from a 2x export, because the
 view-only file does not show text styles for every layer.
 
-### Home on mobile (Figma frame 360, node 98:1018)
+### Home on mobile (Figma frame 360)
 
 Mobile layout below Tailwind `lg` (1024px), desktop layout from `lg` up. Figma has no tablet frame.
 
@@ -95,7 +95,7 @@ which would cross the border).
 
 Photos in `public/images/home/` are exported from Figma at 2x (for retina) and saved as JPG.
 
-## Product detail (Figma "Product Detail": desktop 1440 node 80:10524, mobile 360 node 121:2142)
+## Product detail (Figma "Product Detail": desktop 1440, mobile 360)
 
 | Part          | Desktop                                                                   | Mobile                                             |
 | ------------- | ------------------------------------------------------------------------- | -------------------------------------------------- |
@@ -115,7 +115,7 @@ Breadcrumb (not in Figma, Adit's request): shown on every screen size, not only 
 sticky right under the navbar (64px from the top on mobile, 72px on desktop), below the navbar
 and the mobile menu. A long product name is cut with "..." so the page never scrolls sideways.
 
-## Cart (Figma "Add to Cart" and "Edit Cart": desktop 83:15023 / 84:18710, mobile 123:3571 / 123:4365)
+## Cart (Figma "Add to Cart" and "Edit Cart")
 
 A panel over the page, opened from CART in the navbar. Desktop: 480px wide on the right, full
 height. Mobile: comes up from the bottom and fills the screen. Paper texture background.
@@ -135,7 +135,7 @@ Different from Figma (Adit's call): the desktop panel is 480px wide instead of 3
 backdrop is plain black at 60% with no blur (shadcn's default is lighter and blurred). Only the
 cart backdrop changes; the mobile menu keeps the default.
 
-### Delivery (Figma "Choose Delivery Date": desktop 83:15853 / 86:30 / 86:214, mobile 234:4939)
+### Delivery (Figma "Choose Delivery Date")
 
 Opened with CHOOSE DELIVERY TIME in the cart. Same panel; BACK goes back to the cart.
 
@@ -149,8 +149,68 @@ Opened with CHOOSE DELIVERY TIME in the cart. Same panel; BACK goes back to the 
 
 Fields show one by one, as in the desktop frames: time after a date is picked, phone after a
 time is picked. PROCEED TO CHECKOUT stays disabled until all three are filled and the phone
-number is valid. It does nothing yet: the next Figma frame is Login/Register (Auth phase).
+number is valid. It closes the panel and goes to Login (the next Figma frame).
 
 Not in Figma: past days can't be picked (today is the earliest); phone error ("Use numbers
 only", "Enter 9 to 15 digits") in red under the hint, shown after leaving the field, same look
 as the note error.
+
+## Login and Register (Figma "Login/Register" and "Register")
+
+Own pages (`/login`, `/register`), not views in the cart panel: in Figma they are full frames
+with the footer. Login comes after PROCEED TO CHECKOUT; REGISTER on Login goes to Register.
+
+| Part     | Values                                                                                                                                       |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Header   | Only the logo, centred, green (the white logo file as a mask over `primary`); no navbar links                                                |
+| Column   | Desktop 632px in the middle, 20px between boxes; mobile full width, 16px on the sides                                                        |
+| Box      | White (`card`), padding 32 desktop / 16 mobile; title 20/28 bold uppercase; line under it 12 at 70%                                          |
+| Field    | Label 10 semibold uppercase at 70%; text 14; no box, `divider` line under it; eye button on passwords                                        |
+| Button   | Full width, 40px, `primary`, 12 bold uppercase; at 50% while the form is not valid                                                           |
+| Register | Password rules list under the password; first and last name side by side (stacked on mobile); promotions tick box; terms line under REGISTER |
+
+Checks in the browser (rules in `src/lib/auth/validation.utils.ts`): every field is required,
+email must look like an email, and a new password needs 8 characters, upper and lower case and
+a number (from the Figma list; the API docs give no rules). Login only checks that a password is
+typed. Errors show in red under the field once it has been left, same look as the note error.
+
+Different from Figma: the Login password label says "Password" (Figma reuses "Create password").
+Register has a line "Already have an account? Log in" under the form, back to Login (Adit's request; not in Figma). FORGOT PASSWORD, Terms of Service and Privacy
+Policy are placeholder links (no pages in Figma). The promotions tick box is not sent anywhere
+yet (the API has no field for it).
+
+ACCOUNT in the navbar (desktop and the mobile menu) also goes to Login.
+
+## Changes to shadcn components (`src/components/ui/`)
+
+Design variants added to the shadcn files. Each change is marked in its file with a
+"Union Bakery change (not from shadcn)" comment. Nothing else in these files was changed, apart
+from `overlayClassName` on `SheetContent` (cart backdrop).
+
+| File           | Added                                                    | Used for                                                                                                                                        |
+| -------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `button.tsx`   | variant `primary`                                        | Army green, square, bold uppercase: Add to Cart, Shop Now, Discover More, cart and auth buttons                                                 |
+|                | variant `text`                                           | Bold uppercase text, no box: CART, BACK, EDIT, REMOVE, Shop now (desktop), close and menu icons                                                 |
+|                | variant `quantity`                                       | Round green outline +/- (product page, Edit Cart), faded when it can't go lower                                                                 |
+|                | variant `field`                                          | Delivery date: looks like an underlined field, grey while empty (`data-empty`)                                                                  |
+|                | sizes `cta-sm` `cta` `cta-lg`                            | 40px / 12px text, 40px / 14px, 48px / 14px                                                                                                      |
+|                | sizes `inline` `inline-sm`                               | No height or padding, 12px / 14px text (for `text`)                                                                                             |
+|                | sizes `icon-round` `field`                               | 32px circle (for `quantity`); 48px tall, no side padding (for `field`)                                                                          |
+| `input.tsx`    | variant `underline`, `underline-lg`                      | No box, line under the text; 40px/14px (Login, Register), 48px/18px (Delivery phone)                                                            |
+| `label.tsx`    | variant `field`, `field-sm`                              | Semibold uppercase grey label, 14px (Delivery) or 10px (Login, Register)                                                                        |
+| `checkbox.tsx` | variant `square`, size `lg`                              | Square dark box filled when ticked; 24px with thicker border (notes), 16px (Register)                                                           |
+| `textarea.tsx` | variant `note`                                           | Note box: dark border, room for the counter, red border over the limit                                                                          |
+| `select.tsx`   | trigger `underline-lg`, content `flat`, item `highlight` | Delivery time: underlined field, flat white list, picked slot dark red with the tick on the left                                                |
+| `popover.tsx`  | content `flat`                                           | Delivery calendar box: square, thin border, no shadow                                                                                           |
+| `toggle.tsx`   | variant `size-option`, size `option`                     | Cake size options (via `ToggleGroup` in `toggle-group.tsx`, installed unchanged): 80px, 1px dashed; picked 2px solid army green; sold out faded |
+
+`Button` adds shadcn's focus ring and a 1px press nudge to every button; that is the only change
+in how they look or behave.
+
+Not switched to a ui component, on purpose:
+
+- **Product card**, **breadcrumb**, **navbar and footer text links**, **FORGOT PASSWORD** and the
+  **Terms / Privacy links**: plain text links, not buttons; shadcn has no match.
+
+Cake size options use `ToggleGroup` `type="single"` (Radix: arrow keys move between sizes,
+sold-out sizes are skipped). Clicking the size that is already picked keeps it picked.
