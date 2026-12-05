@@ -5,7 +5,8 @@ import { defineStyles } from "@/lib/utils/defineStyles"
  * overrides. The component joins them with cn(base, desktop).
  */
 export const styles = defineStyles({
-  root: "bg-footer text-footer-foreground",
+  // --ring white: focus rings must show on the dark footer.
+  root: "bg-footer text-footer-foreground [--ring:var(--footer-foreground)]",
 
   // Figma mobile: one column, padding 48px 16px, 32px between groups. Two columns from `sm`.
   columns: "mx-auto grid max-w-page grid-cols-1 gap-8 px-4 py-12 sm:grid-cols-2",

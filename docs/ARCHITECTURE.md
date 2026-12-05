@@ -16,11 +16,13 @@ antikode-cake-shop/
 │
 └─ src/
    ├─ app/                    ROUTING: folder = URL
-   │   ├─ layout.tsx            frame for every page: fonts, providers, Navbar, Footer, CartDrawer
+   │   ├─ layout.tsx            frame for every page: fonts, providers, "Skip to content", Navbar, <main id="main-content">, Footer, CartDrawer
+   │   ├─ not-found.tsx         404 for any unknown URL → <NotFoundScreen /> (title "Page not found | Union Bakery")
+   │   ├─ icon.svg              tab icon: white "U" on army green (replaces the default Next favicon)
    │   ├─ globals.css           design tokens (colors, fonts) + Tailwind
    │   ├─ page.tsx              /                  → <HomeScreen />
    │   ├─ shop/page.tsx         /shop              → <ShopScreen />
-   │   ├─ products/[handle]/    /products/:handle  → <ProductDetailScreen params />; not-found.tsx → <ProductNotFoundScreen />
+   │   ├─ products/[handle]/    /products/:handle  → <ProductDetailScreen params />; not-found.tsx → <NotFoundScreen /> ("Product not found")
    │   ├─ login/page.tsx        /login             → <LoginScreen />
    │   └─ register/page.tsx     /register          → <RegisterScreen />
    │
@@ -31,7 +33,7 @@ antikode-cake-shop/
    │   │   ├─ ProductDetailScreen.tsx   (server) getProduct + skeleton + error popup; breadcrumb, photo, info, terms
    │   │   ├─ ProductPurchaseForm.tsx   (client) size, notes, quantity, Add to Cart / Out of Stock
    │   │   └─ ProductDetailScreen.utils.ts   splitSizeLabel, hasSizeChoice
-   │   ├─ ProductNotFoundScreen/  "Product not found" + BACK TO SHOP
+   │   ├─ NotFoundScreen/       title + message + one button; used by the global 404 and "Product not found"
    │   ├─ LoginScreen/          LoginScreen (server) + LoginForm (client, calls useAuth().login)
    │   └─ RegisterScreen/       RegisterScreen (server) + RegisterForm (client, calls useAuth().register)
    │
@@ -186,7 +188,7 @@ when you come back. Login and Register reset their forms on purpose when the pag
    response has none), turns "850000.0" into 850 and "24" into "24 cm", sets `price` to the
    lowest size price, and falls back to the placeholder photo and the product name as alt text.
 4. `data: null` → `getProduct` returns null → `notFound()` → `app/products/[handle]/not-found.tsx`
-   shows `ProductNotFoundScreen`. Because the page has already started streaming (the skeleton),
+   shows `NotFoundScreen` ("Product not found", BACK TO SHOP). Because the page has already started streaming (the skeleton),
    Next answers 200 with `<meta name="robots" content="noindex">` instead of a 404 status (Next
    docs: with Cache Components a request-time 404 needs Proxy).
 5. API error → same `try/catch` + `connection()` + `ApiErrorDialog`; behind the popup only the
@@ -380,6 +382,19 @@ desktop, before the menu button on mobile) shows a sun in light mode and a moon 
 calls `setTheme`; until the page runs in the browser it renders an empty button of the same
 size (`useSyncExternalStore`), so the icon never mismatches the server HTML. Colors change only
 through the `.dark` token block in `app/globals.css`; the sonner toast follows `resolvedTheme`.
+
+**Accessibility (Phase 7)**
+
+- "Skip to content" is the first link on every page (hidden until focused) and jumps to
+  `<main id="main-content">`.
+- Focus ring: a 2px `--ring` outline on anything focused by keyboard (`:focus-visible` in
+  `globals.css`); shadcn parts keep their own ring. Navbar, mobile menu and footer set `--ring`
+  to white so the ring shows on the green / dark bars.
+- The cart panel is opened without a Radix trigger, so `CartDrawer` remembers the focused
+  element when it opens and gives it the focus back when it closes.
+- One h1 per page: Login and Register have a screen-reader-only h1 ("Login" / "Register"); the
+  boxes are h2. Shop has a screen-reader-only h2 ("All cakes") above the cards (h3).
+- Every icon-only button has an `aria-label` (cart close, menu, theme, − / +, password eye).
 
 ## 6. Next steps
 

@@ -17,6 +17,14 @@ import { Toaster as Sonner, type ToasterProps } from "sonner"
 // Montserrat, and an army green action button like the site's primary button. The toast sits at
 // the top, just under the navbar (64px mobile, 72px desktop, plus 16px). See docs/DESIGN.md
 // "Changes to shadcn components".
+
+/**
+ * How long every toast stays, in ms (Sonner's own default is 4000). Sonner pauses this timer
+ * while the pointer is over a toast (so the visitor can read it or press VIEW CART) and while the
+ * browser tab is hidden; it carries on from where it stopped afterwards.
+ */
+const TOAST_DURATION = 3000
+
 const Toaster = ({ ...props }: ToasterProps) => {
   const { resolvedTheme } = useTheme()
 
@@ -26,6 +34,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
       position="top-center"
       offset={88}
       mobileOffset={80}
+      duration={TOAST_DURATION}
       className="toaster group"
       icons={{
         success: <CircleCheckIcon className="size-4" />,

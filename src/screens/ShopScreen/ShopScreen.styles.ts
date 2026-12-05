@@ -24,7 +24,7 @@ export const styles = defineStyles({
   title: "text-[22px] leading-7 font-bold uppercase",
   titleDesktop: "lg:text-3xl lg:leading-10",
   // Figma: EB Garamond italic at 50% black, 14/20 (mobile), 18/24 (desktop).
-  priceNote: "font-note text-sm text-foreground/50 italic",
+  priceNote: "font-note text-sm text-foreground/70 italic",
   priceNoteDesktop: "lg:text-lg lg:leading-6",
 
   // ── Product grid ──────────────────────────────────────────────────────────────────────
@@ -32,4 +32,6 @@ export const styles = defineStyles({
   grid: "grid grid-cols-2 gap-x-4 gap-y-6",
   // Figma desktop: 4 columns (322px each at 1440), 24px between columns, 40px between rows.
   gridDesktop: "lg:grid-cols-4 lg:gap-x-6 lg:gap-y-10",
+  // Not in Figma: the API sent no products.
+  empty: "py-16 text-center text-sm text-foreground/70",
 })

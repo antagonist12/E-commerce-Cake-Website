@@ -14,7 +14,7 @@ export const styles = defineStyles({
   textDesktop: "lg:gap-2",
   // Figma: Montserrat SemiBold 16/24, uppercase.
   label: "text-base leading-6 font-semibold uppercase",
-  hint: "text-sm text-foreground/60",
+  hint: "text-sm text-foreground/70",
   // The tick box is Checkbox variant "square", size "lg" (24px, dark border, filled when checked).
   // Figma "Edit Cart": white box with a dark 1px border under the ticked option.
   textareaWrapper: "relative mt-3",
@@ -25,7 +25,7 @@ export const styles = defineStyles({
     variants: {
       overLimit: {
         true: "text-destructive",
-        false: "text-foreground/60",
+        false: "text-foreground/70",
       },
     },
   }),

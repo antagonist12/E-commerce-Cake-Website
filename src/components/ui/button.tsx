@@ -33,7 +33,7 @@ const buttonVariants = cva(
           "rounded-full border-primary bg-transparent text-primary hover:opacity-80 disabled:border-foreground/30 disabled:text-foreground/30 disabled:opacity-100",
         // Looks like an underlined form field (Delivery date). Grey while data-empty="true".
         field:
-          "w-full justify-between rounded-none border-0 border-b border-divider bg-transparent text-left text-lg font-normal text-foreground focus-visible:border-foreground focus-visible:ring-0 data-[empty=true]:text-foreground/50",
+          "w-full justify-between rounded-none border-0 border-b border-divider bg-transparent text-left text-lg font-normal text-foreground focus-visible:border-foreground focus-visible:ring-0 data-[empty=true]:text-foreground/65",
       },
       size: {
         default:

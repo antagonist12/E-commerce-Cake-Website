@@ -8,7 +8,7 @@ export const styles = defineStyles({
   title: "text-2xl leading-8 font-bold text-foreground uppercase",
   closeIcon: "size-6 stroke-[1.5]",
   // Figma: EB Garamond italic 14 at 50%.
-  priceNote: "font-note text-sm text-foreground/50 italic",
+  priceNote: "font-note text-sm text-foreground/70 italic",
 
   // ── Lines ─────────────────────────────────────────────────────────────────────────────
   // Dashed line between items, as in Figma.

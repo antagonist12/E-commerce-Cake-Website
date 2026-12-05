@@ -63,6 +63,8 @@ export const styles = defineStyles({
   // Desktop: three equal columns, gap 24px.
   cakesListDesktop: "lg:mx-0 lg:grid lg:grid-cols-4 lg:gap-6 lg:overflow-visible lg:px-0",
   cakesItem: "w-[288px] shrink-0 snap-start",
+  // Not in Figma: shown in the list spot when there are no cakes.
+  cakesEmpty: "w-full py-10 text-center text-sm text-foreground/70 lg:col-span-4",
   cakesItemDesktop: "lg:w-auto",
   // Mobile: full-width "Shop now" button under the cards (Figma 40px tall, padding 10px 16px;
   // Button primary, cta).

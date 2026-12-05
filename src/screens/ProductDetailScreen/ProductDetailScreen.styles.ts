@@ -50,7 +50,7 @@ export const styles = defineStyles({
   price: "shrink-0 font-display text-2xl text-price",
   priceDesktop: "lg:text-3xl lg:leading-8",
   // "*Only available in Surabaya" under the title and price (same look as on the product card).
-  note: "mt-1 font-note text-sm text-foreground/50 italic",
+  note: "mt-1 font-note text-sm text-foreground/70 italic",
   description: "mt-2 text-sm text-foreground/70",
 
   // ── Lines between sections ────────────────────────────────────────────────────────────

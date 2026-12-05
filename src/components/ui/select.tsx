@@ -12,7 +12,7 @@ const selectTriggerVariants = {
   default: "",
   // Underlined field, 48px tall, 18px text, dark chevron (Delivery time).
   "underline-lg":
-    "w-full cursor-pointer rounded-none border-0 border-b border-divider px-0 text-lg text-foreground focus-visible:border-foreground focus-visible:ring-0 data-placeholder:text-foreground/50 data-[size=default]:h-12 [&>svg]:size-5 [&>svg]:text-foreground",
+    "w-full cursor-pointer rounded-none border-0 border-b border-divider px-0 text-lg text-foreground focus-visible:border-foreground focus-visible:ring-0 data-placeholder:text-foreground/65 data-[size=default]:h-12 [&>svg]:size-5 [&>svg]:text-foreground",
 }
 
 const selectContentVariants = {

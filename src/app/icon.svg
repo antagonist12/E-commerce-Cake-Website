@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Union Bakery tab icon: a white serif "U" on the army green of the navbar (#3F4B1F). -->
+  <rect width="64" height="64" rx="12" fill="#3F4B1F"/>
+  <path fill="#FFFFFF" d="M14 14H28V18H25V36A7 7 0 0 0 39 36V18H36V14H50V18H46V36A14 14 0 0 1 18 36V18H14Z"/>
+</svg>

@@ -114,6 +114,15 @@ type SignatureCakesProps = {
  * Desktop: the link sits next to the title and the cards are in four columns.
  */
 function SignatureCakes({ products }: SignatureCakesProps) {
+  if (products.length === 0) {
+    return (
+      <SignatureCakesFrame>
+        {/* Not in Figma: the API sent no cakes. */}
+        <li className={styles.cakesEmpty}>No cakes available right now. Please check back soon.</li>
+      </SignatureCakesFrame>
+    )
+  }
+
   return (
     <SignatureCakesFrame>
       {products.map((product) => (

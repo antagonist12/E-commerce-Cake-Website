@@ -17,7 +17,8 @@ type AuthCardProps = {
 export function AuthCard({ title, description, children }: AuthCardProps) {
   return (
     <section className={cn(styles.root, styles.rootDesktop)}>
-      <h1 className={styles.title}>{title}</h1>
+      {/* h2: the page's h1 is "Login" / "Register" (screen readers only, see the screens). */}
+      <h2 className={styles.title}>{title}</h2>
       <p className={styles.description}>{description}</p>
       <div className={styles.body}>{children}</div>
     </section>

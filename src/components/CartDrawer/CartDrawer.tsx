@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 
 import { ApiErrorDialog } from "@/components/ApiErrorDialog/ApiErrorDialog"
 import { Sheet, SheetContent } from "@/components/ui/sheet"
@@ -66,6 +66,8 @@ export function CartDrawer() {
   }
   // Cart buttons wait for both cart requests and a running checkout.
   const isBusy = isPending || isCheckingOut
+  // Whatever had the focus when the panel opened (see returnFocusToOpener).
+  const openerRef = useRef<HTMLElement | null>(null)
 
   const editingLine =
     view.name === "edit" ? items.find((line) => line.id === view.lineId) : undefined
@@ -74,6 +76,24 @@ export function CartDrawer() {
     if (open) openCart()
     // Locked while the order is placed (the X is disabled too; this also covers overlay and Esc).
     else if (!isCheckingOut) closeCart()
+  }
+
+  /**
+   * The panel is opened from several places (CART in the navbar, VIEW CART in a toast), not
+   * through a Radix trigger, so Radix does not know where to put the focus back. The element
+   * that had focus when the panel opened is kept, and gets the focus again when it closes.
+   */
+  function rememberOpener() {
+    const active = document.activeElement
+    openerRef.current = active instanceof HTMLElement ? active : null
+  }
+
+  function returnFocusToOpener(event: Event) {
+    const opener = openerRef.current
+    // Gone (e.g. the toast with VIEW CART has closed): let Radix do its default.
+    if (!opener?.isConnected) return
+    event.preventDefault()
+    opener.focus()
   }
 
   /** Stops Radix from closing the panel by Esc or a click outside while checkout runs. */
@@ -123,6 +143,8 @@ export function CartDrawer() {
           side={isDesktop ? "right" : "bottom"}
           showCloseButton={false}
           overlayClassName={styles.overlay}
+          onOpenAutoFocus={rememberOpener}
+          onCloseAutoFocus={returnFocusToOpener}
           onEscapeKeyDown={blockWhileCheckingOut}
           onInteractOutside={blockWhileCheckingOut}
           className={cn(styles.panel, styles.panelDesktop)}

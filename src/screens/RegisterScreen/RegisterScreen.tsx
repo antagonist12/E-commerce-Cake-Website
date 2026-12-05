@@ -13,6 +13,8 @@ import { styles } from "./RegisterScreen.styles"
 export function RegisterScreen() {
   return (
     <div className={cn(styles.root, styles.rootDesktop)}>
+      {/* One h1 per page; Figma shows no page title, so it is for screen readers only. */}
+      <h1 className="sr-only">Register</h1>
       <AuthCard
         title="New Customers"
         description="Create an account for seamless checkout experience & access to your order history"

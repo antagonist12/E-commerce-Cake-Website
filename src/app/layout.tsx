@@ -35,6 +35,13 @@ const ebGaramond = EB_Garamond({
   style: "italic",
 })
 
+/**
+ * "Skip to content" (not in Figma): hidden until it gets keyboard focus, then shown top left over
+ * the navbar as a page-colored box (so it stands out from the green bar), with the focus ring.
+ */
+const SKIP_LINK_CLASS =
+  "sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-background focus:px-4 focus:py-2 focus:text-xs focus:font-bold focus:text-foreground focus:uppercase"
+
 export const metadata: Metadata = {
   title: "Union Bakery",
   description: "Handcrafted cakes for every occasion. Made fresh daily.",
@@ -59,8 +66,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <CartProvider>
               <DeliveryProvider>
                 <CheckoutProvider>
+                  {/* First thing a keyboard user reaches: jumps past the navbar to the page. */}
+                  <a href="#main-content" className={SKIP_LINK_CLASS}>
+                    Skip to content
+                  </a>
                   <Navbar />
-                  <main className="flex-1">{children}</main>
+                  {/* tabIndex -1: the skip link can move the focus here. */}
+                  <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
+                    {children}
+                  </main>
                   <Footer />
                   <CartDrawer />
                 </CheckoutProvider>

@@ -205,6 +205,13 @@
   * {
     @apply border-border outline-ring/50;
   }
+  /* Keyboard focus on links and anything without its own focus style: a solid 2px ring in the
+     ring color (army green; lighter green in dark mode; white on green/dark bars, see Navbar and
+     Footer). Components with their own focus style (shadcn `outline-none` + ring) keep it. */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
   body {
     @apply bg-background text-foreground;
     background-image: var(--page-texture);

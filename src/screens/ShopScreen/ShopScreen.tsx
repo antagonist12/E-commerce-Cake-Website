@@ -80,8 +80,12 @@ type ProductGridProps = {
   products: ProductSummary[]
 }
 
-/** All products: 2 columns on mobile, 4 columns on desktop. */
+/** All products: 2 columns on mobile, 4 columns on desktop. A short message when there are none. */
 function ProductGrid({ products }: ProductGridProps) {
+  if (products.length === 0) {
+    return <p className={styles.empty}>No cakes available right now. Please check back soon.</p>
+  }
+
   return (
     <ProductGridFrame>
       {products.map((product) => (
@@ -113,5 +117,13 @@ type ProductGridFrameProps = {
 
 /** The grid the real cards and the skeleton share, so both have the same columns and spacing. */
 function ProductGridFrame({ children }: ProductGridFrameProps) {
-  return <ul className={cn(styles.grid, styles.gridDesktop)}>{children}</ul>
+  return (
+    <section aria-labelledby="shop-products-title">
+      {/* Screen readers only: keeps the headings in order (h1 page title → h2 → h3 cards). */}
+      <h2 id="shop-products-title" className="sr-only">
+        All cakes
+      </h2>
+      <ul className={cn(styles.grid, styles.gridDesktop)}>{children}</ul>
+    </section>
+  )
 }

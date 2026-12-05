@@ -14,6 +14,8 @@ import { styles } from "./LoginScreen.styles"
 export function LoginScreen() {
   return (
     <div className={cn(styles.root, styles.rootDesktop)}>
+      {/* One h1 per page; Figma shows no page title, so it is for screen readers only. */}
+      <h1 className="sr-only">Login</h1>
       <AuthCard
         title="Returning Customers"
         description="If you already have an account, please log in to continue"

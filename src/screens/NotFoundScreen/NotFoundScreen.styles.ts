@@ -1,7 +1,8 @@
 import { defineStyles } from "@/lib/utils/defineStyles"
 
 /*
- * "Product not found" page. Not in Figma: spacing and title follow the Shop page.
+ * "Not found" pages (unknown URL, unknown product). Not in Figma: spacing and title follow the
+ * Shop page.
  * Keys without a suffix are mobile (base). Keys ending in "Desktop" hold the `lg:` overrides.
  */
 export const styles = defineStyles({

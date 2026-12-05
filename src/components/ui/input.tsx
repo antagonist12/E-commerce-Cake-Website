@@ -5,7 +5,7 @@ import { cn } from "cn"
 // Union Bakery change (not from shadcn): the `variant` prop was added. See docs/DESIGN.md
 // "Changes to shadcn components".
 const UNDERLINE =
-  "rounded-none border-0 border-b border-divider bg-transparent px-0 placeholder:text-foreground/50 focus-visible:border-foreground focus-visible:ring-0 aria-invalid:border-destructive aria-invalid:ring-0 dark:bg-transparent"
+  "rounded-none border-0 border-b border-divider bg-transparent px-0 placeholder:text-foreground/65 focus-visible:border-foreground focus-visible:ring-0 aria-invalid:border-destructive aria-invalid:ring-0 dark:bg-transparent"
 
 const inputVariants = {
   default: "",
