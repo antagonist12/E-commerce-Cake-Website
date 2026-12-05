@@ -15,22 +15,13 @@ import { cn } from "@/lib/utils"
 
 import { styles } from "./HomeScreen.styles"
 
-/** How many products "Our Signature Cakes" shows: the first ones, in the order the API sends. */
+/** The first products in the API's order. */
 const SIGNATURE_PRODUCT_COUNT = 4
 
-/**
- * Width of a card image, for next/image `sizes`: a quarter of the page on desktop (same as the
- * Shop grid), 288px in the sideways list on mobile.
- */
+/** next/image `sizes`: a quarter of the page on desktop, 288px on mobile. */
 const CARD_IMAGE_SIZES = "(min-width: 1440px) 322px, (min-width: 1024px) 25vw, 288px"
 
-/**
- * Home page: the sections from the Figma "Home" frame, top to bottom.
- *
- * Only "Our Signature Cakes" needs API data. It sits in a `<Suspense>` boundary, so the other
- * sections show straight away and the cakes section shows grey placeholder cards until its
- * products are ready.
- */
+/** Only "Our Signature Cakes" waits for the API (in `<Suspense>`); the rest shows at once. */
 export function HomeScreen() {
   return (
     <div className={cn(styles.root, styles.rootDesktop)}>
@@ -44,7 +35,6 @@ export function HomeScreen() {
   )
 }
 
-/** Full-width photo with the headline. One photo for every screen size; only the height changes. */
 function HeroSection() {
   return (
     <section className={cn(styles.hero, styles.heroDesktop)}>
@@ -70,33 +60,21 @@ function HeroSection() {
   )
 }
 
-/**
- * Gets the products on the server, then shows the section. An async server component: the API
- * is never called from the browser.
- *
- * The try/catch is here, outside `getProducts`, on purpose: `getProducts` is cached, and an
- * error thrown inside it is not stored, so the next visit (or TRY AGAIN) asks the API again.
- * On error the section shows only the error popup; after CLOSE it stays empty.
- */
+/** try/catch outside the cached `getProducts`: errors are not cached, TRY AGAIN refetches. */
 async function SignatureCakesSection() {
   let products: ProductSummary[]
 
   try {
-    // Debug: only does something in `npm run dev` with DEBUG_API set in .env.local (slow, 429,
-    // 500). Outside the cached getProducts/getProduct, so it runs on every request.
+    // Debug (dev only, DEBUG_API): outside the cache, so it runs on every request.
     await debugApi()
     products = await getProducts()
   } catch (error) {
-    // Wait for a real visitor before showing the popup. Without this, an API error during
-    // `next build` would be saved into the prebuilt Home page and shown to everyone.
+    // Wait for a real request, so a build-time API error is never baked into the page.
     await connection()
     return <ApiErrorDialog message={getApiErrorDetails(error).message} />
   }
 
-  // Demo badges until the API sends them (see lib/mock/demo-labels.ts). Home shows badges only,
-  // no notes, as in the Figma Home frame.
-  // Packaging (boxes etc.) is not a cake, so it is kept out of "Our Signature Cakes". Shop still
-  // lists it.
+  // Demo badges only (no notes), as in Figma Home. Packaging is not a cake: Shop only.
   const signatureProducts = products
     .filter((product) => !product.isPackaging)
     .slice(0, SIGNATURE_PRODUCT_COUNT)
@@ -108,11 +86,6 @@ type SignatureCakesProps = {
   products: ProductSummary[]
 }
 
-/**
- * "Our Signature Cakes": title, product cards and a link to the shop.
- * Mobile: cards scroll sideways and the link is a full-width button below them.
- * Desktop: the link sits next to the title and the cards are in four columns.
- */
 function SignatureCakes({ products }: SignatureCakesProps) {
   if (products.length === 0) {
     return (
@@ -134,7 +107,6 @@ function SignatureCakes({ products }: SignatureCakesProps) {
   )
 }
 
-/** Shown while the products load: the same section with grey boxes instead of the cards. */
 function SignatureCakesSkeleton() {
   return (
     <SignatureCakesFrame>
@@ -148,11 +120,10 @@ function SignatureCakesSkeleton() {
 }
 
 type SignatureCakesFrameProps = {
-  /** The list items: product cards, or grey boxes while loading. */
   children: ReactNode
 }
 
-/** The parts the real section and its skeleton share: title, links and the card list. */
+/** Shared by the section and its skeleton. */
 function SignatureCakesFrame({ children }: SignatureCakesFrameProps) {
   return (
     <section className={cn(styles.cakes, styles.cakesDesktop)}>
@@ -172,7 +143,6 @@ function SignatureCakesFrame({ children }: SignatureCakesFrameProps) {
   )
 }
 
-/** Full-width photo with a short brand message in the lower left. */
 function BrandStorySection() {
   return (
     <section className={cn(styles.story, styles.storyDesktop)}>
@@ -198,7 +168,6 @@ function BrandStorySection() {
   )
 }
 
-/** Text with a call-to-action, plus a photo. Stacked on mobile, side by side on desktop. */
 function GroupOrderSection() {
   return (
     <section className={cn(styles.groupOrder, styles.groupOrderDesktop)}>
@@ -222,7 +191,7 @@ function GroupOrderSection() {
           </div>
         </div>
 
-        {/* placeholder link: no Group Order page planned */}
+        {/* Placeholder link: no Group Order page planned. */}
         <Button asChild variant="primary" size="cta" className={styles.groupOrderCta}>
           <Link href="#">Discover more</Link>
         </Button>

@@ -16,44 +16,24 @@ import {
 import { styles } from "./ApiErrorDialog.styles"
 
 type ApiErrorDialogProps = {
-  /**
-   * The text to show, from `getApiErrorDetails(error).message` (`lib/api/errors.ts`), the one
-   * source of error texts. A plain string, so server components can pass it too (an `ApiError`
-   * object can't be sent from the server to this client component).
-   */
+  /** From `getApiErrorDetails`. A string, because server components can't pass an `ApiError`. */
   message: string
-  /**
-   * Show TRY AGAIN (default true). Page sections keep it: it renders the section again. The cart
-   * turns it off: repeating Add to Cart on its own could add the item twice, so the visitor
-   * simply clicks the button again.
-   */
+  /** TRY AGAIN re-renders the page. Off for actions (e.g. Add to Cart) that could run twice. */
   canTryAgain?: boolean
-  /** Called when the popup closes (CLOSE, Escape), e.g. to clear the cart error. */
   onClose?: () => void
 }
 
 /**
- * The popup shown when an API request failed. It opens on its own as soon as it is rendered.
- * Used by page sections instead of their content (Home "Our Signature Cakes", the Shop grid,
- * Product detail) and, with `canTryAgain={false}`, by the cart, Login, Register and checkout for
- * errors the visitor can't fix (server error, too many requests, no network).
- *
- * - TRY AGAIN: `router.refresh()` asks the server to render the page again, so the section
- *   calls the API again (errors are never cached, so this really sends a new request). The popup
- *   stays open while that runs: if it works, the section replaces the popup with the cards; if it
- *   fails again, the popup is still there with the message.
- * - CLOSE: only closes the popup. The section stays empty (no title, no cards).
- *
- * A client component because the buttons need click handlers and the router.
+ * Opens as soon as it renders. TRY AGAIN calls `router.refresh()` and stays open until the new
+ * render replaces it; CLOSE leaves the section empty.
  */
 export function ApiErrorDialog({ message, canTryAgain = true, onClose }: ApiErrorDialogProps) {
   const [isOpen, setIsOpen] = useState(true)
-  // isRetrying is true while the page is being rendered again after TRY AGAIN.
   const [isRetrying, startRetry] = useTransition()
   const router = useRouter()
 
   function handleTryAgain(event: MouseEvent) {
-    // AlertDialogAction closes the popup by default; keep it open until the new render arrives.
+    // AlertDialogAction closes by default; keep it open until the new render arrives.
     event.preventDefault()
     startRetry(() => router.refresh())
   }
@@ -66,7 +46,7 @@ export function ApiErrorDialog({ message, canTryAgain = true, onClose }: ApiErro
   return (
     <AlertDialog open={isOpen} onOpenChange={handleOpenChange}>
       <AlertDialogContent variant="flat">
-        {/* No visible title in the design, but screen readers still need a name for the popup. */}
+        {/* No visible title in the design, but screen readers need a name. */}
         <AlertDialogTitle className={styles.title}>Error</AlertDialogTitle>
         <AlertDialogDescription className={styles.message}>{message}</AlertDialogDescription>
 

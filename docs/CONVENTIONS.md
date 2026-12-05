@@ -234,3 +234,18 @@ Run `npm run format` before committing. `npm run format:check`, `npm run lint` a
 
 Line endings are always LF. `.gitattributes` (`* text=auto eol=lf`) makes Git write LF on every
 computer, even on Windows with `core.autocrlf=true`, so Prettier and `git status` agree.
+
+## 10. Comments
+
+Short and to the point; the code and git history carry the rest.
+
+- Explain **why**, not what. If the name already says it, write no comment.
+- JSDoc on functions and components: 1–3 lines, one sentence plus any important gotcha. Keep
+  `@example` only on utils whose input/output the name doesn't make obvious (e.g. `formatPhone`,
+  `toThousands`, `getApiErrorDetails`), at most two.
+- No history: no test dates, phase numbers, "previously…" or "not used yet". Git keeps that.
+- Long design rationale goes to `docs/DESIGN.md` or `docs/ARCHITECTURE.md`; the code keeps one
+  line and a pointer, e.g. `// Not in Figma, see DESIGN.md "Cart"`.
+- Do keep API quirks, briefly: they matter most to a new developer (e.g. `data: null` instead
+  of an error, a new cart when the old one expired, a bad token accepted silently, rate limits).
+- Section and inline comments: one line where possible; drop the obvious ones.

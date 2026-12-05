@@ -1,9 +1,4 @@
-/*
- * Dummy data. Replaced by API data in the API phase.
- *
- * Delivery time slots: the three from the Figma "Choose Delivery Date" dropdown. The delivery +
- * checkout phase replaces them with the slots from the API.
- */
+/* Figma "Choose Delivery Date" slots; the API has no slot list (`deliveryTime` is free text). */
 import type { DeliveryTimeSlot } from "@/lib/delivery/delivery.types"
 
 export const DELIVERY_TIME_SLOTS: DeliveryTimeSlot[] = [

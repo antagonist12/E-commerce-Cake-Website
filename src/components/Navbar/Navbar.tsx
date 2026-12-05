@@ -26,33 +26,18 @@ import { useCart } from "@/providers/CartProvider/CartProvider"
 import { styles } from "./Navbar.styles"
 import { useIsScrolledPast } from "./Navbar.utils"
 
-/** Pages where the navbar starts transparent on top of a full-width hero image. */
+/** Pages where the navbar starts transparent over a full-width hero. */
 const TRANSPARENT_NAVBAR_PATHS = ["/"]
 
-/** Pages that show only the logo instead of the full navbar (Figma "Login/Register", "Register"). */
+/** Logo-only header, as in Figma "Login/Register". */
 const LOGO_ONLY_PATHS = ["/login", "/register"]
 
-/** How far (px) the page must be scrolled before a transparent navbar turns solid green. */
 const SOLID_NAVBAR_SCROLL_THRESHOLD = 50
 
-/**
- * Site-wide top bar. Rendered once in the root layout and always stays at the top of the screen.
- *
- * On Home it floats transparent over the hero image and turns solid green as soon as the page
- * is scrolled a little. On every other page it is solid green from the start.
- *
- * Desktop shows every link. Mobile shows only the logo, Cart and a menu button
- * (Figma "Mobile/header"); the other links move into the menu.
- *
- * Login and Register show only the logo, centred, as in Figma.
- *
- * ACCOUNT links to /login. Once logged in it shows the customer's name (displayName) instead,
- * which opens a small menu with LOGOUT (on mobile: the name and LOGOUT inside the menu panel).
- */
+/** Site-wide top bar; behaviour in DESIGN.md "Home page" (Navbar behavior). */
 export function Navbar() {
-  // On pages whose URL has a param that is only known per request (e.g. /products/[handle]),
-  // Next.js cannot read the pathname at build time and needs a Suspense fallback. The fallback
-  // is the solid navbar, which is what those pages show anyway.
+  // Dynamic routes (e.g. /products/[handle]) need a Suspense fallback for usePathname; the solid
+  // navbar is what they show anyway.
   return (
     <Suspense fallback={<NavbarBar startsTransparent={false} />}>
       <NavbarForCurrentPage />
@@ -60,7 +45,6 @@ export function Navbar() {
   )
 }
 
-/** Reads the current page to decide which header to show and if it starts transparent. */
 function NavbarForCurrentPage() {
   const pathname = usePathname()
   if (LOGO_ONLY_PATHS.includes(pathname)) return <LogoHeader />
@@ -68,11 +52,10 @@ function NavbarForCurrentPage() {
 }
 
 type NavbarBarProps = {
-  /** True on pages with a full-width hero (Home): transparent until the page is scrolled. */
+  /** Transparent until the page is scrolled (Home). */
   startsTransparent: boolean
 }
 
-/** The navbar itself: logo, links, cart and the mobile menu. */
 function NavbarBar({ startsTransparent }: NavbarBarProps) {
   const { openCart } = useCart()
   const isScrolled = useIsScrolledPast(SOLID_NAVBAR_SCROLL_THRESHOLD)
@@ -108,7 +91,6 @@ function NavbarBar({ startsTransparent }: NavbarBarProps) {
           </li>
 
           <li>
-            {/* Opens the cart panel (same button on desktop and mobile). */}
             <Button variant="text" size="inline" onClick={openCart}>
               Cart
             </Button>
@@ -118,7 +100,6 @@ function NavbarBar({ startsTransparent }: NavbarBarProps) {
             <AccountMenu />
           </li>
 
-          {/* Light/dark switch: after ACCOUNT on desktop, before the menu button on mobile. */}
           <li className={styles.themeItem}>
             <ThemeToggle iconClassName={styles.themeIcon} />
           </li>
@@ -132,18 +113,12 @@ function NavbarBar({ startsTransparent }: NavbarBarProps) {
   )
 }
 
-/**
- * Desktop ACCOUNT spot.
- * - While the saved login is being checked: ACCOUNT, invisible but taking its space, so the bar
- *   does not jump and never flashes ACCOUNT before the name appears.
- * - Logged out: ACCOUNT, a link to /login.
- * - Logged in: the customer's name (displayName); clicking it (or Enter/Space) opens a menu with
- *   LOGOUT. Esc closes it. The menu is shadcn DropdownMenu, so the keyboard works out of the box.
- */
+/** ACCOUNT link, or the customer's name with a LOGOUT menu. */
 function AccountMenu() {
   const { customer, isLoading } = useAuth()
   const logOut = useLogOutWithMessage()
 
+  // Invisible but taking its space, so the bar does not jump while the login is checked.
   if (isLoading) {
     return (
       <span aria-hidden className={cn(styles.desktopLink, styles.accountPlaceholder)}>
@@ -164,7 +139,6 @@ function AccountMenu() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="text" size="inline" className={styles.accountTrigger}>
-          {/* A long name is cut with "…" so the bar never wraps; the full name is in the title. */}
           <span title={getDisplayName(customer)} className={styles.accountName}>
             {getDisplayName(customer)}
           </span>
@@ -180,15 +154,7 @@ function AccountMenu() {
   )
 }
 
-/**
- * LOGOUT for both the desktop menu and the mobile menu: logs out, then shows the toast
- * "You have been logged out." (not in Figma). The visitor stays on the same page.
- *
- * The toast lives here, next to the LOGOUT buttons, not in `AuthProvider.logout()`: the provider
- * only keeps the login state (like the cart provider, which leaves its "Item added to cart"
- * toast to the product page), and a later automatic logout (e.g. an expired token) should not
- * show a message as if the visitor had clicked LOGOUT.
- */
+/** The toast is here, not in `AuthProvider.logout()`, so an automatic logout shows no message. */
 function useLogOutWithMessage() {
   const { logout } = useAuth()
 
@@ -198,20 +164,11 @@ function useLogOutWithMessage() {
   }
 }
 
-/**
- * The name shown in the navbar: the API's `displayName` (e.g. "John Doe"), else first and last
- * name, else "Account".
- */
 function getDisplayName(customer: Customer) {
   const fullName = `${customer.firstName} ${customer.lastName}`.trim()
   return customer.displayName.trim() || fullName || ACCOUNT_LINK.label
 }
 
-/**
- * Hamburger button for small screens. Opens a side panel with the navbar links. Logged out it
- * ends with ACCOUNT; logged in it ends with the customer's name and LOGOUT under it. While the
- * saved login is still being checked, neither is shown.
- */
 function MobileMenu() {
   const { customer, isLoading } = useAuth()
   const logOut = useLogOutWithMessage()
@@ -232,7 +189,6 @@ function MobileMenu() {
           <ul className={styles.mobileMenuLinks}>
             {links.map((link) => (
               <li key={link.label}>
-                {/* SheetClose closes the panel on click, so it is not left open after navigating. */}
                 <SheetClose asChild>
                   <Link href={link.href} className={styles.mobileMenuLink}>
                     {link.label}
@@ -263,10 +219,7 @@ function MobileMenu() {
   )
 }
 
-/**
- * Header on Login and Register: only the logo, centred, in green on the page background.
- * The logo file is white, so it is used as a mask over the primary color (no extra file).
- */
+/** The white logo file is used as a mask over the primary color (no green copy needed). */
 function LogoHeader() {
   return (
     <header className={cn(styles.logoHeader, styles.logoHeaderDesktop)}>

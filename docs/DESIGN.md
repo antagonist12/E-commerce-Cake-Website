@@ -59,7 +59,7 @@ The 20% is baked into `public/images/paper-texture.jpg` and set on `body` throug
 | ----------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Navbar                  | 72px tall, padding 12px 40px, gap 24px                                  | Transparent over the hero on Home. Logo 136 x 48 (white SVG)                                                                                          |
 | Hero                    | 1440 x 780                                                              | Headline Montserrat 700 30/40 uppercase, white, at left 841 / top 556, width 413. Two blurred black ellipses (blur 300) behind navbar and headline    |
-| Our Signature Cakes     | starts 80px below hero, padding 0 40px, gap 24px                        | Title 30/40 bold uppercase, "SHOP NOW" 14/20 bold green. 4 cards (Figma has 3; Adit's call), gap 24px, 16px to name/price                             |
+| Our Signature Cakes     | starts 80px below hero, padding 0 40px, gap 24px                        | Title 30/40 bold uppercase, "SHOP NOW" 14/20 bold green. 4 cards (Figma has 3; design decision), gap 24px, 16px to name/price                         |
 | Product card            | name Montserrat 600 16/24 uppercase, price Rozha One 20                 | Badge top 16px, sticks out 8px on the right, 12/12 medium, padding 6px 8px. Badge text: PRE-ORDER (API `isPO`, not in Figma), BEST SELLER or SEASONAL |
 | Union made is well made | 1440 x 660 image                                                        | Text at left 40, 48px from bottom, width 628, gap 8px. Title 24/32 bold, body 14/20, both white                                                       |
 | Group Order             | text block 438px wide at left 80, centered; image 668 x 534 at right 40 | Green wordmark 162 x 32, gap 16px, title 30/32 bold, body 14/20 at 70%, button 40px tall, padding 0 16px                                              |
@@ -84,17 +84,17 @@ Mobile layout below Tailwind `lg` (1024px), desktop layout from `lg` up. Figma h
 | Footer          | One column, padding 48px 16px                                                                     |
 | Spacing         | 40px between sections                                                                             |
 
-Navbar behavior (not in Figma, agreed with Adit): always on top of the screen. On Home it starts
+Navbar behavior (design decision, not in Figma): always on top of the screen. On Home it starts
 transparent and turns army green once the page is scrolled more than 50px.
 
-Product card border (not in Figma, Adit's request, applies on Home and Shop): 1px `card-border`
+Product card border (design decision, not in Figma, applies on Home and Shop): 1px `card-border`
 outline (charcoal at 15%) so the clickable area is visible. Padding 12px inside the border
 (8px on Shop mobile, where the cards are smaller). The border turns `primary` on hover (200ms
 transition) and keyboard focus shows a 2px `ring` outline. Square corners. The badge sits flush
 in the image's top-right corner with no folded corner (in Figma it sticks out past the image,
 which would cross the border).
 
-Demo badges and notes (not from the API, Adit's request, temporary): the API sends no
+Demo badges and notes (not from the API, for the demo, temporary): the API sends no
 bestseller/seasonal and no "only in Surabaya" field yet, so `lib/mock/demo-labels.ts` gives them
 to fixed product handles, and a product shows the same label on Home, Shop and its own page.
 "Best Seller": flash-sale-product-2, donuts, birthday-cake. "Seasonal":
@@ -128,7 +128,7 @@ no upper limit (at most 9 digits; the field widens with the number). − is disa
 never disabled. Empty or 0 shows "Minimum quantity is 1" in
 red 12 under the stepper and disables ADD TO CART / UPDATE; leaving the field puts 1 back.
 
-Breadcrumb (not in Figma, Adit's request): shown on every screen size, not only desktop, and
+Breadcrumb (design decision, not in Figma): shown on every screen size, not only desktop, and
 sticky right under the navbar (64px from the top on mobile, 72px on desktop), below the navbar
 and the mobile menu. A long product name is cut with "..." so the page never scrolls sideways.
 
@@ -186,7 +186,7 @@ the primary button look (army green, white bold uppercase 12, 32px tall). VIEW C
 cart panel; every toast closes by itself after 3 seconds (the timer
 waits while the pointer is over the toast or the tab is hidden).
 
-Different from Figma (Adit's call): the desktop panel is 480px wide instead of 382px, and the
+Different from Figma (design decision): the desktop panel is 480px wide instead of 382px, and the
 backdrop is plain black at 60% with no blur (shadcn's default is lighter and blurred). Only the
 cart backdrop changes; the mobile menu keeps the default.
 
@@ -226,7 +226,9 @@ Not in Figma: past days can't be picked (today is the earliest). Phone number: d
 stops at 13), shown with a dash after every 4 digits as you type ("0812-3456-7890"); number
 keypad on phones. A second hint under the U+Rewards one, same style: "Numbers only, at least 9
 digits (e.g. 0812-3456-7890)". Phone error ("Enter your phone number", "Enter at least 9
-digits") in red under the hints, shown after leaving the field, same look as the note error.
+digits") in red under the hints, shown after leaving the field, same look as the note error. The
+dashes are display only: Backspace on a dash removes the digit before it. A saved date that
+has passed (e.g. picked yesterday) counts as not picked.
 
 ## Login and Register (Figma "Login/Register" and "Register")
 
@@ -242,7 +244,7 @@ with the footer. Login comes after PROCEED TO CHECKOUT; REGISTER on Login goes t
 | Button   | Full width, 40px, `primary`, 12 bold uppercase; at 50% while the form is not valid                                                           |
 | Register | Password rules list under the password; first and last name side by side (stacked on mobile); promotions tick box; terms line under REGISTER |
 
-Password checklist on Register (Not in Figma, Adit's request): "Password must contain:" with one
+Password checklist on Register (design decision, not in Figma): "Password must contain:" with one
 line per rule and a 14px icon instead of a bullet. Nothing typed yet: grey dots (as in Figma).
 Once something is typed, each rule is checked on every key press: met → army green check and
 green text (`primary`), not met → red cross and red text (`destructive`). E.g. "cake" → three
@@ -254,13 +256,13 @@ stays disabled until every rule is met. Screen readers hear "met" / "not met" af
 Checks in the browser (rules in `src/lib/auth/validation.utils.ts`): every field is required,
 email must look like an email, and a new password needs 8 characters, upper and lower case and
 a number (from the Figma list; the API docs give no rules) plus "Letters and numbers only" (no
-symbols or spaces; not in Figma, Adit's rule). First and last name: letters only (accented
+symbols or spaces; not in Figma, product decision). First and last name: letters only (accented
 letters too) with spaces between words; numbers or symbols → "First name can only contain
 letters" / "Last name can only contain letters" (not in Figma). Login only checks that a password
 is typed, so older passwords with symbols still work. Errors show in red under the field once it has been left, same look as the note error.
 
 Different from Figma: the Login password label says "Password" (Figma reuses "Create password").
-Register has a line "Already have an account? Log in" under the form, back to Login (Adit's request; not in Figma). FORGOT PASSWORD, Terms of Service and Privacy
+Register has a line "Already have an account? Log in" under the form, back to Login (chosen for UX; not in Figma). FORGOT PASSWORD, Terms of Service and Privacy
 Policy are placeholder links (no pages in Figma). The promotions tick box is not sent anywhere
 (the API has no field for it).
 
@@ -312,8 +314,7 @@ A sun / moon icon button (20px icon, same `text` button as CART) in the navbar: 
 desktop, between CART and the menu button on mobile. Sun = light mode is on, moon = dark mode is
 on; a click switches. Light by default; the system setting is ignored; the choice is remembered.
 
-Dark mode only swaps the color tokens (`.dark` in `globals.css`), a first pass for Adit to
-review:
+Dark mode only swaps the color tokens (`.dark` in `globals.css`):
 
 | Token                                                                                           | Light                  | Dark                                  |
 | ----------------------------------------------------------------------------------------------- | ---------------------- | ------------------------------------- |

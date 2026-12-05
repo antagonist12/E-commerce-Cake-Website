@@ -20,7 +20,7 @@ export const styles = defineStyles({
   textareaWrapper: "relative mt-3",
   // The text box is Textarea variant "note" (room at the bottom for the counter, red border
   // over the limit).
-  // Not in Figma (Adit's request): "12/50" in the bottom-right corner of the text box.
+  // Not in Figma (chosen for UX): "12/50" in the bottom-right corner of the text box.
   counter: cva("pointer-events-none absolute right-3 bottom-2 text-xs tabular-nums", {
     variants: {
       overLimit: {

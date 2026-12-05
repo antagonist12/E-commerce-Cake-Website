@@ -12,18 +12,13 @@ import { cn } from "@/lib/utils"
 
 import { styles } from "./ShopScreen.styles"
 
-/** How many grey placeholder cards the grid shows while the products load (two desktop rows). */
+/** Two desktop rows. */
 const SKELETON_CARD_COUNT = 8
 
-/** Width of a card image, for next/image `sizes`: half the screen on mobile, a quarter on desktop. */
+/** next/image `sizes`: half the screen on mobile, a quarter on desktop. */
 const CARD_IMAGE_SIZES = "(min-width: 1440px) 322px, (min-width: 1024px) 25vw, 50vw"
 
-/**
- * Shop page: title, a note about prices, and the grid of all products.
- *
- * Only the grid needs API data. It sits in a `<Suspense>` boundary, so the title shows straight
- * away and the grid shows grey placeholder cards until the products are ready.
- */
+/** Only the grid waits for the API (in `<Suspense>`); the title shows at once. */
 export function ShopScreen() {
   return (
     <div className={cn(styles.root, styles.rootDesktop)}>
@@ -35,7 +30,6 @@ export function ShopScreen() {
   )
 }
 
-/** Page title with the small italic note below it. */
 function ShopHeader() {
   return (
     <header className={styles.header}>
@@ -47,31 +41,21 @@ function ShopHeader() {
   )
 }
 
-/**
- * Gets the products on the server, then shows the grid. Same pattern as "Our Signature Cakes" on
- * Home, and the same `getProducts`, so both pages share one cached copy of the list.
- *
- * The try/catch is outside `getProducts` on purpose: an error thrown inside the cached function
- * is not stored, so the next visit (or TRY AGAIN) asks the API again. On error only the popup is
- * shown (it opens on top of the page, so it takes no space here); after CLOSE the title stays and
- * the grid is simply not there.
- */
+/** try/catch outside the cached `getProducts`: errors are not cached, TRY AGAIN refetches. */
 async function ProductGridSection() {
   let products: ProductSummary[]
 
   try {
-    // Debug: only does something in `npm run dev` with DEBUG_API set in .env.local (slow, 429,
-    // 500). Outside the cached getProducts/getProduct, so it runs on every request.
+    // Debug (dev only, DEBUG_API): outside the cache, so it runs on every request.
     await debugApi()
     products = await getProducts()
   } catch (error) {
-    // Wait for a real visitor before showing the popup. Without this, an API error during
-    // `next build` would be saved into the prebuilt Shop page and shown to everyone.
+    // Wait for a real request, so a build-time API error is never baked into the page.
     await connection()
     return <ApiErrorDialog message={getApiErrorDetails(error).message} />
   }
 
-  // Demo labels until the API sends them (see lib/mock/demo-labels.ts).
+  // Demo labels until the API sends them.
   const labelled = products.map((product) => withDemoBadge(withDemoNote(product)))
   return <ProductGrid products={labelled} />
 }
@@ -80,7 +64,6 @@ type ProductGridProps = {
   products: ProductSummary[]
 }
 
-/** All products: 2 columns on mobile, 4 columns on desktop. A short message when there are none. */
 function ProductGrid({ products }: ProductGridProps) {
   if (products.length === 0) {
     return <p className={styles.empty}>No cakes available right now. Please check back soon.</p>
@@ -97,7 +80,6 @@ function ProductGrid({ products }: ProductGridProps) {
   )
 }
 
-/** Shown while the products load: the same grid with grey boxes instead of the cards. */
 function ProductGridSkeleton() {
   return (
     <ProductGridFrame>
@@ -111,15 +93,14 @@ function ProductGridSkeleton() {
 }
 
 type ProductGridFrameProps = {
-  /** The list items: product cards, or grey boxes while loading. */
   children: ReactNode
 }
 
-/** The grid the real cards and the skeleton share, so both have the same columns and spacing. */
+/** Shared by the grid and its skeleton. */
 function ProductGridFrame({ children }: ProductGridFrameProps) {
   return (
     <section aria-labelledby="shop-products-title">
-      {/* Screen readers only: keeps the headings in order (h1 page title → h2 → h3 cards). */}
+      {/* Screen readers only: keeps the heading order h1 → h2 → h3. */}
       <h2 id="shop-products-title" className="sr-only">
         All cakes
       </h2>

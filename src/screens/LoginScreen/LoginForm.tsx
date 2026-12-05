@@ -22,16 +22,11 @@ import { styles } from "./LoginScreen.styles"
 const LOGIN_API_FIELDS: Record<string, keyof LoginValues> = { email: "email", password: "password" }
 
 /**
- * Starts the Login form fresh on every visit.
- *
- * With Cache Components, Next.js does not unmount a page when you leave it: it hides it
- * (React `<Activity>`) and shows it again with its old state. For Login that would bring back
- * what was typed and the red errors. When the page gets hidden, the cleanup below changes the
- * key, so the form (values, errors, password shown or hidden) is new when you come back.
+ * A fresh form on every visit: Cache Components hides a page you leave (`<Activity>`) instead of
+ * unmounting it, so the cleanup below changes the key.
  */
 export function LoginForm() {
   const [formKey, setFormKey] = useState(0)
-  // Once logged in (here, or already before opening the page): go to ?redirect= or Home.
   useLeaveWhenLoggedIn()
 
   useLayoutEffect(() => {
@@ -42,30 +37,19 @@ export function LoginForm() {
 }
 
 /**
- * The "Returning customers" form: email, password, FORGOT PASSWORD and LOGIN.
- * It is a client component because it keeps what is typed and checks it as you go.
- *
- * LOGIN is always clickable. A field's error shows once the field has been left, and goes away
- * as soon as the value is fixed. Clicking LOGIN checks every field: if any is wrong, all errors
- * show, the first wrong field gets focus, and nothing is sent.
- *
- * When the fields are fine, LOGIN sends them to the API (the button reads "Logging in..."). On
- * success `useLeaveWhenLoggedIn` moves on. On failure the API's message shows: under a field
- * when it names one, otherwise under the password, next to FORGOT PASSWORD ("Invalid E-mail
- * or Password", or "Something went wrong" for too many requests, a server error or no network).
- * Editing a field hides the API message again.
+ * LOGIN is always clickable: it shows every error and focuses the first wrong field. Behaviour:
+ * DESIGN.md "Login and Register".
  */
 function LoginFormFields() {
   const { login } = useAuth()
   const [values, setValues] = useState<LoginValues>({ email: "", password: "" })
   const [leftFields, setLeftFields] = useState<Partial<Record<keyof LoginValues, boolean>>>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
-  // Messages from the API after LOGIN: per field, and one for the whole form.
   const [apiFieldErrors, setApiFieldErrors] = useState<Partial<Record<keyof LoginValues, string>>>(
     {}
   )
   const [formError, setFormError] = useState<string | null>(null)
-  // An error the visitor can't fix here (500, 429, no network): shown in a popup instead.
+  // 500, 429, no network: shown in a popup.
   const [popupMessage, setPopupMessage] = useState<string | null>(null)
   const inputRefs = useRef<Partial<Record<keyof LoginValues, HTMLInputElement | null>>>({})
 
@@ -73,12 +57,11 @@ function LoginFormFields() {
 
   function setValue(field: keyof LoginValues, value: string) {
     setValues((current) => ({ ...current, [field]: value }))
-    // The visitor is fixing it: hide the API's message for this field and the form message.
     setApiFieldErrors((current) => ({ ...current, [field]: undefined }))
     setFormError(null)
   }
 
-  /** The browser check's message wins; otherwise the API's message from the last LOGIN. */
+  /** The browser check wins over the API's message. */
   function errorFor(field: keyof LoginValues) {
     return (leftFields[field] ? errors[field] : null) ?? apiFieldErrors[field] ?? null
   }
@@ -93,7 +76,6 @@ function LoginFormFields() {
 
     const firstInvalidField = getFirstInvalidField(errors, LOGIN_FIELDS)
     if (firstInvalidField) {
-      // Show every field's error, not only the ones already left.
       setLeftFields({ email: true, password: true })
       inputRefs.current[firstInvalidField]?.focus()
       return
@@ -104,7 +86,7 @@ function LoginFormFields() {
     setFormError(null)
     try {
       await login(values.email.trim(), values.password)
-      // Success: the button keeps "Logging in..." until useLeaveWhenLoggedIn moves on.
+      // Success: keep "Logging in..." until useLeaveWhenLoggedIn moves on.
     } catch (error) {
       const errorDetails = getApiErrorDetails(error)
       const fieldErrors = toFormFieldErrors(errorDetails.fieldErrors, LOGIN_API_FIELDS)
@@ -144,14 +126,13 @@ function LoginFormFields() {
         error={errorFor("password")}
       />
 
-      {/* One row under the password: the API's message on the left, FORGOT PASSWORD on the right. */}
       <div className={styles.passwordFooter}>
         {formError && (
           <p role="alert" className={styles.formError}>
             {formError}
           </p>
         )}
-        {/* PLACEHOLDER link: Figma has no Forgot Password page. */}
+        {/* Placeholder link: Figma has no Forgot Password page. */}
         <Link href="#" className={styles.forgotLink}>
           Forgot Password
         </Link>
@@ -161,8 +142,7 @@ function LoginFormFields() {
         {isSubmitting ? "Logging in..." : "Login"}
       </Button>
 
-      {/* Mounted only while there is an error, so every new error opens a fresh popup. CLOSE
-          only: the visitor presses the button again when ready. */}
+      {/* Mounted only while there is an error, so each error opens a fresh popup. */}
       {popupMessage && (
         <ApiErrorDialog
           message={popupMessage}

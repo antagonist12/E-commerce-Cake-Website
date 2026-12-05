@@ -38,25 +38,17 @@ type DeliveryViewProps = {
 }
 
 /**
- * Figma "Choose Delivery Date": BACK, then
- * the delivery date, time and phone number, then PROCEED TO CHECKOUT.
- * Each field shows once the one above it is filled, as in the desktop frames. The choices are
- * saved in the shared delivery state (`useDelivery()`), so they stay after BACK or closing.
- *
- * PROCEED runs the checkout (`useCheckout()`): logged in, the order is placed here; logged out,
- * it goes to Login first. While the order is placed, every control here is disabled and the
- * button says "Processing order...". API messages about a field show under it; other errors
- * are a popup (rendered by CartDrawer).
+ * Figma "Choose Delivery Date". Each field shows once the one above is filled; values live in
+ * `useDelivery()`, so they survive BACK and closing.
  */
 export function DeliveryView({ onBack }: DeliveryViewProps) {
   const { date: savedDate, timeSlotId, phone, setDate, setTimeSlotId, setPhone } = useDelivery()
   const { isCheckingOut, fieldErrors, proceedToCheckout, clearFieldError } = useCheckout()
   const [isCalendarOpen, setIsCalendarOpen] = useState(false)
-  // The phone error waits until the field is left once, so it does not show while typing.
+  // Not while typing: the phone error waits until the field is left once.
   const [hasLeftPhone, setHasLeftPhone] = useState(false)
   const [today] = useState(() => new Date())
-  // A saved date that has passed (picked yesterday, cart opened today) is shown as not picked,
-  // so the field asks for a new date and PROCEED stays disabled until one is chosen.
+  // A saved date that has passed counts as not picked.
   const date = savedDate && !isPastDate(savedDate, today) ? savedDate : undefined
 
   const id = useId()
@@ -69,18 +61,14 @@ export function DeliveryView({ onBack }: DeliveryViewProps) {
   const phoneRuleId = `${id}-phone-rule`
   const phoneErrorId = `${id}-phone-error`
 
-  // The app's own phone check comes first; the API's message shows when the app found nothing.
   const localPhoneError = hasLeftPhone ? getPhoneError(phone) : null
   const phoneError = localPhoneError ?? fieldErrors.phone
   const canProceed = isDeliveryComplete({ date, timeSlotId, phone }, today)
   const phoneDescription = `${phoneHintId} ${phoneRuleId}`
 
   /**
-   * Keeps the phone as digits only (letters, "+" and spaces never get in, also when pasted) and
-   * at most 13 of them. The dashes are ours, added by `formatPhone` when it is shown.
-   *
-   * Backspace on one of our dashes would change no digit, so the dash would just come back and
-   * the caret would be stuck. In that case the digit in front of the caret is removed instead.
+   * Stores digits only; the dashes are display only. Backspace on a dash would change nothing
+   * (the caret gets stuck), so the digit before it is removed instead.
    */
   function handlePhoneChange(event: ChangeEvent<HTMLInputElement>) {
     const { value, selectionStart } = event.target
@@ -108,7 +96,7 @@ export function DeliveryView({ onBack }: DeliveryViewProps) {
         >
           Back
         </Button>
-        {/* Figma has no title here; screen readers still get one for the panel. */}
+        {/* No title in Figma; screen readers still need one. */}
         <SheetTitle className={styles.srOnly}>Delivery</SheetTitle>
       </div>
 

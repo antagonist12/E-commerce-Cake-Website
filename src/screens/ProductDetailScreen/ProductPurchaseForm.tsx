@@ -24,56 +24,38 @@ import { hasSizeChoice, splitSizeLabel } from "./ProductDetailScreen.utils"
 
 type ProductPurchaseFormProps = {
   product: Product
-  /** Server-rendered content shown above the quantity bar (the terms). */
+  /** Server-rendered content above the quantity bar (the terms). */
   children: ReactNode
 }
 
-/**
- * The interactive part of the product page, so it is a client component ("use client"):
- * picking a size changes the price, ticking a note shows its text box, and +/- change the
- * quantity. Everything static stays in the server screen.
- *
- * "Add to cart" sends the chosen size, quantity and notes to the cart API and shows a short
- * "Item added to cart" message with VIEW CART.
- */
+/** The interactive part of the product page: size, notes, quantity and Add to Cart. */
 export function ProductPurchaseForm({ product, children }: ProductPurchaseFormProps) {
   const firstAvailable = product.variants.find((variant) => variant.availableForSale)
   const [selectedVariantId, setSelectedVariantId] = useState(firstAvailable?.id)
-  // null = box not ticked. A string (even empty) = ticked, with the text typed so far.
+  // null = not ticked; a string (even "") = ticked.
   const [cakeWording, setCakeWording] = useState<string | null>(null)
   const [greetingCard, setGreetingCard] = useState<string | null>(null)
-  // null while the quantity field is empty (see QuantityStepper).
   const [quantity, setQuantity] = useState<number | null>(1)
   const { addItem, openCart, isPending } = useCart()
-  // True while this form's Add to Cart request runs (the button then reads "Adding...").
   const [isAdding, setIsAdding] = useState(false)
   const quantityLabelId = useId()
 
-  // Undefined when the product has no variants at all.
   const selectedVariant: ProductVariant | undefined =
     product.variants.find((variant) => variant.id === selectedVariantId) ?? product.variants[0]
-  // A note over its limit blocks Add to Cart until it is shortened.
   const hasNoteOverLimit =
     getNoteStatus(cakeWording, CAKE_WORDING_MAX_LENGTH).isOverLimit ||
     getNoteStatus(greetingCard, GREETING_CARD_MAX_LENGTH).isOverLimit
-  // Only a size that is for sale can go into the cart (all sizes may be sold out, or none exist).
-  // isPending: another cart request (e.g. loading the saved cart) is still running; wait for it.
-  // An empty or 0 quantity also blocks it, so 0 is never sent to the API.
+  // isPending: wait for any other cart request (e.g. loading the saved cart).
   const canAddToCart =
     selectedVariant?.availableForSale === true &&
     isValidQuantity(quantity) &&
     !hasNoteOverLimit &&
     !isAdding &&
     !isPending
-  // Every size sold out (or no sizes at all): the button says OUT OF STOCK instead.
   const isSoldOut = product.variants.every((variant) => !variant.availableForSale)
-  // No sizes to pick (a single "Default Title" variant): hide the Cake Size block.
   const showSizes = hasSizeChoice(product.variants)
 
-  /**
-   * Sends the line to the cart API. On success a small message pops up with VIEW CART (the cart
-   * panel does not open by itself). On failure the cart shows its error popup (see CartDrawer).
-   */
+  /** Success: a toast with VIEW CART (the panel does not open). Failure: CartDrawer's popup. */
   async function handleAddToCart() {
     if (!selectedVariant || !canAddToCart || !isValidQuantity(quantity)) return
 
@@ -161,7 +143,6 @@ type SizeSectionProps = {
   onSelect: (variantId: string) => void
 }
 
-/** "Cake Size" with one box per size. A sold-out size is faded and cannot be picked. */
 function SizeSection({ variants, selectedVariantId, onSelect }: SizeSectionProps) {
   const sizeLabelId = useId()
 
@@ -176,7 +157,7 @@ function SizeSection({ variants, selectedVariantId, onSelect }: SizeSectionProps
         size="option"
         aria-labelledby={sizeLabelId}
         value={selectedVariantId ?? ""}
-        // Clicking the size that is already picked would clear it; keep the current one.
+        // Clicking the picked size would clear it; keep it.
         onValueChange={(value) => {
           if (value) onSelect(value)
         }}
@@ -202,7 +183,6 @@ function SizeSection({ variants, selectedVariantId, onSelect }: SizeSectionProps
   )
 }
 
-/** Text on the Add to Cart button: sold out, sending, or ready. */
 function getAddButtonLabel(isSoldOut: boolean, isAdding: boolean) {
   if (isSoldOut) return "Out of Stock"
   if (isAdding) return "Adding..."

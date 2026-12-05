@@ -1,19 +1,11 @@
 import { ApiError } from "./client"
 
-/**
- * How a failed request is shown:
- * - "inline": red text in the form, because the visitor can fix it (a field, the e-mail, the
- *   password);
- * - "popup": `ApiErrorDialog` with CLOSE, because the visitor can't fix it (server error, too
- *   many requests, no network, not logged in).
- */
+/** "inline": the visitor can fix it in the form; "popup": they can't (server, 429, network). */
 export type ApiErrorDisplay = "inline" | "popup"
 
-/** What the page shows for a failed request. */
 export type ApiErrorDetails = {
-  /** The text to show: in the form ("inline") or in the popup ("popup"). */
   message: string
-  /** Message per field, by the API's field name (e.g. "email", "first_name"). */
+  /** By the API's field name, e.g. "first_name". */
   fieldErrors: Record<string, string>
   display: ApiErrorDisplay
 }
@@ -26,32 +18,24 @@ export const TOO_MANY_REQUESTS = "Too many requests. Please try again in a momen
 export const EMAIL_TAKEN = "E-mail already taken"
 /** Code 5. */
 export const WRONG_LOGIN = "Invalid E-mail or Password"
-/** Code 6 / 401: the token is missing or no longer accepted. Checkout shows it as a toast. */
+/** Code 6 / 401: the token is missing or no longer accepted. */
 export const LOGGED_OUT = "Your session has expired. Please log in again."
 
 /**
- * The one place that turns an error from an API call into what the visitor sees, by the API's
- * error code (API docs "Error Codes"), or the HTTP status when there is no code. Every popup and
- * form uses it: page sections, the cart, Login, Register and checkout.
+ * The one source of error texts: API error code (or HTTP status) → what the visitor sees.
  *
- * @example
- * getApiErrorDetails(new ApiError(400, "Invalid E-mail or Password", 5))
- * // { message: "Invalid E-mail or Password", fieldErrors: {}, display: "inline" }
- * getApiErrorDetails(new ApiError(400, "E-mail already taken", 4))
- * // { message: "E-mail already taken", fieldErrors: { email: "E-mail already taken" }, display: "inline" }
- * getApiErrorDetails(new ApiError(429, "Whoa, slow down!", 2))
- * // { message: "Too many requests. Please try again in a moment.", fieldErrors: {}, display: "popup" }
- * getApiErrorDetails(new TypeError("Failed to fetch")) // no network
- * // { message: "Something went wrong. Please try again.", fieldErrors: {}, display: "popup" }
+ * @example getApiErrorDetails(new ApiError(400, "E-mail already taken", 4))
+ * // { message: "E-mail already taken", fieldErrors: { email: "..." }, display: "inline" }
+ * @example getApiErrorDetails(new ApiError(429, "Whoa, slow down!", 2))
+ * // { message: TOO_MANY_REQUESTS, fieldErrors: {}, display: "popup" }
  */
 export function getApiErrorDetails(error: unknown): ApiErrorDetails {
-  // Not an API answer at all: no network, the API is down, or a bug.
+  // No network, the API is down, or a bug.
   if (!(error instanceof ApiError)) return popup(SOMETHING_WRONG)
 
   const { code, status } = error
   if (code === 2 || status === 429) return popup(TOO_MANY_REQUESTS)
-  // Invalid input: the API says which fields, e.g. { email: "E-mail Required!" }. A 400 without
-  // a code is treated the same.
+  // Invalid input (also a 400 without a code).
   if (code === 3 || (code === undefined && status === 400)) {
     return { message: error.message, fieldErrors: error.fieldErrors, display: "inline" }
   }
@@ -64,7 +48,6 @@ export function getApiErrorDetails(error: unknown): ApiErrorDetails {
   return popup(SOMETHING_WRONG)
 }
 
-/** Details for an error the visitor can't fix: a message for the popup, no field messages. */
 function popup(message: string): ApiErrorDetails {
   return { message, fieldErrors: {}, display: "popup" }
 }

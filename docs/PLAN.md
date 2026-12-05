@@ -52,6 +52,6 @@ The phase number matches the branch number (`feat/1-ui-layout`, `feat/2-products
 - **Group Order and FAQ** are placeholder links only. No pages behind them. **Account** goes to `/login`.
 - **"Out of stock"** means the product variant has `availableForSale: false`.
 - **Rate limit:** the API is strict (about 3 requests per 1 to 10 seconds). Handled with caching (`"use cache"` + `cacheLife({ stale: 30, revalidate: 30, expire: 600 })` in `lib/api/products/products.ts`), not with automatic retries: on an error (429 included) the section shows a popup with TRY AGAIN.
-- **Workflow:** one GitHub issue, one branch (e.g. `feat/2-products-api`). Banyu builds and leaves the changes uncommitted, Sekar reviews, then Adit reviews. Adit commits, rebases and merges.
+- **Workflow:** one GitHub issue, one branch and one PR per phase (e.g. `feat/2-products-api`); changes are reviewed before merging into `main`.
 - **Figma is the reference, not a pixel-perfect spec.** Desktop follows it closely; smaller screens are made responsive by us.
 - **Design tokens** (colors, fonts) live in `src/app/globals.css`. Full Figma reference (typography, layout) is in `docs/DESIGN.md`.

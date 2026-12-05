@@ -23,7 +23,7 @@ import { useAuth, useLeaveWhenLoggedIn } from "@/providers/AuthProvider/AuthProv
 
 import { styles } from "./RegisterScreen.styles"
 
-/** API field name → Register field (the API uses snake_case for the names). */
+/** API field name (snake_case) → form field. */
 const REGISTER_API_FIELDS: Record<string, keyof RegisterValues> = {
   email: "email",
   password: "password",
@@ -32,17 +32,11 @@ const REGISTER_API_FIELDS: Record<string, keyof RegisterValues> = {
 }
 
 /**
- * Starts the Register form fresh on every visit, same as Login.
- *
- * With Cache Components, Next.js hides a page you leave (React `<Activity>`) instead of
- * unmounting it, so its old state would come back. When the page gets hidden, the cleanup below
- * changes the key, so the form (values, errors, tick box, password shown or hidden) is new when
- * you come back.
+ * A fresh form on every visit: Cache Components hides a page you leave (`<Activity>`) instead of
+ * unmounting it, so the cleanup below changes the key.
  */
 export function RegisterForm() {
   const [formKey, setFormKey] = useState(0)
-  // Once logged in (registering logs in, or already before opening the page): go to ?redirect=
-  // or Home.
   useLeaveWhenLoggedIn()
 
   useLayoutEffect(() => {
@@ -53,14 +47,8 @@ export function RegisterForm() {
 }
 
 /**
- * The Register form. It is a client component because it keeps what is typed and checks it as
- * you go. An error shows once its field has been left; REGISTER stays disabled until every
- * field is fine. The promotions tick box is optional.
- *
- * REGISTER sends the fields to the API (the button reads "Creating account..."). The API logs
- * the new customer in right away, and `useLeaveWhenLoggedIn` moves on. On failure the API's
- * message shows under the field it names ("E-mail already taken" under Email), otherwise just
- * above REGISTER. Editing a field hides the API message again.
+ * Errors show once a field is left; REGISTER stays disabled until all are fine. The API logs the
+ * new customer in, then `useLeaveWhenLoggedIn` moves on. See DESIGN.md "Login and Register".
  */
 function RegisterFormFields() {
   const { register } = useAuth()
@@ -72,15 +60,14 @@ function RegisterFormFields() {
     lastName: "",
   })
   const [leftFields, setLeftFields] = useState<Partial<Record<keyof RegisterValues, boolean>>>({})
-  // Shown, but not sent: the API's /register has no field for it.
+  // Not sent: /register has no field for it.
   const [wantsPromotions, setWantsPromotions] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  // Messages from the API after REGISTER: per field, and one for the whole form.
   const [apiFieldErrors, setApiFieldErrors] = useState<
     Partial<Record<keyof RegisterValues, string>>
   >({})
   const [formError, setFormError] = useState<string | null>(null)
-  // An error the visitor can't fix here (500, 429, no network): shown in a popup instead.
+  // 500, 429, no network: shown in a popup.
   const [popupMessage, setPopupMessage] = useState<string | null>(null)
 
   const errors = getRegisterErrors(values)
@@ -88,7 +75,6 @@ function RegisterFormFields() {
 
   function setValue(field: keyof RegisterValues, value: string) {
     setValues((current) => ({ ...current, [field]: value }))
-    // The visitor is fixing it: hide the API's message for this field and the form message.
     setApiFieldErrors((current) => ({ ...current, [field]: undefined }))
     setFormError(null)
   }
@@ -97,16 +83,12 @@ function RegisterFormFields() {
     setLeftFields((current) => ({ ...current, [field]: true }))
   }
 
-  /** The browser check's message wins; otherwise the API's message from the last REGISTER. */
+  /** The browser check wins over the API's message. */
   function errorFor(field: keyof RegisterValues) {
     return (leftFields[field] ? browserErrorFor(field) : null) ?? apiFieldErrors[field] ?? null
   }
 
-  /**
-   * The browser check's message for a field. For a password that is typed but breaks a rule
-   * the message is left out: the checklist under the field already shows which rule (REGISTER
-   * still stays disabled). "Enter a password" for an empty field still shows.
-   */
+  /** A typed password that breaks a rule shows no message: the checklist already does. */
   function browserErrorFor(field: keyof RegisterValues) {
     if (field === "password" && values.password) return null
     return errors[field]
@@ -126,7 +108,7 @@ function RegisterFormFields() {
         firstName: values.firstName.trim(),
         lastName: values.lastName.trim(),
       })
-      // Success: the button keeps "Creating account..." until useLeaveWhenLoggedIn moves on.
+      // Success: keep "Creating account..." until useLeaveWhenLoggedIn moves on.
     } catch (error) {
       const errorDetails = getApiErrorDetails(error)
       const fieldErrors = toFormFieldErrors(errorDetails.fieldErrors, REGISTER_API_FIELDS)
@@ -194,7 +176,6 @@ function RegisterFormFields() {
         </Label>
       </div>
 
-      {/* Same spot as on Login: the last thing before the button, where the visitor is looking. */}
       {formError && (
         <p role="alert" className={styles.formError}>
           {formError}
@@ -205,8 +186,7 @@ function RegisterFormFields() {
         {isSubmitting ? "Creating account..." : "Register"}
       </Button>
 
-      {/* Mounted only while there is an error, so every new error opens a fresh popup. CLOSE
-          only: the visitor presses the button again when ready. */}
+      {/* Mounted only while there is an error, so each error opens a fresh popup. */}
       {popupMessage && (
         <ApiErrorDialog
           message={popupMessage}
@@ -216,8 +196,8 @@ function RegisterFormFields() {
       )}
 
       <p className={styles.terms}>
+        {/* Placeholder links: no Terms or Privacy page planned. */}
         By signing up, you agree to our{" "}
-        {/* PLACEHOLDER links: no Terms or Privacy page planned (same as the footer). */}
         <Link href="#" className={styles.termsLink}>
           Terms of Service
         </Link>{" "}
@@ -234,13 +214,7 @@ type PasswordRulesProps = {
   password: string
 }
 
-/**
- * "Password must contain:" with one line per rule in `PASSWORD_RULES`, checked on every key
- * press (not in Figma, Adit's request).
- * - Nothing typed yet: grey dots, as in Figma, so the form does not start out red.
- * - Typed: each rule shows a green check when met, a red cross when not.
- * Screen readers hear "met" or "not met" after each rule.
- */
+/** Live password checklist (not in Figma, see DESIGN.md "Login and Register"). */
 function PasswordRules({ password }: PasswordRulesProps) {
   return (
     <>
@@ -267,7 +241,6 @@ type PasswordRuleIconProps = {
   state: "empty" | "met" | "notMet"
 }
 
-/** Dot before anything is typed, check when the rule is met, cross when it is not. */
 function PasswordRuleIcon({ state }: PasswordRuleIconProps) {
   if (state === "met") return <CheckIcon aria-hidden className={styles.passwordRuleIcon} />
   if (state === "notMet") return <XIcon aria-hidden className={styles.passwordRuleIcon} />

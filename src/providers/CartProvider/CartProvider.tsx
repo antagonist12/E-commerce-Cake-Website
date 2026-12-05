@@ -21,42 +21,30 @@ import { useAuth } from "@/providers/AuthProvider/AuthProvider"
 import { syncCartWithCustomer } from "./CartProvider.account"
 import { saveCartId, saveCartOwner } from "./CartProvider.utils"
 
-/** Stands for "nobody logged in" where a customer id is expected. */
+/** "Nobody logged in" where a customer id is expected. */
 const GUEST_KEY = "guest"
 
 type CartContextValue = {
-  /** Id of the current cart (with its "?key=..."), or null when there is no cart yet. */
+  /** With its "?key=..."; null before the first Add to Cart. */
   cartId: string | null
   items: CartLine[]
-  /** Subtotal from the API, in thousands of rupiah. 0 for an empty cart. */
+  /** In thousands of rupiah. */
   subtotal: number
-  /** Currency of the subtotal from the API ("IDR" for an empty cart). */
   currencyCode: string
   isOpen: boolean
-  /**
-   * True while a cart request is running (loading the saved cart, add, update or remove), and
-   * while the cart is being matched to a new login (see `isSyncing`).
-   */
+  /** A cart request is running, or `isSyncing`. */
   isPending: boolean
-  /**
-   * True while the cart is being put aside, brought back, linked or merged after a page load,
-   * login, register or logout. The cart panel shows "Updating your cart..." meanwhile.
-   */
+  /** The cart is following a login change (page load, login, logout); see CartProvider.account. */
   isSyncing: boolean
-  /** Who the cart belongs to (from the API); null for a guest cart or no cart. */
+  /** Null for a guest cart or no cart. */
   buyer: CartBuyer | null
-  /** The last cart request that failed, shown as a popup until `dismissError()`. */
+  /** The last failed request, shown as a popup until `dismissError()`. */
   error: unknown
-  /** Adds a line. Resolves to true when the API accepted it, false when it failed. */
+  /** add/update/remove resolve to true when the API accepted the change. */
   addItem: (line: NewCartLine) => Promise<boolean>
-  /** Saves an edit (quantity and notes) to one line. Resolves to true when it worked. */
   updateLine: (id: string, changes: CartLineChanges) => Promise<boolean>
-  /** Removes one line. Resolves to true when it worked. */
   removeItem: (id: string) => Promise<boolean>
-  /**
-   * Forgets the cart after checkout: the id leaves localStorage and the panel shows an empty
-   * cart. The next Add to Cart creates a new cart.
-   */
+  /** After checkout: forget the cart; the next Add to Cart creates a new one. */
   clearCart: () => void
   dismissError: () => void
   openCart: () => void
@@ -70,35 +58,21 @@ type CartProviderProps = {
 }
 
 /**
- * Holds the cart for the whole site: its lines, subtotal and whether the cart panel is open.
- * Wraps the page in the root layout, so the navbar, the product page and the cart panel all
- * read and change the same cart through `useCart()`.
- *
- * The cart lives in the Natron API; this provider calls it from the browser (`lib/api/cart`).
- * - The cart id is kept in localStorage ("cartId"), so the cart is still there after a reload.
- * - Each customer has their own cart in this browser: on logout it is put aside, on login it
- *   comes back, and a guest cart is linked or merged (`CartProvider.account.ts`). This also
- *   runs on page load (where it simply loads the saved cart; an expired one is forgotten).
- * - After every call the cart is replaced by what the API sent back. Nothing is changed on the
- *   screen before the API answers (no guessing), so the cart always matches the API.
- * - A failed call keeps the cart as it was and sets `error` (the cart panel shows a popup).
+ * The site's cart (the API's cart, id in localStorage) and the cart panel state. No optimistic
+ * updates: the screen always shows what the API sent back. See ARCHITECTURE.md "Cart".
  */
 export function CartProvider({ children }: CartProviderProps) {
-  // AuthProvider wraps CartProvider in the root layout, so the login is known here.
   const { customer, accessToken, isLoading: isAuthLoading } = useAuth()
   const [cart, setCart] = useState<Cart | null>(null)
   const [isOpen, setIsOpen] = useState(false)
   const [pendingCount, setPendingCount] = useState(0)
   const [error, setError] = useState<unknown>(null)
-  // The current cart id, also readable inside callbacks without waiting for a re-render.
+  // Readable in callbacks before the re-render.
   const cartIdRef = useRef<string | null>(null)
-  // The customer id the active cart belongs to (null = guest), saved with every new cart id.
+  // Customer id of the active cart (null = guest), saved with every new cart id.
   const ownerRef = useRef<string | null>(null)
 
-  /**
-   * Runs one cart request: marks the cart as busy, and on success stores the returned cart (and
-   * its id). On failure keeps the cart as it was and remembers the error for the popup.
-   */
+  /** Stores the returned cart on success; on failure keeps the cart and sets `error`. */
   async function runRequest(request: () => Promise<Cart | null>): Promise<boolean> {
     setPendingCount((count) => count + 1)
     try {
@@ -116,16 +90,12 @@ export function CartProvider({ children }: CartProviderProps) {
     }
   }
 
-  // ── Who owns the cart ───────────────────────────────────────────────────────────────
-  // The cart follows the login: on page load and after every login, register or logout the
-  // active cart is put aside, brought back, linked or merged (`syncCartWithCustomer`).
+  // ── Who owns the cart: it follows every login change (`syncCartWithCustomer`) ──────────
   const customerKey = customer?.id ?? GUEST_KEY
-  // Which login the shown cart was last synced for; undefined until the first sync is done.
   const [syncedFor, setSyncedFor] = useState<string | undefined>(undefined)
-  // The login the last started sync was for, so React running an effect twice (Strict Mode)
-  // does not start it twice.
+  // Stops Strict Mode's second effect run from starting the same sync twice.
   const startedForRef = useRef<string | undefined>(undefined)
-  // Syncs run one after the other (e.g. a quick login then logout), never at the same time.
+  // Syncs run one after the other (e.g. a quick login then logout).
   const syncQueueRef = useRef<Promise<unknown>>(Promise.resolve())
   const isSyncing = syncedFor !== customerKey
 
@@ -146,7 +116,7 @@ export function CartProvider({ children }: CartProviderProps) {
   })
 
   useEffect(() => {
-    // Wait until the saved login has been checked, so a page load is not mistaken for a logout.
+    // Wait for the saved login, so a page load is not mistaken for a logout.
     if (isAuthLoading || startedForRef.current === customerKey) return
     startedForRef.current = customerKey
     syncWithLogin()
@@ -162,9 +132,7 @@ export function CartProvider({ children }: CartProviderProps) {
     isSyncing,
     buyer: cart?.buyer ?? null,
     error,
-    // No cart yet: create one with this first line. Otherwise add the line to the saved cart.
-    // An expired saved cart needs nothing extra: the API then returns a new cart with a new id,
-    // and runRequest saves that id (see addCartLine). No popup, no reload.
+    // An expired cart needs nothing extra: the API returns a new one (see addCartLine).
     addItem: (line) =>
       runRequest(() => {
         const cartId = cartIdRef.current
@@ -187,12 +155,7 @@ export function CartProvider({ children }: CartProviderProps) {
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>
 }
 
-/**
- * The very first Add to Cart. Logged in: the cart is created with the token, so it belongs to
- * the customer. If the API does not accept the token (an old cookie: it answers `data: null`, or
- * a 401 / code 6), the cart is created once more without it, so a stale login never stops Add to
- * Cart. Checkout links the cart to the customer again anyway (`updateCartBuyerIdentity`).
- */
+/** Created with the token when logged in; a rejected token falls back to a guest cart. */
 async function createFirstCart(line: NewCartLine, accessToken: string | null): Promise<Cart> {
   if (accessToken) {
     try {
@@ -206,18 +169,15 @@ async function createFirstCart(line: NewCartLine, accessToken: string | null): P
   }
 
   const guestCart = await createCart(line)
-  // Without a token the API always makes a cart; if not, show the usual error popup.
   if (!guestCart) throw new Error("The API did not create a cart")
   return guestCart
 }
 
-/** Edit and remove only exist for lines of a loaded cart, so the id is always there. */
 function requireCartId(cartId: string | null) {
   if (!cartId) throw new Error("No cart to change")
   return cartId
 }
 
-/** The shared cart. Only works inside <CartProvider> (the root layout). */
 export function useCart() {
   const cart = useContext(CartContext)
   if (!cart) throw new Error("useCart must be used inside <CartProvider>")

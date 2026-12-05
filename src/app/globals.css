@@ -5,15 +5,8 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Design tokens, taken from the Figma file "AK - Developer Test".
- *
- * Two layers:
- * 1. Palette: raw colors, named after the Figma color styles. Do not use these in components.
- * 2. Semantic: what a color is for (primary, foreground, price, ...). Components use these
- *    through Tailwind classes, e.g. `bg-primary`, `text-price`, `font-display`.
- *    shadcn/ui components read the same semantic variables, so they match the design.
- *
- * Never hard-code hex colors in components. Add a token here instead.
+ * Design tokens from Figma. Palette = raw Figma colors, never used in components; semantic =
+ * what a color is for (`bg-primary`, `text-price`). No hex colors in components: add a token.
  */
 :root {
   /* Palette (Figma color styles) */
@@ -51,7 +44,7 @@
   --footer-muted: color-mix(in oklab, var(--white) 60%, transparent); /* column headings, labels */
   --footer-border: color-mix(in oklab, var(--white) 20%, transparent); /* divider above copyright */
 
-  /* Page background: cream paper texture (Figma layer "BG", 20% opacity baked into the image) */
+  /* Figma layer "BG"; its 20% opacity is baked into the image */
   --page-texture: url("/images/paper-texture.jpg");
 }
 
@@ -112,12 +105,9 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/*
- * shadcn/ui semantic tokens. Brand colors from the palette above are mapped in;
- * the rest keep the shadcn defaults until the design needs them.
- */
+/* shadcn tokens: brand colors mapped in, the rest are shadcn defaults. */
 :root {
-  --background: var(--white); /* TODO(phase 1): cream paper texture from the Figma "BG" layer */
+  --background: var(--white); /* the paper texture is drawn on <body> (--page-texture) */
   --foreground: var(--raisin-black);
   --card: var(--white);
   --card-foreground: var(--raisin-black);
@@ -151,14 +141,8 @@
   --sidebar-ring: oklch(0.708 0 0);
 }
 
-/*
- * Dark mode (next-themes puts the class "dark" on <html>; see ThemeProvider). Only the semantic
- * tokens change: the page, cards, popups, text and lines turn dark/light the other way round.
- * The army green surfaces (navbar, primary buttons, badges) and the photos stay as they are.
- * Values are a first pass for Adit to review.
- */
+/* Dark mode ("dark" class from next-themes): only semantic tokens change. */
 .dark {
-  /* Brand-specific */
   --price: #e2a3a7; /* Philippine brown lightened, so prices stay readable on dark */
   --option-border: color-mix(in oklab, var(--white) 40%, transparent);
   --option-border-selected: var(--army-green-light);
@@ -167,7 +151,6 @@
   --skeleton: color-mix(in oklab, var(--white) 12%, transparent);
   --footer-border: color-mix(in oklab, var(--white) 15%, transparent);
 
-  /* shadcn semantic */
   --background: var(--raisin-black-deep);
   --foreground: var(--cream);
   --card: var(--raisin-black);
@@ -187,11 +170,7 @@
   --ring: var(--army-green-light);
 }
 
-/*
- * Dark mode: army green TEXT and LINES (links like SHOP NOW, BACK, selected borders) would be
- * almost invisible on the dark page, so they use a lighter army green. Green surfaces
- * (`bg-primary`) keep the real army green.
- */
+/* Dark mode: army green text and lines would vanish, so they get a lighter green. */
 @layer utilities {
   .dark .text-primary {
     color: var(--army-green-light);
@@ -205,9 +184,7 @@
   * {
     @apply border-border outline-ring/50;
   }
-  /* Keyboard focus on links and anything without its own focus style: a solid 2px ring in the
-     ring color (army green; lighter green in dark mode; white on green/dark bars, see Navbar and
-     Footer). Components with their own focus style (shadcn `outline-none` + ring) keep it. */
+  /* Focus ring for anything without its own; --ring is white on the navbar and footer. */
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
@@ -217,8 +194,7 @@
     background-image: var(--page-texture);
     background-position: top center;
     background-size: 100% auto;
-    /* The blend (multiply) is the `bg-blend-multiply` class on <body> in app/layout.tsx: written
-       here, the build dropped it, and the white texture then covered the dark page. */
+    /* The multiply blend is a class on <body> (layout.tsx): the build dropped it here. */
   }
   html {
     @apply font-sans;

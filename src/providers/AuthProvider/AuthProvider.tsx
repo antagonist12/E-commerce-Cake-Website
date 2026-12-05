@@ -19,18 +19,15 @@ import {
 } from "./AuthProvider.utils"
 
 type AuthContextValue = {
-  /** The logged-in customer, or null when nobody is logged in. */
   customer: Customer | null
   isLoggedIn: boolean
-  /** True until the saved token (if any) has been checked on page load. */
+  /** Until the saved token (if any) has been checked. */
   isLoading: boolean
-  /** The logged-in customer's token, for calls that need it (checkout, Phase 5). */
   accessToken: string | null
-  /** Logs in. Throws the API error (e.g. wrong password) for the form to show. */
+  /** login/register throw the API error for the form to show. */
   login: (email: string, password: string) => Promise<void>
-  /** Creates an account and logs in with it. Throws the API error for the form to show. */
   register: (customer: NewCustomer) => Promise<void>
-  /** Forgets the token and the customer. The cart is kept. */
+  /** The cart is kept. */
   logout: () => void
 }
 
@@ -40,27 +37,16 @@ type AuthProviderProps = {
   children: ReactNode
 }
 
-/**
- * Knows who is logged in, for the whole site. Wraps the page in the root layout, so the navbar
- * and the Login/Register forms share it through `useAuth()`.
- *
- * - The token lives in a cookie ("accessToken") that expires when the API says.
- * - Page load: a saved token is checked with GET /customer. If the API no longer accepts it,
- *   the cookie is removed and the visitor counts as logged out.
- * - Login / register: get a token, save it, then load the customer's name.
- * - Logout: remove the cookie and the customer. The cart (its own `cartId`) stays.
- */
+/** Who is logged in. The token is a cookie, checked with GET /customer on page load. */
 export function AuthProvider({ children }: AuthProviderProps) {
   const [customer, setCustomer] = useState<Customer | null>(null)
   const [accessToken, setAccessToken] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(true)
 
-  // Page load: bring back the logged-in customer from the saved token, if there is one.
   useEffect(() => {
     const savedToken = readTokenCookie()
     if (!savedToken) {
-      // This effect syncs with the cookie, which only exists in the browser. Ending the loading
-      // state straight away when there is no token is on purpose.
+      // Syncs with the browser-only cookie, so setting state here is on purpose.
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setIsLoading(false)
       return
@@ -72,24 +58,18 @@ export function AuthProvider({ children }: AuthProviderProps) {
           setAccessToken(savedToken)
           setCustomer(savedCustomer)
         } else {
-          // The API no longer knows this token (expired or logged out elsewhere).
+          // API quirk: an unknown token gives `data: null`, not an error.
           deleteTokenCookie()
         }
       })
       .catch((error: unknown) => {
-        // 401 = not accepted: drop it. Other errors (no network, 429, 500): keep the cookie so
-        // the next visit can try again, but show the visitor as logged out for now.
+        // Only a 401 drops the cookie; other errors keep it so the next visit can try again.
         if (error instanceof ApiError && error.status === 401) deleteTokenCookie()
       })
       .finally(() => setIsLoading(false))
   }, [])
 
-  /**
-   * Saves a new token, then loads the customer it belongs to. The login only counts once the
-   * customer is loaded: if that fails (429, 500, no network) or the API does not know the token,
-   * the cookie is removed again, so the visitor is not half logged in (also not after a reload),
-   * and the error goes to the form as it is, so the form shows the right message for it.
-   */
+  /** Counts only once the customer is loaded; otherwise the cookie goes again (no half login). */
   async function startSession(session: AuthSession) {
     writeTokenCookie(session.accessToken, session.expiresAt)
 
@@ -101,7 +81,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
       throw error
     }
     if (!newCustomer) {
-      // Should not happen with a token the API just gave; treat it as a failed login.
       deleteTokenCookie()
       throw new Error("The new token was not accepted")
     }
@@ -127,19 +106,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 
-/** Who is logged in. Only works inside <AuthProvider> (the root layout). */
 export function useAuth() {
   const auth = useContext(AuthContext)
   if (!auth) throw new Error("useAuth must be used inside <AuthProvider>")
   return auth
 }
 
-/**
- * For Login and Register: as soon as the visitor is logged in, leave the page for the
- * `?redirect=` target (or Home). Covers both cases with one rule:
- * - they just logged in or registered on this page, and
- * - they open /login or /register while already logged in.
- */
+/** Login/Register: once logged in (just now or before), go to `?redirect=` or Home. */
 export function useLeaveWhenLoggedIn() {
   const { isLoggedIn } = useAuth()
   const router = useRouter()

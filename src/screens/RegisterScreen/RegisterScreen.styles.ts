@@ -12,10 +12,9 @@ export const styles = defineStyles({
   rootDesktop: "lg:max-w-[632px] lg:px-0 lg:pt-6 lg:pb-20",
 
   form: "flex flex-col gap-4",
-  // Not in Figma: the API's message just above REGISTER (e.g. "Something went wrong"). Same red as the
-  // field errors.
+  // Not in Figma: the API's message just above REGISTER, same red as the field errors.
   formError: "text-xs text-destructive",
-  // Password checklist (not in Figma, Adit's request): one line per rule with a small icon in
+  // Password checklist (not in Figma, chosen for UX): one line per rule with a small icon in
   // front, no bullets. Grey until something is typed, then green (met) or red (not met).
   passwordRules: "flex list-none flex-col gap-0.5",
   passwordRule: cva("flex items-center gap-1", {

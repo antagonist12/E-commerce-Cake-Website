@@ -1,14 +1,6 @@
-/**
- * Form checks for Login and Register, run in the browser before anything is sent.
- * Each `get...Error` returns the message to show, or null when the value is fine.
- */
+/** Login and Register form checks. Each `get...Error` returns the message, or null when fine. */
 
-/**
- * What a new password needs (Figma "Register": "Password must contain"). The API docs give no
- * rules of their own, so these come from the design. "Letters and numbers only" is Adit's rule
- * (not in Figma): no symbols and no spaces. Only checked on Register, so older passwords with
- * symbols can still log in.
- */
+/** From Figma "Password must contain", plus "letters and numbers only" (see DESIGN.md). */
 export const PASSWORD_RULES: { label: string; isMet: (password: string) => boolean }[] = [
   { label: "8 characters", isMet: (password) => password.length >= 8 },
   {
@@ -22,12 +14,7 @@ export const PASSWORD_RULES: { label: string; isMet: (password: string) => boole
   },
 ]
 
-/**
- * @example
- * getEmailError("") // "Enter your email"
- * getEmailError("jane@") // "Enter a valid email"
- * getEmailError("jane@example.com") // null
- */
+/** @example getEmailError("jane@") // "Enter a valid email" */
 export function getEmailError(email: string) {
   const trimmed = email.trim()
   if (!trimmed) return "Enter your email"
@@ -35,34 +22,16 @@ export function getEmailError(email: string) {
   return null
 }
 
-/**
- * For any field that only has to be filled in.
- *
- * @example
- * getRequiredError("  ", "first name") // "Enter your first name"
- */
 export function getRequiredError(value: string, fieldName: string) {
   return value.trim() ? null : `Enter your ${fieldName}`
 }
 
-/**
- * Password on Login: only has to be filled in. The rules for new passwords are not checked
- * here, so an older account with a different password can still log in.
- */
+/** Only "filled in", so older passwords that break the new rules still log in. */
 export function getLoginPasswordError(password: string) {
   return password ? null : "Enter your password"
 }
 
-/**
- * Password on Register: filled in and meeting every rule in `PASSWORD_RULES`. The form uses it to
- * allow REGISTER; it shows only "Enter a password", because the checklist under the field
- * already shows which rule is missing.
- *
- * @example
- * getNewPasswordError("cake") // "Password must have 8 characters, upper and lower case, a number, and only letters and numbers"
- * getNewPasswordError("Cake1234!") // same message (symbol)
- * getNewPasswordError("Cake1234") // null
- */
+/** Register: every rule in `PASSWORD_RULES` must be met. */
 export function getNewPasswordError(password: string) {
   if (!password) return "Enter a password"
   if (!PASSWORD_RULES.every((rule) => rule.isMet(password))) {
@@ -73,10 +42,9 @@ export function getNewPasswordError(password: string) {
 
 export type LoginValues = { email: string; password: string }
 
-/** Login fields in the order they appear on the page (to find the first wrong one). */
+/** In page order, to focus the first wrong one. */
 export const LOGIN_FIELDS: (keyof LoginValues)[] = ["email", "password"]
 
-/** Every Login field's error (null = fine). */
 export function getLoginErrors(values: LoginValues): Record<keyof LoginValues, string | null> {
   return {
     email: getEmailError(values.email),
@@ -85,20 +53,15 @@ export function getLoginErrors(values: LoginValues): Record<keyof LoginValues, s
 }
 
 /**
- * First or last name on Register: filled in, and only letters (accented letters too, e.g. "Ç",
- * "é") with single or multiple spaces between words (e.g. "Siti Nur"). No numbers or symbols.
+ * Letters only (accented too) with spaces between words.
  *
- * @example
- * getNameError("", "first name") // "Enter your first name"
- * getNameError("Siti Nur", "first name") // null
- * getNameError("Zoë", "last name") // null
- * getNameError("Budi2", "first name") // "First name can only contain letters"
- * getNameError("Anne-Marie", "first name") // "First name can only contain letters"
+ * @example getNameError("Siti Nur", "first name") // null
+ * @example getNameError("Budi2", "first name") // "First name can only contain letters"
  */
 export function getNameError(value: string, fieldName: "first name" | "last name") {
   const required = getRequiredError(value, fieldName)
   if (required) return required
-  // \p{L} = any letter in any language (needs the "u" flag). Words split by spaces.
+  // \p{L} = a letter in any language (needs the "u" flag).
   if (!/^\p{L}+(?: +\p{L}+)*$/u.test(value.trim())) {
     return `${fieldName[0].toUpperCase()}${fieldName.slice(1)} can only contain letters`
   }
@@ -112,7 +75,6 @@ export type RegisterValues = {
   lastName: string
 }
 
-/** Every Register field's error (null = fine). The API needs all four fields. */
 export function getRegisterErrors(
   values: RegisterValues
 ): Record<keyof RegisterValues, string | null> {
@@ -124,13 +86,6 @@ export function getRegisterErrors(
   }
 }
 
-/**
- * The first field, in page order, that has an error; undefined when all are fine.
- *
- * @example
- * getFirstInvalidField({ email: null, password: "Enter your password" }, LOGIN_FIELDS)
- * // "password"
- */
 export function getFirstInvalidField<Field extends string>(
   errors: Record<Field, string | null>,
   fieldOrder: Field[]
@@ -138,19 +93,15 @@ export function getFirstInvalidField<Field extends string>(
   return fieldOrder.find((field) => errors[field] !== null)
 }
 
-/** True when no field has an error, so the form can be sent. */
 export function isFormValid(errors: Record<string, string | null>) {
   return Object.values(errors).every((error) => error === null)
 }
 
 /**
- * Picks the API's field messages that belong to this form and renames them to the form's field
- * names (the API says "first_name", the form says "firstName"). Messages for other fields are
- * left out.
+ * Keeps the API field messages this form has, renamed to the form's field names.
  *
- * @example
- * toFormFieldErrors({ first_name: "First Name Required!" }, { first_name: "firstName" })
- * // { firstName: "First Name Required!" }
+ * @example toFormFieldErrors({ first_name: "Required!" }, { first_name: "firstName" })
+ * // { firstName: "Required!" }
  */
 export function toFormFieldErrors<Field extends string>(
   apiFieldErrors: Record<string, string>,

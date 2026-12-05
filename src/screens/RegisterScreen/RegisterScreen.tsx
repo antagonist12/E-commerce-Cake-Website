@@ -21,10 +21,10 @@ export function RegisterScreen() {
       >
         <RegisterForm />
 
-        {/* Not in Figma (Adit's request): a way back to Login. */}
+        {/* Not in Figma (chosen for UX): a way back to Login. */}
         <p className={styles.loginPrompt}>
           Already have an account?{" "}
-          {/* Keeps ?redirect=, so after logging in the visitor still goes where they were going. */}
+          {/* Keeps ?redirect=, so after logging in the visitor still goes back. */}
           <AuthSwitchLink href="/login" className={styles.loginLink}>
             Log in
           </AuthSwitchLink>

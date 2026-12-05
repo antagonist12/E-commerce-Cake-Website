@@ -1,16 +1,9 @@
-/** Max characters for the cake wording (Figma: "Optional · max. 50 characters"). */
+/** Figma: "Optional · max. 50 characters". */
 export const CAKE_WORDING_MAX_LENGTH = 50
 
-/** Max characters for the greeting card (Figma: "Optional · max. 100 characters"). */
 export const GREETING_CARD_MAX_LENGTH = 100
 
-/**
- * Character count of an optional note and whether it is over its limit.
- * `null` means the note's box is not ticked: count 0, never over the limit.
- *
- * @example
- * getNoteStatus("Happy Birthday!", 50) // { count: 15, isOverLimit: false }
- */
+/** `null` = box not ticked: count 0, never over the limit. */
 export function getNoteStatus(
   value: string | null,
   maxLength: number
@@ -20,13 +13,10 @@ export function getNoteStatus(
 }
 
 /**
- * The note to save on a cart line. A box that is not ticked, or ticked with nothing typed,
- * means no note.
+ * Not ticked or empty means no note.
  *
- * @example
- * toSavedNote("  Happy Birthday! ") // "Happy Birthday!"
- * toSavedNote("") // undefined
- * toSavedNote(null) // undefined
+ * @example toSavedNote("  Happy Birthday! ") // "Happy Birthday!"
+ * @example toSavedNote("") // undefined
  */
 export function toSavedNote(value: string | null) {
   return value?.trim() || undefined

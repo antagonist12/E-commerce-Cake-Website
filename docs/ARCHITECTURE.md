@@ -237,7 +237,7 @@ then replaces its cart with it (no guessing ahead of the API).
      cart is active and the guest cart is dropped. The put-aside cart turns out expired (the first
      add answers with a new cart id) → link the guest cart instead. A failure part way → keep
      what was merged, silently (no toast, no popup); the remaining guest lines are lost with the
-     guest cart, no retry (Adit's call).
+     guest cart, no retry (product decision).
    - While this runs `isSyncing` (and `isPending`) is true: the panel shows "Updating your
      cart...", Add to Cart waits, and the automatic checkout after login waits too.
 2. Add to Cart: `ProductPurchaseForm` → `useCart().addItem({ variantId, quantity, notes })`. No
@@ -398,7 +398,7 @@ through the `.dark` token block in `app/globals.css`; the sonner toast follows `
 
 ## 6. Next steps
 
-- Adit reviews the dark mode look; tweak the `.dark` tokens after.
+- Fine-tune the `.dark` tokens if the dark mode look needs it.
 
 ## Debug period (local only)
 

@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils"
 import { styles } from "./ProductDetailScreen.styles"
 import { ProductPurchaseForm } from "./ProductPurchaseForm"
 
-/** Terms shown on every product (Figma "Terms & Conditions"). */
+/** Figma "Terms & Conditions", the same for every product. */
 const TERMS = [
   "Please allow up to 2 hours for preparation before dispatch.",
   "Minimum purchase of IDR 350,000 (subtotal) for slice cake is required for delivery.",
@@ -26,23 +26,11 @@ const TERMS = [
 ]
 
 type ProductDetailScreenProps = {
-  /**
-   * The route params from `page.tsx`, still a Promise (Next 16). `handle` is the product slug
-   * from the URL, e.g. "red-velvet-cake". Awaited inside `<Suspense>` (see ProductDetailSection).
-   */
+  /** Still a Promise (Next 16), awaited inside `<Suspense>`. */
   params: Promise<{ handle: string }>
 }
 
-/**
- * Product detail page: breadcrumb, product photo on the left (top on mobile), and the product
- * info with size, notes, terms and the quantity bar on the right.
- *
- * The product comes from the API, so the page sits in a `<Suspense>` boundary: grey placeholder
- * shapes show until the product is ready.
- *
- * This file stays a server component. Only the parts that react to clicks (size, notes,
- * quantity) live in ProductPurchaseForm, which is a client component.
- */
+/** Server component; only the interactive part (size, notes, quantity) is ProductPurchaseForm. */
 export function ProductDetailScreen({ params }: ProductDetailScreenProps) {
   return (
     <Suspense fallback={<ProductDetailSkeleton />}>
@@ -51,25 +39,17 @@ export function ProductDetailScreen({ params }: ProductDetailScreenProps) {
   )
 }
 
-/**
- * Gets the product on the server, then shows the page. Same pattern as Home and Shop.
- *
- * - No product with this handle: `notFound()` shows `app/products/[handle]/not-found.tsx`.
- * - API error: the try/catch is outside `getProduct` on purpose, so the error is not cached and
- *   TRY AGAIN asks the API again. Behind the popup only the breadcrumb is shown.
- */
+/** try/catch outside the cached `getProduct`: errors are not cached, TRY AGAIN refetches. */
 async function ProductDetailSection({ params }: ProductDetailScreenProps) {
   const { handle } = await params
   let product: Product | null
 
   try {
-    // Debug: only does something in `npm run dev` with DEBUG_API set in .env.local (slow, 429,
-    // 500). Outside the cached getProducts/getProduct, so it runs on every request.
+    // Debug (dev only, DEBUG_API): outside the cache, so it runs on every request.
     await debugApi()
     product = await getProduct(handle)
   } catch (error) {
-    // Wait for a real visitor before showing the popup, so an API error during `next build`
-    // is never saved into a prebuilt page.
+    // Wait for a real request, so a build-time API error is never baked into the page.
     await connection()
     return (
       <>
@@ -81,7 +61,7 @@ async function ProductDetailSection({ params }: ProductDetailScreenProps) {
 
   if (!product) notFound()
 
-  // Demo labels until the API sends them (see lib/mock/demo-labels.ts).
+  // Demo labels until the API sends them.
   return <ProductDetail product={withDemoBadge(withDemoNote(product))} />
 }
 
@@ -89,7 +69,6 @@ type ProductDetailProps = {
   product: Product
 }
 
-/** The page itself, once the product is here. */
 function ProductDetail({ product }: ProductDetailProps) {
   const image = product.images[0]
 
@@ -119,12 +98,7 @@ function ProductDetail({ product }: ProductDetailProps) {
   )
 }
 
-/**
- * Shown while the product loads: the same layout with grey shapes in place of each part, top to
- * bottom in the same order (badge, title and price, description, cake size, the two notes,
- * terms). The quantity bar is left out. The breadcrumb links are real; only the product name is
- * a grey line.
- */
+/** Same layout as the page, so nothing jumps when the product arrives. */
 function ProductDetailSkeleton() {
   return (
     <>
@@ -132,7 +106,6 @@ function ProductDetailSkeleton() {
         <Skeleton aria-hidden className={styles.skeletonBreadcrumbName} />
       </Breadcrumb>
 
-      {/* aria-hidden: grey shapes mean nothing to a screen reader. */}
       <div aria-hidden className={cn(styles.root, styles.rootDesktop)}>
         <div className={cn(styles.imageWrapper, styles.imageWrapperDesktop)}>
           <Skeleton className={styles.skeletonImage} />
@@ -177,7 +150,6 @@ function ProductDetailSkeleton() {
   )
 }
 
-/** Grey stand-in for a "Add Cake Wording" / "Add Greeting Card" row: a label and its hint. */
 function SkeletonNoteRow() {
   return (
     <div className={styles.skeletonNoteRow}>
@@ -188,14 +160,11 @@ function SkeletonNoteRow() {
 }
 
 type BreadcrumbProps = {
-  /** The last item: the product name, or a grey line while loading. Leave out to show only HOME • SHOP. */
+  /** Leave out to show only HOME • SHOP. */
   children?: ReactNode
 }
 
-/**
- * HOME • SHOP • PRODUCT bar, sticky under the navbar. Figma shows it on desktop only; Adit
- * asked for it on mobile too.
- */
+/** Also on mobile (Figma: desktop only), see DESIGN.md "Product detail". */
 function Breadcrumb({ children }: BreadcrumbProps) {
   return (
     <nav aria-label="Breadcrumb" className={cn(styles.breadcrumb, styles.breadcrumbDesktop)}>
@@ -232,7 +201,6 @@ function Breadcrumb({ children }: BreadcrumbProps) {
   )
 }
 
-/** Terms & conditions list. Static text, so it is rendered on the server. */
 function TermsSection() {
   return (
     <section className={styles.terms}>
