@@ -25,7 +25,7 @@ export function ProductCard({
   imageSizes = "(min-width: 1440px) 437px, 33vw",
   compactOnMobile = false,
 }: ProductCardProps) {
-  const { handle, name, price, badge, note, image } = product
+  const { handle, name, price, currencyCode, badge, note, image } = product
 
   return (
     <Link href={`/products/${handle}`} className={styles.root({ compactOnMobile })}>
@@ -44,7 +44,7 @@ export function ProductCard({
       <div>
         <div className={styles.info}>
           <h3 className={styles.name({ compactOnMobile })}>{name}</h3>
-          <p className={styles.price({ compactOnMobile })}>{formatPrice(price)}</p>
+          <p className={styles.price({ compactOnMobile })}>{formatPrice(price, currencyCode)}</p>
         </div>
         {note && <p className={styles.note}>{note}</p>}
       </div>

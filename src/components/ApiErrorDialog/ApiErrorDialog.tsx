@@ -14,11 +14,14 @@ import {
 } from "@/components/ui/alert-dialog"
 
 import { styles } from "./ApiErrorDialog.styles"
-import { getApiErrorMessage } from "./ApiErrorDialog.utils"
 
 type ApiErrorDialogProps = {
-  /** HTTP status of the failed request (429 gets its own message); undefined for other errors. */
-  status?: number
+  /**
+   * The text to show, from `getApiErrorDetails(error).message` (`lib/api/errors.ts`), the one
+   * source of error texts. A plain string, so server components can pass it too (an `ApiError`
+   * object can't be sent from the server to this client component).
+   */
+  message: string
   /**
    * Show TRY AGAIN (default true). Page sections keep it: it renders the section again. The cart
    * turns it off: repeating Add to Cart on its own could add the item twice, so the visitor
@@ -32,7 +35,8 @@ type ApiErrorDialogProps = {
 /**
  * The popup shown when an API request failed. It opens on its own as soon as it is rendered.
  * Used by page sections instead of their content (Home "Our Signature Cakes", the Shop grid,
- * Product detail) and by the cart (with `canTryAgain={false}`).
+ * Product detail) and, with `canTryAgain={false}`, by the cart, Login, Register and checkout for
+ * errors the visitor can't fix (server error, too many requests, no network).
  *
  * - TRY AGAIN: `router.refresh()` asks the server to render the page again, so the section
  *   calls the API again (errors are never cached, so this really sends a new request). The popup
@@ -42,7 +46,7 @@ type ApiErrorDialogProps = {
  *
  * A client component because the buttons need click handlers and the router.
  */
-export function ApiErrorDialog({ status, canTryAgain = true, onClose }: ApiErrorDialogProps) {
+export function ApiErrorDialog({ message, canTryAgain = true, onClose }: ApiErrorDialogProps) {
   const [isOpen, setIsOpen] = useState(true)
   // isRetrying is true while the page is being rendered again after TRY AGAIN.
   const [isRetrying, startRetry] = useTransition()
@@ -64,9 +68,7 @@ export function ApiErrorDialog({ status, canTryAgain = true, onClose }: ApiError
       <AlertDialogContent variant="flat">
         {/* No visible title in the design, but screen readers still need a name for the popup. */}
         <AlertDialogTitle className={styles.title}>Error</AlertDialogTitle>
-        <AlertDialogDescription className={styles.message}>
-          {getApiErrorMessage(status)}
-        </AlertDialogDescription>
+        <AlertDialogDescription className={styles.message}>{message}</AlertDialogDescription>
 
         <AlertDialogFooter variant="flat">
           <AlertDialogCancel variant="text" size="cta">

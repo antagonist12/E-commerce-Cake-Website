@@ -55,16 +55,16 @@ The 20% is baked into `public/images/paper-texture.jpg` and set on `body` throug
 
 ## Home page (desktop, Figma frame "Home" 1440 x 3111)
 
-| Section                 | Size / position                                                         | Notes                                                                                                                                              |
-| ----------------------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Navbar                  | 72px tall, padding 12px 40px, gap 24px                                  | Transparent over the hero on Home. Logo 136 x 48 (white SVG)                                                                                       |
-| Hero                    | 1440 x 780                                                              | Headline Montserrat 700 30/40 uppercase, white, at left 841 / top 556, width 413. Two blurred black ellipses (blur 300) behind navbar and headline |
-| Our Signature Cakes     | starts 80px below hero, padding 0 40px, gap 24px                        | Title 30/40 bold uppercase, "SHOP NOW" 14/20 bold green. 3 cards, image 437 x 437, gap 24px, 16px to name/price                                    |
-| Product card            | name Montserrat 600 16/24 uppercase, price Rozha One 20                 | Badge top 16px, sticks out 8px on the right, 12/12 medium, padding 6px 8px                                                                         |
-| Union made is well made | 1440 x 660 image                                                        | Text at left 40, 48px from bottom, width 628, gap 8px. Title 24/32 bold, body 14/20, both white                                                    |
-| Group Order             | text block 438px wide at left 80, centered; image 668 x 534 at right 40 | Green wordmark 162 x 32, gap 16px, title 30/32 bold, body 14/20 at 70%, button 40px tall, padding 0 16px                                           |
-| Footer                  | padding 60px 40px, 4 equal columns, gap 24px                            | Heading 12/16 at 60%, links 14/20 bold, gap 8px. Copyright bar 48px, 12/16                                                                         |
-| Spacing                 | 80px between every section and before the footer                        |                                                                                                                                                    |
+| Section                 | Size / position                                                         | Notes                                                                                                                                                 |
+| ----------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Navbar                  | 72px tall, padding 12px 40px, gap 24px                                  | Transparent over the hero on Home. Logo 136 x 48 (white SVG)                                                                                          |
+| Hero                    | 1440 x 780                                                              | Headline Montserrat 700 30/40 uppercase, white, at left 841 / top 556, width 413. Two blurred black ellipses (blur 300) behind navbar and headline    |
+| Our Signature Cakes     | starts 80px below hero, padding 0 40px, gap 24px                        | Title 30/40 bold uppercase, "SHOP NOW" 14/20 bold green. 4 cards (Figma has 3; Adit's call), gap 24px, 16px to name/price                             |
+| Product card            | name Montserrat 600 16/24 uppercase, price Rozha One 20                 | Badge top 16px, sticks out 8px on the right, 12/12 medium, padding 6px 8px. Badge text: PRE-ORDER (API `isPO`, not in Figma), BEST SELLER or SEASONAL |
+| Union made is well made | 1440 x 660 image                                                        | Text at left 40, 48px from bottom, width 628, gap 8px. Title 24/32 bold, body 14/20, both white                                                       |
+| Group Order             | text block 438px wide at left 80, centered; image 668 x 534 at right 40 | Green wordmark 162 x 32, gap 16px, title 30/32 bold, body 14/20 at 70%, button 40px tall, padding 0 16px                                              |
+| Footer                  | padding 60px 40px, 4 equal columns, gap 24px                            | Heading 12/16 at 60%, links 14/20 bold, gap 8px. Copyright bar 48px, 12/16                                                                            |
+| Spacing                 | 80px between every section and before the footer                        |                                                                                                                                                       |
 
 Values marked in the code with "Figma:" were read from the Figma properties panel. Font sizes
 for the card, footer and Group Order text were measured from a 2x export, because the
@@ -166,6 +166,13 @@ While a cart request runs: Add to Cart reads ADDING..., UPDATE reads SAVING..., 
 REMOVE, are disabled (the usual disabled look). A product without sizes shows no size in the
 cart line (only "With cake wording" etc., or nothing).
 
+Updating the cart after login, register or logout (not in Figma): while the cart is brought
+back, linked or merged, the panel body shows a small turning spinner (32px, 50% foreground) and
+"Updating your cart..." (14, 70%) in the empty-cart spot, with no subtotal bar. Add to Cart is
+disabled meanwhile. Toast (same look as "Item added to cart", no button): "We couldn't link your
+cart to your account. It will be linked at checkout." A merge that fails part way shows nothing:
+the cart keeps what was moved.
+
 "Item added to cart" toast (not in Figma): shadcn `sonner`, top center just under the navbar.
 White box, 1px dark border, square, no shadow, Montserrat 14 medium; VIEW CART on the right in
 the primary button look (army green, white bold uppercase 12, 32px tall). VIEW CART opens the
@@ -200,10 +207,11 @@ when the API answers.
 
 Checkout messages (not in Figma): an API message about the date, time or phone shows in red under
 that field (same look as the phone error) and goes away when the field is changed. Any other
-error shows "Something went wrong. Please try again." in red 12 right above the button (same
-look as the Register form error). Success: the panel closes and the same toast as "Item added to
+error (server error, too many requests, no network) opens the API error popup with CLOSE
+only, over the panel; the delivery details stay, so PROCEED TO CHECKOUT can be pressed again.
+Success: the panel closes and the same toast as "Item added to
 cart" shows the API's message ("Checkout has successfully!"), without a button. When the login is
-no longer accepted, the same toast says "Please log in again." and Login opens.
+no longer accepted, the same toast says "Your session has expired. Please log in again." and Login opens.
 
 Not in Figma: past days can't be picked (today is the earliest). Phone number: digits only
 (letters, "+", spaces and other symbols can't be typed or pasted in), 9 to 13 digits (typing
@@ -252,18 +260,18 @@ Sending (not in Figma): LOGIN reads LOGGING IN... and REGISTER reads CREATING AC
 the request runs, both disabled. API errors: under the field they belong to, in the same red as
 the browser checks ("E-mail already taken" under Email), or one red 12px line for the rest:
 on Login under the password, on the left of FORGOT PASSWORD (same row, the link stays on the
-right; a long message wraps); on Register just above REGISTER, the same spot next to the button.
-The rest is ("Invalid E-mail or Password", or "Something went wrong. Please try again." for too
-many requests, server errors and no network; Adit's call: no rate-limit text in the forms). They go
-away as soon as the field is edited.
+right; a long message wraps); on Register just above REGISTER, the same spot next to the button
+("Invalid E-mail or Password", or the API's own message). They go away as soon as the field is
+edited. Errors the visitor can't fix (server error, too many requests, no network) open the API
+error popup with CLOSE only instead; what was typed stays.
 
 ACCOUNT in the navbar (desktop and the mobile menu) goes to Login when logged out.
 
-Navbar account menu (Not in Figma): when logged in, desktop shows the first name (12px bold
+Navbar account menu (Not in Figma): when logged in, desktop shows the customer's full name (`displayName`, else first + last name; cut with "…" after 160px) (12px bold
 uppercase, like the other links) with a small down arrow instead of ACCOUNT. Clicking it opens a
 small menu under it, aligned right: square white box, thin dark border, no shadow, one item
 LOGOUT (12px bold uppercase, light green row on hover/focus). Keyboard: Tab to the name,
-Enter/Space opens, Esc closes. Mobile: the menu panel ends with a thin line, the first name
+Enter/Space opens, Esc closes. Mobile: the menu panel ends with a thin line, the full name
 (16px bold uppercase) and LOGOUT under it. While the saved login is checked on page load,
 ACCOUNT keeps its space but is hidden, so it never flashes before the name.
 
@@ -274,7 +282,8 @@ the same page; the cart is kept.
 ## API error popup (not in Figma)
 
 Shown when an API request fails: a page section (Home "Our Signature Cakes", Shop grid, Product
-detail) or a cart request (add, edit, remove, loading the saved cart). shadcn
+detail), a cart request (add, edit, remove, loading the saved cart), or an error the visitor
+can't fix on Login, Register or checkout. The text comes from `lib/api/errors.ts`. shadcn
 AlertDialog, variant `flat`: square white box, no visible title (a screen-reader-only title
 "Error"), one line of text, then CLOSE (Button `text`) and TRY AGAIN (Button `primary`, `cta`).
 
@@ -282,11 +291,38 @@ AlertDialog, variant `flat`: square white box, no visible title (a screen-reader
 - Any other error: "Something went wrong. Please try again."
 - TRY AGAIN reloads the data and keeps the popup open (button reads "Trying again...") until the
   new result arrives. CLOSE closes it and the section stays empty.
-- Cart errors show CLOSE only (no TRY AGAIN); the cart stays as it was.
+- Cart, Login, Register and checkout errors show CLOSE only (no TRY AGAIN); the visitor presses
+  the button again when ready.
 
-While the products load, the section shows its title and three `ProductCardSkeleton`s: one grey
+While the products load, the section shows its title and four `ProductCardSkeleton`s: one grey
 block (`skeleton` color, pulsing) exactly the size of a product card, border included, so the
 page does not move when the real cards replace them.
+
+## Light / dark mode (not in Figma)
+
+A sun / moon icon button (20px icon, same `text` button as CART) in the navbar: after ACCOUNT on
+desktop, between CART and the menu button on mobile. Sun = light mode is on, moon = dark mode is
+on; a click switches. Light by default; the system setting is ignored; the choice is remembered.
+
+Dark mode only swaps the color tokens (`.dark` in `globals.css`), a first pass for Adit to
+review:
+
+| Token                                                                                           | Light                  | Dark                                  |
+| ----------------------------------------------------------------------------------------------- | ---------------------- | ------------------------------------- |
+| `background`                                                                                    | white + paper texture  | `#141112` + faint texture (multiply)  |
+| `foreground` and `*-foreground`                                                                 | raisin black `#211D1F` | cream `#F3EFE8`                       |
+| `card`, `popover`                                                                               | white                  | raisin black `#211D1F`                |
+| `muted-foreground`                                                                              | raisin black 70%       | cream 70%                             |
+| `border`, `input`, `card-border`                                                                | light grey             | white 15%                             |
+| `divider`, `option-border`                                                                      | raisin / charcoal mix  | white 30% / 40%                       |
+| `skeleton`                                                                                      | raisin black 15%       | white 12%                             |
+| `price`                                                                                         | `#661419`              | `#E2A3A7` (lighter, readable on dark) |
+| `primary` (navbar, buttons, badges)                                                             | army green `#3F4B1F`   | unchanged                             |
+| green text / lines (`text-primary`, `border-primary`, selected size, focus ring, logo on Login) | army green             | lighter army green `#A3B46B`          |
+
+The footer stays raisin black (a bit lighter than the dark page). Photos, the hero and the
+banners do not change. Popups, menus, the calendar, the cart panel and the toast follow the
+tokens.
 
 ## Changes to shadcn components (`src/components/ui/`)
 
@@ -312,7 +348,7 @@ from `overlayClassName` on `SheetContent` (cart backdrop).
 | `select.tsx`        | trigger `underline-lg`, content `flat`, item `highlight`       | Delivery time: underlined field, flat white list, picked slot dark red with the tick on the left                                                |
 | `dropdown-menu.tsx` | variant `flat` on `DropdownMenuContent` and `DropdownMenuItem` | Navbar account menu: square white box, thin dark border, no shadow; bold uppercase LOGOUT with a light green focus row                          |
 | `popover.tsx`       | content `flat`                                                 | Delivery calendar box: square, thin border, no shadow                                                                                           |
-| `sonner.tsx`        | fixed light theme (no `next-themes`), design colors, position  | Toast: white, dark border, square, no shadow, army green action button; top center under the navbar ("Item added to cart")                      |
+| `sonner.tsx`        | theme from `next-themes`, design colors, position              | Toast: white, dark border, square, no shadow, army green action button; top center under the navbar ("Item added to cart")                      |
 | `toggle.tsx`        | variant `size-option`, size `option`                           | Cake size options (via `ToggleGroup` in `toggle-group.tsx`, installed unchanged): 80px, 1px dashed; picked 2px solid army green; sold out faded |
 
 `Button` adds shadcn's focus ring and a 1px press nudge to every button; that is the only change

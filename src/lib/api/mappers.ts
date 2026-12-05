@@ -3,6 +3,8 @@
  * value always turns into the same app value.
  */
 
+import { DEFAULT_CURRENCY_CODE } from "@/lib/price"
+
 /** Shown when a product has no photo. */
 export const FALLBACK_IMAGE_URL = "/images/home/product-placeholder.jpg"
 
@@ -12,8 +14,19 @@ export const FALLBACK_IMAGE_URL = "/images/home/product-placeholder.jpg"
  * @example
  * toThousands("850000.0") // 850
  */
-export function toThousands(amount: string) {
+export function toThousands(amount: string | number) {
   return Number(amount) / 1000
+}
+
+/**
+ * The currency of an API price ({ amount, currencyCode }), or "IDR" when the API leaves it out.
+ *
+ * @example
+ * toCurrencyCode({ amount: "850000.0", currencyCode: "IDR" }) // "IDR"
+ * toCurrencyCode(undefined) // "IDR"
+ */
+export function toCurrencyCode(money: { currencyCode?: string } | undefined) {
+  return money?.currencyCode || DEFAULT_CURRENCY_CODE
 }
 
 /**

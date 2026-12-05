@@ -40,7 +40,8 @@ antikode-cake-shop/
    │   ├─ Navbar/               + Navbar.utils.ts (useIsScrolledPast)
    │   ├─ Footer/
    │   ├─ ProductCard/          product card (Home + Shop), takes a ProductSummary
-   │   ├─ ApiErrorDialog/       popup when an API request fails (CLOSE, + TRY AGAIN on page sections)
+   │   ├─ ApiErrorDialog/       popup when an API request fails: shows the message it is given (CLOSE, + TRY AGAIN on page sections)
+   │   ├─ ThemeToggle/          light/dark switch in the navbar (sun / moon)
    │   ├─ QuantityStepper/      +/- buttons (Product Detail + Edit Cart)
    │   ├─ NoteField/            checkbox + textarea + counter (Product Detail + Edit Cart)
    │   ├─ TextField/            input + label + error (Login + Register)
@@ -54,14 +55,14 @@ antikode-cake-shop/
    │   ├─ CartProvider/         cart from the API (lines, subtotal, busy, error), cartId in localStorage, drawer open/closed → useCart()
    │   ├─ DeliveryProvider/     delivery date, time slot, phone → useDelivery()
    │   ├─ AuthProvider/         who is logged in (token cookie, customer) → useAuth(), useLeaveWhenLoggedIn()
-   │   └─ CheckoutProvider/     placeOrder flow, checkout busy/errors, "checkout pending" note in sessionStorage → useCheckout()
+   │   ├─ CheckoutProvider/     placeOrder flow, checkout busy/errors, "checkout pending" note in sessionStorage → useCheckout()
+   │   └─ ThemeProvider/        next-themes: "dark" class on <html>, light by default, saved choice → useTheme()
    │
    ├─ lib/                    NON-UI LOGIC AND DATA
    │   ├─ api/                  THE ONLY PLACE THAT CALLS THE API
    │   │   ├─ client.ts           apiFetch(path, { method, body, accessToken }): base URL, JSON, Authorization when given, throws ApiError(status, message, code, fieldErrors). Shared
-   │   │   ├─ errors.ts           getApiErrorDetails(error) → { message, fieldErrors } (Login, Register, checkout for now)
+   │   │   ├─ errors.ts           getApiErrorDetails(error) → { message, fieldErrors, display }: the one source of error texts (every popup and form)
    │   │   ├─ mappers.ts          shared helpers: toThousands, toSizeTitle, NO_SIZE_TITLE, FALLBACK_IMAGE_URL
-   │   │   ├─ debug.ts            TEMP (testing only): DEBUG_API switch, fakes slow / 429 / 500. Remove before commit
    │   │   ├─ products/           one folder per domain
    │   │   │   ├─ products.ts           getProducts() + getProduct(handle) (cached) + mappers → ProductSummary / Product
    │   │   │   └─ products.response.ts  raw API response shapes (used only inside lib/api)
@@ -78,7 +79,7 @@ antikode-cake-shop/
    │   ├─ cart/                 cart.types.ts (Cart, CartLine, NewCartLine, CartLineChanges), notes.utils.ts (note limits, getNoteStatus, toSavedNote)
    │   ├─ delivery/             delivery.types.ts (DeliveryTimeSlot), delivery.utils.ts (dates, phone check, API date/time texts)
    │   ├─ auth/                 auth.types.ts (AuthSession, Customer, NewCustomer), validation.utils.ts (form rules, toFormFieldErrors)
-   │   ├─ price.ts              formatPrice(1100) → "1.100"
+   │   ├─ price.ts              formatPrice(1100, currencyCode) → "1.100" (other currencies get their code in front), DEFAULT_CURRENCY_CODE "IDR"
    │   ├─ mock/                 dummy data not yet from the API (delivery slots) + demo-labels.ts (demo badges/notes per handle)
    │   └─ utils/                cn() to merge classes, defineStyles()
    │
@@ -132,21 +133,30 @@ when you come back. Login and Register reset their forms on purpose when the pag
 **Home "Our Signature Cakes" (API → server → screen)**
 
 1. `HomeScreen` renders the hero, brand story and group order straight away. The cakes section is
-   inside `<Suspense>`; until it is ready the user sees `SignatureCakesSkeleton` (title + three
+   inside `<Suspense>`; until it is ready the user sees `SignatureCakesSkeleton` (title + four
    grey cards).
 2. `SignatureCakesSection` (async server component) calls `getProducts()`.
-3. `getProducts()` (`lib/api/products/products.ts`, `"use cache"` + `cacheLife("hours")`) returns the
-   stored copy if there is one. If not, it calls `apiFetch("/all-products")`.
+3. `getProducts()` (`lib/api/products/products.ts`, `"use cache"` +
+   `cacheLife({ stale: 30, revalidate: 30, expire: 600 })`) returns the stored copy if there is
+   one. Older than 30 s: the visitor still gets it and Next refreshes it in the background. Not
+   asked for in 10 minutes: thrown away, the next visitor waits for `apiFetch("/all-products")`.
+   Errors are never stored. Home and Shop are prebuilt with the products in the page (build
+   output: `○ / 30s 10m`), and rebuilt in the background at most every 30 s. Because `stale` is
+   under 5 minutes, Next keeps the product data out of the route's App Shell (the part reused
+   for instant client navigation), so that shell shows the skeleton and the cards stream in.
 4. `apiFetch` (`lib/api/client.ts`) sends the request. A 4xx/5xx answer or `success: false`
    becomes an `ApiError` with the HTTP status. No automatic retry.
 5. Back in `getProducts()`, every API item goes through the mapper (`toProductSummary`): title →
-   name, "850000.0" → 850, bestseller/seasonal → badge, first photo (or the placeholder) →
-   image. The mapped list is what gets cached.
-6. `SignatureCakesSection` takes the first three and renders `ProductCard`s.
+   name, "850000.0" → 850, `currencyCode` (fallback "IDR"), isPO/bestseller/seasonal → badge
+   ("Pre-Order" first), isPackaging, first
+   photo (or the placeholder) → image. The mapped list is what gets cached.
+6. `SignatureCakesSection` leaves out packaging items (`isPackaging`), takes the first four
+   (`SIGNATURE_PRODUCT_COUNT`) and renders
+   `ProductCard`s: 4 columns on desktop, a sideways list on mobile.
 7. If step 3–5 threw, the `try/catch` in `SignatureCakesSection` catches it (outside the cached
    function, so errors are never stored). It waits for a real visitor (`connection()`, so a
    failure during `next build` is not baked into the static page) and renders `ApiErrorDialog`
-   (client). TRY AGAIN → `router.refresh()` → the server renders the section again → back to
+   (client) with `getApiErrorDetails(error).message`. TRY AGAIN → `router.refresh()` → the server renders the section again → back to
    step 2. CLOSE → the popup closes and the section stays empty.
 
 **Shop product grid (same API flow as Home)**
@@ -198,17 +208,43 @@ hour; most visitors never trigger an API call.
 **Cart (browser → Natron cart API)**
 The cart lives in the API. `CartProvider` (client) calls `lib/api/cart/cart.ts` from the browser
 (the API allows it, so the rate limit counts per visitor). Nothing is cached. Every call returns
-the whole cart; the mapper (`toCart`) turns it into `Cart { id, lines, subtotal }`: prices
-"850000.0" → 850, size "24" → "24 cm" ("Default Title" → no size), attributes "Cake Wording" /
-"Greetings" → `cakeWording` / `greetingCard`, subtotal from `cost.subtotalAmount`. The provider
+the whole cart; the mapper (`toCart`) turns it into `Cart { id, lines, subtotal, currencyCode,
+buyer }`: prices "850000.0" → 850, size "24" → "24 cm" ("Default Title" → no size), attributes
+"Cake Wording" / "Greetings" → `cakeWording` / `greetingCard`, `availableForSale` and the photo's
+id/size per line, subtotal from `cost.subtotalAmount`, `buyerIdentity.customer` (e-mail, names)
+→ `buyer` (null for a guest cart). The provider
 then replaces its cart with it (no guessing ahead of the API).
 
-1. Page load: `CartProvider` reads `cartId` from localStorage (the whole id, with `?key=...`).
-   If there is one: `getCart(cartId)` (POST /get-cart). The API has no such cart (`cart: null`, or
-   a 400) → the id is removed and the cart starts empty. Other errors → error popup.
+1. Cart per customer (this browser only: the API has no "get the cart of a customer"). Once the
+   saved login has been checked, and after every login, register or logout, `CartProvider` runs
+   `syncCartWithCustomer` (`CartProvider.account.ts`). localStorage: `cartId` = the active cart
+   (whole id, with `?key=...`), `cartOwner` = the customer id it belongs to (missing = guest),
+   `cartId:<customerId>` = a customer's cart put aside while they are logged out.
+   - The active cart belongs to someone no longer logged in (logout, expired login, another
+     account) → put aside under their id, the cart starts empty.
+   - Guest, or the same customer (page reload) → `getCart(cartId)`; `cart: null` or 400 → the id
+     is removed and the cart starts empty. Other errors → error popup.
+   - A customer just logged in, no guest items → their put-aside cart comes back (expired →
+     forgotten, empty cart).
+   - Guest items, no put-aside cart → `updateCartBuyerIdentity(guestCartId, token)` links it.
+     Fails (an error, or a 200 whose cart still has no buyer: what the API answers for a token
+     it does not accept, checked live) → toast "We couldn't link your cart to your account. It will be linked at checkout.",
+     the cart stays usable.
+   - Guest items and a put-aside cart → merge: each guest line is added to the put-aside cart with
+     `addCartLine` (same size, quantity, notes), one call every 1.7 s (limit 3 per 5 s); then that
+     cart is active and the guest cart is dropped. The put-aside cart turns out expired (the first
+     add answers with a new cart id) → link the guest cart instead. A failure part way → keep
+     what was merged, silently (no toast, no popup); the remaining guest lines are lost with the
+     guest cart, no retry (Adit's call).
+   - While this runs `isSyncing` (and `isPending`) is true: the panel shows "Updating your
+     cart...", Add to Cart waits, and the automatic checkout after login waits too.
 2. Add to Cart: `ProductPurchaseForm` → `useCart().addItem({ variantId, quantity, notes })`. No
    cart yet → `createCart` (POST /createCart, creates the cart with this first line) and the new
-   id is saved; otherwise `addCartLine` (POST /cart-line-add). If the saved cart has expired
+   id is saved. Logged in, `createCart` sends the token (`Authorization`), so the new cart
+   belongs to the customer (`buyerIdentity` set); a token the API does not accept (live: 201
+   with `data: null`, or 401 / code 6) → created again once without it, so Add to Cart still
+   works. /cart-line-add never sends the token (not in the API docs). With a cart:
+   `addCartLine` (POST /cart-line-add). If the saved cart has expired
    meanwhile, /cart-line-add does not fail: the API makes a new cart with just this line and
    returns its new id, which is saved like any other response (no popup, no reload). The button
    reads ADDING... while it runs. Success → toast "Item added to cart" with VIEW CART (`openCart()`); the panel does not
@@ -224,7 +260,8 @@ then replaces its cart with it (no guessing ahead of the API).
 6. Empty cart: `CartView` shows "Your cart is empty" with no subtotal bar. While the saved cart is
    still loading, the panel body stays blank instead.
 7. `updateCartBuyerIdentity(cartId, accessToken)` (POST /update-cart-buyer-identity, raw token
-   in `Authorization`) links the cart to the logged-in customer. Called by checkout only (below).
+   in `Authorization`) links the cart to the logged-in customer. Called after login (step 1) and
+   by checkout when the cart does not name the customer yet (below).
 
 **Login, register and who is logged in (browser → Natron auth API)**
 `AuthProvider` (client, root layout, around the cart) calls `lib/api/auth/auth.ts` from the
@@ -232,7 +269,9 @@ browser. The token is kept in a cookie `accessToken`, written by the browser
 (`AuthProvider.utils.ts`): expires at the API's `expiresAt`, `path=/`, `SameSite=Lax`, `Secure`
 on https. No library.
 
-1. Page load: a saved cookie → `getCustomer(token)` (GET /customer, `Authorization: <token>`).
+1. Page load: a saved cookie → `getCustomer(token)` (GET /customer, `Authorization: <token>`;
+   mapped to `Customer { id, firstName, lastName, email, displayName }`, the id keys the
+   customer's cart).
    Customer back → logged in. `data: null` (unknown or expired token) or 401 → cookie removed,
    logged out. Other errors (no network, 429) → logged out for now, cookie kept for next time.
    `isLoading` is true until this is done; the navbar keeps ACCOUNT hidden (space kept) meanwhile.
@@ -249,12 +288,13 @@ expiresAt }` → cookie written → `getCustomer` → customer stored. Register:
    items that name a field; others are skipped). The forms call `getApiErrorDetails` and show
    field messages under the matching fields (code 3; code 4 "E-mail already taken" under Email;
    `first_name` → First Name) or one message under the password on Login / above REGISTER on
-   Register (code 5 "Invalid E-mail or
-   Password"; 429, 500 and no network all show "Something went wrong. Please try again.", on
-   purpose no rate-limit text). Editing a field hides them. The popups from Phase 2/3 keep
-   `getApiErrorMessage(status)` for now (to be merged in the refactor branch).
+   Register (code 5 "Invalid E-mail or Password"). Editing a field hides them. Errors the
+   visitor can't fix (`display: "popup"`: 429, 500, no network) open `ApiErrorDialog` with CLOSE
+   only; the form keeps what was typed.
 5. Logout (navbar menu, `useLogOutWithMessage` in Navbar): cookie removed, customer cleared,
-   toast "You have been logged out."; same page, no redirect. The cart (`cartId`) is kept.
+   toast "You have been logged out."; same page, no redirect. The cart is put aside for this
+   customer (see "Cart", step 1) and the panel shows an empty cart; it comes back at their next
+   login in this browser.
 6. Checkout after login: see "Checkout" below.
 
 **Checkout (browser → Natron cart + checkout API)**
@@ -265,7 +305,8 @@ CHECKOUT → `useCheckout().proceedToCheckout()`. `CheckoutProvider` (client, ro
 Auth, Cart and Delivery because it needs all three) holds the flow:
 
 1. Logged in → `placeOrder(details)`:
-   1. `updateCartBuyerIdentity(cartId, token)` links the cart to the customer.
+   1. `updateCartBuyerIdentity(cartId, token)` links the cart to the customer, only when the
+      cart's `buyer` is missing or has another e-mail (the cart's buyer has no customer id).
    2. `checkout({ cartId, phone, deliveryDate, deliveryTime }, token)` → POST /checkout.
       `deliveryDate` is "YYYY-MM-DD" from the local date (`toApiDeliveryDate`, date-fns `format`,
       not `toISOString`, which would move a late-night day back in UTC); `deliveryTime` is the
@@ -273,11 +314,13 @@ Auth, Cart and Delivery because it needs all three) holds the flow:
       digits only (the service drops the dashes and anything else).
    3. Success → toast with the API message (fallback "Checkout has successfully!"), panel closed,
       `clearCart()` (cartId removed from localStorage, empty cart), `useDelivery().reset()`.
-   4. Failure → 401 or code 6: toast "Please log in again.", `logout()` (cookie removed), then the same as logged out (step 2),
+   4. Failure → 401 or code 6: toast "Your session has expired. Please log in again.", `logout()` (cookie removed), then the same as logged out (step 2),
       so it carries on after the new login. Code 3 naming phone / deliveryDate / deliveryTime:
       the message shows under that field (editing the field hides it). Anything else (429, 500,
-      no network, code 3 about the cart id): "Something went wrong. Please try again." above the
-      button. Field messages come from `getApiErrorDetails`.
+      no network, code 3 about the cart id) → `popupMessage`, which `CartDrawer` shows as
+      `ApiErrorDialog` with CLOSE only, over the panel; the delivery details stay, so PROCEED can
+      be pressed again. Texts come from `getApiErrorDetails` (a code 3 about no delivery field
+      shows the general "Something went wrong. Please try again.").
 2. Logged out → the details go to sessionStorage key `pendingCheckout` (`{ deliveryDate:
 "YYYY-MM-DD", timeSlotId, phone (digits) }`; the key being there is the "checkout pending" flag), the
    panel closes, `router.push("/login?redirect=<current path>")`. `AuthSwitchLink` keeps
@@ -301,8 +344,57 @@ Cake wording (50) and greeting card (100) limits and the over-limit check live i
 screen or view that uses it.
 
 **Prices**
-Stored as numbers everywhere (`1100`). Formatted only when shown, with `formatPrice` from `lib/price.ts`.
+Stored as numbers everywhere (`1100`). Formatted only when shown, with `formatPrice` from
+`lib/price.ts`. Each price carries the API's `currencyCode` (`ProductSummary`, `Product`,
+`CartLine`, `Cart`; mapped with `toCurrencyCode` in `lib/api/mappers.ts`, fallback "IDR").
+Rupiah is shown as the design wants (no currency, "in thousands of rupiah" note); another
+currency would get its code in front ("USD 85"). The fixed delivery texts on Product detail
+("IDR 350,000" etc.) are plain text and stay as they are.
+
+**API errors (one source)**
+`apiFetch` throws `ApiError(status, message, code, fieldErrors)`. `getApiErrorDetails(error)` in
+`lib/api/errors.ts` is the only place that turns it into text, and says how to show it:
+
+| Code / status         | Text                                                            | `display` |
+| --------------------- | --------------------------------------------------------------- | --------- |
+| 0 / 500               | "Something went wrong. Please try again."                       | popup     |
+| 2 / 429               | "Too many requests. Please try again in a moment."              | popup     |
+| 3 / 400               | the API's message + per-field messages                          | inline    |
+| 4                     | "E-mail already taken" (also on the Email field)                | inline    |
+| 5                     | "Invalid E-mail or Password"                                    | inline    |
+| 6 / 401               | "Your session has expired. Please log in again." (`LOGGED_OUT`) | popup     |
+| no network / anything | "Something went wrong. Please try again."                       | popup     |
+
+- Page sections (Home, Shop, Product detail) and the cart always use a popup (`ApiErrorDialog`
+  gets the text as a `message` string, so server components can pass it).
+- Login, Register and checkout: "inline" → red text in the form / under the delivery field;
+  "popup" → `ApiErrorDialog` with CLOSE only.
+- Checkout handles 401 / code 6 itself: toast `LOGGED_OUT`, log out, Login (see "Checkout").
+
+**Light / dark mode**
+`ThemeProvider` (`next-themes`, root layout, around everything) sets the class `dark` on `<html>`
+(`attribute="class"`, `defaultTheme="light"`, `enableSystem={false}`). Its script runs before
+the page is drawn, so a saved dark choice shows no white flash; `<html suppressHydrationWarning>`
+because that class is added before React starts. `ThemeToggle` in the navbar (after ACCOUNT on
+desktop, before the menu button on mobile) shows a sun in light mode and a moon in dark mode and
+calls `setTheme`; until the page runs in the browser it renders an empty button of the same
+size (`useSyncExternalStore`), so the icon never mismatches the server HTML. Colors change only
+through the `.dark` token block in `app/globals.css`; the sonner toast follows `resolvedTheme`.
 
 ## 6. Next steps
 
-- Refactor branch: one error message function for every API error (`getApiErrorDetails`).
+- Adit reviews the dark mode look; tweak the `.dark` tokens after.
+
+## Debug period (local only)
+
+`src/lib/api/debug.ts` exports `debugApi()`, called in HomeScreen, ShopScreen and
+ProductDetailScreen right before `getProducts()` / `getProduct()` (outside the cached
+functions, so it runs on every request). It reads `DEBUG_API` from `.env.local`:
+
+- `slow`: waits 3 seconds (after `connection()`, so the skeleton streams first);
+- `429`: throws `ApiError(429)` → popup "Too many requests. Please try again in a moment.";
+- `500`: throws `ApiError(500)` → popup "Something went wrong. Please try again.";
+- empty or not set: does nothing.
+
+It only works in `npm run dev` (`NODE_ENV === "development"`); in a production build it returns
+straight away, so it is off in production. `.env.example` lists `DEBUG_API=` (empty).

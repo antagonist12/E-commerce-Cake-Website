@@ -5,6 +5,7 @@ import Link from "next/link"
 
 import { CheckIcon, DotIcon, XIcon } from "lucide-react"
 
+import { ApiErrorDialog } from "@/components/ApiErrorDialog/ApiErrorDialog"
 import { TextField } from "@/components/TextField/TextField"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -79,6 +80,8 @@ function RegisterFormFields() {
     Partial<Record<keyof RegisterValues, string>>
   >({})
   const [formError, setFormError] = useState<string | null>(null)
+  // An error the visitor can't fix here (500, 429, no network): shown in a popup instead.
+  const [popupMessage, setPopupMessage] = useState<string | null>(null)
 
   const errors = getRegisterErrors(values)
   const canSubmit = isFormValid(errors) && !isSubmitting
@@ -127,7 +130,8 @@ function RegisterFormFields() {
     } catch (error) {
       const errorDetails = getApiErrorDetails(error)
       const fieldErrors = toFormFieldErrors(errorDetails.fieldErrors, REGISTER_API_FIELDS)
-      if (Object.keys(fieldErrors).length > 0) setApiFieldErrors(fieldErrors)
+      if (errorDetails.display === "popup") setPopupMessage(errorDetails.message)
+      else if (Object.keys(fieldErrors).length > 0) setApiFieldErrors(fieldErrors)
       else setFormError(errorDetails.message)
       setIsSubmitting(false)
     }
@@ -200,6 +204,16 @@ function RegisterFormFields() {
       <Button type="submit" variant="primary" size="cta-sm" disabled={!canSubmit}>
         {isSubmitting ? "Creating account..." : "Register"}
       </Button>
+
+      {/* Mounted only while there is an error, so every new error opens a fresh popup. CLOSE
+          only: the visitor presses the button again when ready. */}
+      {popupMessage && (
+        <ApiErrorDialog
+          message={popupMessage}
+          canTryAgain={false}
+          onClose={() => setPopupMessage(null)}
+        />
+      )}
 
       <p className={styles.terms}>
         By signing up, you agree to our{" "}

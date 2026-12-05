@@ -8,9 +8,13 @@ export type AuthSession = {
 
 /** The logged-in customer (GET /customer). */
 export type Customer = {
+  /** Shopify customer id, e.g. "gid://shopify/Customer/123". Keys the saved cart per customer. */
+  id: string
   firstName: string
   lastName: string
   email: string
+  /** Full name as Shopify shows it, e.g. "John Doe". */
+  displayName: string
 }
 
 /** What Register sends. The promotions tick box is not part of it: the API has no field for it. */

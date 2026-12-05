@@ -16,7 +16,7 @@ import { toast } from "sonner"
 import { updateCartBuyerIdentity } from "@/lib/api/cart/cart"
 import { checkout } from "@/lib/api/checkout/checkout"
 import { ApiError } from "@/lib/api/client"
-import { getApiErrorDetails, SOMETHING_WRONG } from "@/lib/api/errors"
+import { getApiErrorDetails, LOGGED_OUT, SOMETHING_WRONG } from "@/lib/api/errors"
 import {
   isDeliveryComplete,
   parseApiDeliveryDate,
@@ -27,15 +27,13 @@ import {
 import { DELIVERY_TIME_SLOTS } from "@/lib/mock/delivery"
 import { useAuth } from "@/providers/AuthProvider/AuthProvider"
 import { useCart } from "@/providers/CartProvider/CartProvider"
+import { isCartOf } from "@/providers/CartProvider/CartProvider.account"
 import { useDelivery } from "@/providers/DeliveryProvider/DeliveryProvider"
 
 import { getLoginUrl, savePendingCheckout, takePendingCheckout } from "./CheckoutProvider.utils"
 
 /** Shown when the API sends no message of its own (the text the API docs give). */
 const SUCCESS_FALLBACK = "Checkout has successfully!"
-
-/** Toast when the API no longer accepts the login during checkout. */
-const LOGGED_OUT_MESSAGE = "Please log in again."
 
 /** Delivery fields the API can name in a code 3 error, shown under the matching field. */
 export type CheckoutField = "deliveryDate" | "deliveryTime" | "phone"
@@ -51,8 +49,14 @@ type DeliveryDetails = {
 type CheckoutContextValue = {
   /** True from PROCEED until the API answers. The cart panel is locked meanwhile. */
   isCheckingOut: boolean
-  /** General message shown above PROCEED TO CHECKOUT, or null. */
-  errorMessage: string | null
+  /**
+   * An error the visitor can't fix in the form (500, 429, no network), shown by the cart panel
+   * as a popup with CLOSE; null when there is none. The delivery details stay, so PROCEED can be
+   * pressed again.
+   */
+  popupMessage: string | null
+  /** Closes that popup. */
+  dismissPopup: () => void
   /** The API's message per delivery field, e.g. { phone: "Phone is Required!" }. */
   fieldErrors: Partial<Record<CheckoutField, string>>
   /**
@@ -74,17 +78,20 @@ type CheckoutProviderProps = {
  * Checkout for the whole site. It is a provider (inside Auth, Cart and Delivery in the root
  * layout) rather than code in the cart panel because it needs all three of them, and because
  * the "carry on after login" step must run on whatever page the visitor lands on, even before
- * the cart panel is opened. The panel and the Delivery view read it through `useCheckout()`.
+ * the cart panel is opened. That step also waits for the cart to follow the new login (restore,
+ * link or merge: `isPending` stays true until it is done). The panel and the Delivery view read
+ * it through `useCheckout()`.
  *
  * `placeOrder` is the one checkout flow:
- * 1. link the cart to the customer (POST /update-cart-buyer-identity)
+ * 1. link the cart to the customer (POST /update-cart-buyer-identity), only when the cart does not
+ *    already name them
  * 2. place the order (POST /checkout)
  * 3. success: toast, close the panel, forget the cart, empty the delivery fields
- * 4. failure: field messages (code 3), log out and go to Login (401 / code 6), or one general
- *    message above the button (anything else, including 429)
+ * 4. failure: field messages (code 3), toast + log out + Login (401 / code 6), or a popup with
+ *    CLOSE (429, 500, no network, anything else)
  */
 export function CheckoutProvider({ children }: CheckoutProviderProps) {
-  const { isLoggedIn, isLoading: isAuthLoading, accessToken, logout } = useAuth()
+  const { customer, isLoggedIn, isLoading: isAuthLoading, accessToken, logout } = useAuth()
   const {
     cartId,
     isOpen: isCartOpen,
@@ -92,12 +99,13 @@ export function CheckoutProvider({ children }: CheckoutProviderProps) {
     openCart,
     closeCart,
     clearCart,
+    buyer,
   } = useCart()
   const delivery = useDelivery()
   const router = useRouter()
 
   const [isCheckingOut, setIsCheckingOut] = useState(false)
-  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [popupMessage, setPopupMessage] = useState<string | null>(null)
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<CheckoutField, string>>>({})
   // Blocks a second checkout before the re-render that disables the button (fast double click).
   const isCheckingOutRef = useRef(false)
@@ -107,7 +115,7 @@ export function CheckoutProvider({ children }: CheckoutProviderProps) {
   if (isCartOpen !== wasCartOpen) {
     setWasCartOpen(isCartOpen)
     if (!isCartOpen) {
-      setErrorMessage(null)
+      setPopupMessage(null)
       setFieldErrors({})
     }
   }
@@ -137,12 +145,16 @@ export function CheckoutProvider({ children }: CheckoutProviderProps) {
 
     isCheckingOutRef.current = true
     setIsCheckingOut(true)
-    setErrorMessage(null)
+    setPopupMessage(null)
     setFieldErrors({})
 
     try {
-      // Checkout needs to know who is buying, so the cart is linked to the customer first.
-      await updateCartBuyerIdentity(cartId, accessToken)
+      // Checkout needs to know who is buying. The cart is linked to the customer first, unless
+      // it already names them (by e-mail: the cart's buyer has no customer id). A missing buyer
+      // (guest cart, or the API left it out) is linked.
+      const isAlreadyTheirs =
+        customer !== null && buyer !== null && isCartOf({ buyer }, customer.email)
+      if (!isAlreadyTheirs) await updateCartBuyerIdentity(cartId, accessToken)
       const slotLabel = DELIVERY_TIME_SLOTS.find((slot) => slot.id === timeSlotId)?.label
       const { message } = await checkout(
         {
@@ -171,14 +183,15 @@ export function CheckoutProvider({ children }: CheckoutProviderProps) {
     // checkout carries on by itself after that login.
     if (error instanceof ApiError && (error.status === 401 || error.code === 6)) {
       // Said first, so the jump to Login does not come out of nowhere.
-      toast(LOGGED_OUT_MESSAGE)
+      toast(LOGGED_OUT)
       logout()
       continueAfterLogin(details)
       return
     }
 
     // Code 3 naming a delivery field: the message goes under that field.
-    const { fieldErrors: apiFieldErrors } = getApiErrorDetails(error)
+    const errorDetails = getApiErrorDetails(error)
+    const apiFieldErrors = errorDetails.fieldErrors
     const deliveryErrors: Partial<Record<CheckoutField, string>> = {}
     for (const field of CHECKOUT_FIELDS) {
       if (apiFieldErrors[field]) deliveryErrors[field] = apiFieldErrors[field]
@@ -188,8 +201,9 @@ export function CheckoutProvider({ children }: CheckoutProviderProps) {
       return
     }
 
-    // Anything else (429, 500, no network, a code 3 about the cart id): one general message.
-    setErrorMessage(SOMETHING_WRONG)
+    // Anything else goes to the popup: 429 / 500 / no network with their own text, and a code 3
+    // about something the visitor can't change here (e.g. the cart id) as the general message.
+    setPopupMessage(errorDetails.display === "popup" ? errorDetails.message : SOMETHING_WRONG)
   }
 
   // After Login / Register: carry on with a checkout that was waiting for it. Runs once the login
@@ -232,7 +246,8 @@ export function CheckoutProvider({ children }: CheckoutProviderProps) {
 
   const value: CheckoutContextValue = {
     isCheckingOut,
-    errorMessage,
+    popupMessage,
+    dismissPopup: () => setPopupMessage(null),
     fieldErrors,
     proceedToCheckout: () => {
       const details = {

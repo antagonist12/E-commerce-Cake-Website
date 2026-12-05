@@ -46,7 +46,13 @@ export async function register(customer: NewCustomer): Promise<AuthSession> {
 export async function getCustomer(accessToken: string): Promise<Customer | null> {
   const customer = await apiFetch<ApiCustomer | null>("/customer", { accessToken })
   if (!customer) return null
-  return { firstName: customer.firstName, lastName: customer.lastName, email: customer.email }
+  return {
+    id: customer.id,
+    firstName: customer.firstName,
+    lastName: customer.lastName,
+    email: customer.email,
+    displayName: customer.displayName,
+  }
 }
 
 function toAuthSession(session: ApiAuthSession): AuthSession {

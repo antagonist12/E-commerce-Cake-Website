@@ -8,6 +8,7 @@ import { usePathname } from "next/navigation"
 import { ChevronDownIcon, MenuIcon } from "lucide-react"
 import { toast } from "sonner"
 
+import { ThemeToggle } from "@/components/ThemeToggle/ThemeToggle"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -17,6 +18,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { ACCOUNT_LINK, NAV_LINKS } from "@/config/site"
+import type { Customer } from "@/lib/auth/auth.types"
 import { cn } from "@/lib/utils"
 import { useAuth } from "@/providers/AuthProvider/AuthProvider"
 import { useCart } from "@/providers/CartProvider/CartProvider"
@@ -44,8 +46,8 @@ const SOLID_NAVBAR_SCROLL_THRESHOLD = 50
  *
  * Login and Register show only the logo, centred, as in Figma.
  *
- * ACCOUNT links to /login. Once logged in it shows the customer's first name instead, which
- * opens a small menu with LOGOUT (on mobile: the name and LOGOUT inside the menu panel).
+ * ACCOUNT links to /login. Once logged in it shows the customer's name (displayName) instead,
+ * which opens a small menu with LOGOUT (on mobile: the name and LOGOUT inside the menu panel).
  */
 export function Navbar() {
   // On pages whose URL has a param that is only known per request (e.g. /products/[handle]),
@@ -116,6 +118,11 @@ function NavbarBar({ startsTransparent }: NavbarBarProps) {
             <AccountMenu />
           </li>
 
+          {/* Light/dark switch: after ACCOUNT on desktop, before the menu button on mobile. */}
+          <li className={styles.themeItem}>
+            <ThemeToggle iconClassName={styles.themeIcon} />
+          </li>
+
           <li className={styles.mobileOnly}>
             <MobileMenu />
           </li>
@@ -130,8 +137,8 @@ function NavbarBar({ startsTransparent }: NavbarBarProps) {
  * - While the saved login is being checked: ACCOUNT, invisible but taking its space, so the bar
  *   does not jump and never flashes ACCOUNT before the name appears.
  * - Logged out: ACCOUNT, a link to /login.
- * - Logged in: the first name; clicking it (or Enter/Space) opens a menu with LOGOUT. Esc closes
- *   it. The menu is shadcn DropdownMenu, so the keyboard works out of the box.
+ * - Logged in: the customer's name (displayName); clicking it (or Enter/Space) opens a menu with
+ *   LOGOUT. Esc closes it. The menu is shadcn DropdownMenu, so the keyboard works out of the box.
  */
 function AccountMenu() {
   const { customer, isLoading } = useAuth()
@@ -157,7 +164,10 @@ function AccountMenu() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="text" size="inline" className={styles.accountTrigger}>
-          {getDisplayName(customer.firstName)}
+          {/* A long name is cut with "…" so the bar never wraps; the full name is in the title. */}
+          <span title={getDisplayName(customer)} className={styles.accountName}>
+            {getDisplayName(customer)}
+          </span>
           <ChevronDownIcon aria-hidden className={styles.accountChevron} />
         </Button>
       </DropdownMenuTrigger>
@@ -188,9 +198,13 @@ function useLogOutWithMessage() {
   }
 }
 
-/** The name shown in the navbar: the first name, or "Account" if the API sent none. */
-function getDisplayName(firstName: string) {
-  return firstName.trim() || ACCOUNT_LINK.label
+/**
+ * The name shown in the navbar: the API's `displayName` (e.g. "John Doe"), else first and last
+ * name, else "Account".
+ */
+function getDisplayName(customer: Customer) {
+  const fullName = `${customer.firstName} ${customer.lastName}`.trim()
+  return customer.displayName.trim() || fullName || ACCOUNT_LINK.label
 }
 
 /**
@@ -230,7 +244,7 @@ function MobileMenu() {
 
           {customer && (
             <div className={styles.mobileAccount}>
-              <p className={styles.mobileAccountName}>{getDisplayName(customer.firstName)}</p>
+              <p className={styles.mobileAccountName}>{getDisplayName(customer)}</p>
               <SheetClose asChild>
                 <Button
                   variant="text"

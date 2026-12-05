@@ -91,7 +91,7 @@ export function ProductPurchaseForm({ product, children }: ProductPurchaseFormPr
       <div className={cn(styles.titleRow, styles.titleRowDesktop)}>
         <h1 className={cn(styles.title, styles.titleDesktop)}>{product.name}</h1>
         <p className={cn(styles.price, styles.priceDesktop)}>
-          {formatPrice(selectedVariant?.price ?? product.price)}
+          {formatPrice(selectedVariant?.price ?? product.price, product.currencyCode)}
         </p>
       </div>
       {product.note && <p className={styles.note}>{product.note}</p>}

@@ -61,7 +61,7 @@ export const styles = defineStyles({
   cakesList:
     "-mx-4 flex snap-x snap-mandatory scroll-px-4 [scrollbar-width:none] gap-2 overflow-x-auto px-4",
   // Desktop: three equal columns, gap 24px.
-  cakesListDesktop: "lg:mx-0 lg:grid lg:grid-cols-3 lg:gap-6 lg:overflow-visible lg:px-0",
+  cakesListDesktop: "lg:mx-0 lg:grid lg:grid-cols-4 lg:gap-6 lg:overflow-visible lg:px-0",
   cakesItem: "w-[288px] shrink-0 snap-start",
   cakesItemDesktop: "lg:w-auto",
   // Mobile: full-width "Shop now" button under the cards (Figma 40px tall, padding 10px 16px;

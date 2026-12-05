@@ -16,7 +16,7 @@ export const styles = defineStyles({
   // ── Panel ─────────────────────────────────────────────────────────────────────────────
   // Mobile: comes up from the bottom and fills the whole screen. Paper texture like the page.
   panel:
-    "gap-0 bg-background bg-(image:--page-texture) p-0 text-foreground data-[side=bottom]:h-dvh data-[side=bottom]:border-t-0",
+    "gap-0 bg-background bg-(image:--page-texture) p-0 text-foreground bg-blend-multiply data-[side=bottom]:h-dvh data-[side=bottom]:border-t-0",
   // Desktop: panel on the right, full height. 480px wide (Figma 382px, widened by Adit).
   // Change the width here.
   panelDesktop:

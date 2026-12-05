@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef, useState, type FormEvent } from "react"
 import Link from "next/link"
 
+import { ApiErrorDialog } from "@/components/ApiErrorDialog/ApiErrorDialog"
 import { TextField } from "@/components/TextField/TextField"
 import { Button } from "@/components/ui/button"
 import { getApiErrorDetails } from "@/lib/api/errors"
@@ -64,6 +65,8 @@ function LoginFormFields() {
     {}
   )
   const [formError, setFormError] = useState<string | null>(null)
+  // An error the visitor can't fix here (500, 429, no network): shown in a popup instead.
+  const [popupMessage, setPopupMessage] = useState<string | null>(null)
   const inputRefs = useRef<Partial<Record<keyof LoginValues, HTMLInputElement | null>>>({})
 
   const errors = getLoginErrors(values)
@@ -105,7 +108,8 @@ function LoginFormFields() {
     } catch (error) {
       const errorDetails = getApiErrorDetails(error)
       const fieldErrors = toFormFieldErrors(errorDetails.fieldErrors, LOGIN_API_FIELDS)
-      if (Object.keys(fieldErrors).length > 0) setApiFieldErrors(fieldErrors)
+      if (errorDetails.display === "popup") setPopupMessage(errorDetails.message)
+      else if (Object.keys(fieldErrors).length > 0) setApiFieldErrors(fieldErrors)
       else setFormError(errorDetails.message)
       setIsSubmitting(false)
     }
@@ -156,6 +160,16 @@ function LoginFormFields() {
       <Button type="submit" variant="primary" size="cta-sm" disabled={isSubmitting}>
         {isSubmitting ? "Logging in..." : "Login"}
       </Button>
+
+      {/* Mounted only while there is an error, so every new error opens a fresh popup. CLOSE
+          only: the visitor presses the button again when ready. */}
+      {popupMessage && (
+        <ApiErrorDialog
+          message={popupMessage}
+          canTryAgain={false}
+          onClose={() => setPopupMessage(null)}
+        />
+      )}
     </form>
   )
 }

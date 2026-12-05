@@ -4,8 +4,12 @@
  * in `lib/cart/cart.types.ts`, which the mapper in `lib/api/cart/cart.ts` builds.
  */
 
-/** Price as the API sends it: full rupiah as text, e.g. { amount: "850000.0", currencyCode: "IDR" }. */
-type ApiMoney = { amount: string; currencyCode: string }
+/**
+ * Price as the API sends it: full rupiah, e.g. { amount: "850000.0", currencyCode: "IDR" }. Line
+ * prices are text; the docs show the subtotal as a number (150000.0) while the live API sends
+ * text, so both are accepted.
+ */
+type ApiMoney = { amount: string | number; currencyCode: string }
 
 /** One line of a cart. */
 export type ApiCartLine = {
@@ -38,12 +42,23 @@ export type ApiCartLine = {
 export type ApiCart = {
   /** Cart id with its key, e.g. "gid://shopify/Cart/hWNJ...?key=e162...". Keep it whole. */
   id: string
+  /**
+   * Who the cart belongs to (docs: { customer: { email, firstName, lastName } }; no customer id).
+   * `customer` is null for a guest cart; set when the cart was created with a login token or
+   * linked with /update-cart-buyer-identity. Optional in case a response leaves it out.
+   */
+  buyerIdentity?: {
+    customer: { email: string; firstName: string | null; lastName: string | null } | null
+  }
   lines: { nodes: ApiCartLine[] }
   cost: { subtotalAmount: ApiMoney }
 }
 
-/** `data` of POST /get-cart. `cart` is null when no cart has that id (e.g. it expired). */
+/**
+ * `data` of POST /get-cart. `cart` is null when no cart has that id (e.g. it expired). The docs
+ * also show `errors: null` next to `data` at the top level; it is ignored.
+ */
 export type ApiGetCartData = { cart: ApiCart | null }
 
-/** `data` of POST /update-cart-line. */
+/** `data` of POST /update-cart-line. The top-level `errors: null` in the docs is ignored. */
 export type ApiUpdateCartLineData = { cartLinesUpdate: { cart: ApiCart } }

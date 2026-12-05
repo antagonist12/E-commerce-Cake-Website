@@ -82,7 +82,9 @@ export function EditLineView({ line, isPending, onBack, onUpdate }: EditLineView
 
         <div className={styles.quantityRow}>
           <QuantityStepper value={quantity} onChange={setQuantity} />
-          <span className={styles.price}>{formatPrice(line.price * quantity)}</span>
+          <span className={styles.price}>
+            {formatPrice(line.price * quantity, line.currencyCode)}
+          </span>
         </div>
       </div>
 

@@ -6,7 +6,8 @@ import { connection } from "next/server"
 import { ApiErrorDialog } from "@/components/ApiErrorDialog/ApiErrorDialog"
 import { ProductCard, ProductCardSkeleton } from "@/components/ProductCard/ProductCard"
 import { Button } from "@/components/ui/button"
-import { ApiError } from "@/lib/api/client"
+import { debugApi } from "@/lib/api/debug" // Debug: fakes a slow/failing API, see debug.ts
+import { getApiErrorDetails } from "@/lib/api/errors"
 import { getProducts } from "@/lib/api/products/products"
 import { withDemoBadge } from "@/lib/mock/demo-labels"
 import type { ProductSummary } from "@/lib/product/product.types"
@@ -15,7 +16,13 @@ import { cn } from "@/lib/utils"
 import { styles } from "./HomeScreen.styles"
 
 /** How many products "Our Signature Cakes" shows: the first ones, in the order the API sends. */
-const SIGNATURE_PRODUCT_COUNT = 3
+const SIGNATURE_PRODUCT_COUNT = 4
+
+/**
+ * Width of a card image, for next/image `sizes`: a quarter of the page on desktop (same as the
+ * Shop grid), 288px in the sideways list on mobile.
+ */
+const CARD_IMAGE_SIZES = "(min-width: 1440px) 322px, (min-width: 1024px) 25vw, 288px"
 
 /**
  * Home page: the sections from the Figma "Home" frame, top to bottom.
@@ -75,17 +82,25 @@ async function SignatureCakesSection() {
   let products: ProductSummary[]
 
   try {
+    // Debug: only does something in `npm run dev` with DEBUG_API set in .env.local (slow, 429,
+    // 500). Outside the cached getProducts/getProduct, so it runs on every request.
+    await debugApi()
     products = await getProducts()
   } catch (error) {
     // Wait for a real visitor before showing the popup. Without this, an API error during
     // `next build` would be saved into the prebuilt Home page and shown to everyone.
     await connection()
-    return <ApiErrorDialog status={error instanceof ApiError ? error.status : undefined} />
+    return <ApiErrorDialog message={getApiErrorDetails(error).message} />
   }
 
   // Demo badges until the API sends them (see lib/mock/demo-labels.ts). Home shows badges only,
   // no notes, as in the Figma Home frame.
-  const signatureProducts = products.slice(0, SIGNATURE_PRODUCT_COUNT).map(withDemoBadge)
+  // Packaging (boxes etc.) is not a cake, so it is kept out of "Our Signature Cakes". Shop still
+  // lists it.
+  const signatureProducts = products
+    .filter((product) => !product.isPackaging)
+    .slice(0, SIGNATURE_PRODUCT_COUNT)
+    .map(withDemoBadge)
   return <SignatureCakes products={signatureProducts} />
 }
 
@@ -96,14 +111,14 @@ type SignatureCakesProps = {
 /**
  * "Our Signature Cakes": title, product cards and a link to the shop.
  * Mobile: cards scroll sideways and the link is a full-width button below them.
- * Desktop: the link sits next to the title and the cards are in three columns.
+ * Desktop: the link sits next to the title and the cards are in four columns.
  */
 function SignatureCakes({ products }: SignatureCakesProps) {
   return (
     <SignatureCakesFrame>
       {products.map((product) => (
         <li key={product.handle} className={cn(styles.cakesItem, styles.cakesItemDesktop)}>
-          <ProductCard product={product} imageSizes="(min-width: 1024px) 33vw, 288px" />
+          <ProductCard product={product} imageSizes={CARD_IMAGE_SIZES} />
         </li>
       ))}
     </SignatureCakesFrame>

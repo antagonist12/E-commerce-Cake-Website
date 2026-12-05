@@ -9,6 +9,7 @@ import { AuthProvider } from "@/providers/AuthProvider/AuthProvider"
 import { CartProvider } from "@/providers/CartProvider/CartProvider"
 import { CheckoutProvider } from "@/providers/CheckoutProvider/CheckoutProvider"
 import { DeliveryProvider } from "@/providers/DeliveryProvider/DeliveryProvider"
+import { ThemeProvider } from "@/providers/ThemeProvider/ThemeProvider"
 
 import "./globals.css"
 
@@ -41,26 +42,31 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
+    // suppressHydrationWarning: next-themes adds the "dark" class to <html> before React starts,
+    // so the server HTML and the browser differ on this one element, on purpose.
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${montserrat.variable} ${rozhaOne.variable} ${ebGaramond.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
-        {/* Shared login, cart, delivery and checkout state for the navbar, the pages and the cart panel. */}
-        <AuthProvider>
-          <CartProvider>
-            <DeliveryProvider>
-              <CheckoutProvider>
-                <Navbar />
-                <main className="flex-1">{children}</main>
-                <Footer />
-                <CartDrawer />
-              </CheckoutProvider>
-            </DeliveryProvider>
-          </CartProvider>
-        </AuthProvider>
-        {/* Short pop-up messages for the whole site, e.g. "Item added to cart". */}
-        <Toaster />
+        <ThemeProvider>
+          {/* Shared login, cart, delivery and checkout state for the navbar, the pages and the cart panel. */}
+          <AuthProvider>
+            <CartProvider>
+              <DeliveryProvider>
+                <CheckoutProvider>
+                  <Navbar />
+                  <main className="flex-1">{children}</main>
+                  <Footer />
+                  <CartDrawer />
+                </CheckoutProvider>
+              </DeliveryProvider>
+            </CartProvider>
+          </AuthProvider>
+          {/* Short pop-up messages for the whole site, e.g. "Item added to cart". */}
+          <Toaster />
+        </ThemeProvider>
       </body>
     </html>
   )

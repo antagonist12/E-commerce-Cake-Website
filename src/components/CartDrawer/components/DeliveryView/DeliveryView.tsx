@@ -45,13 +45,12 @@ type DeliveryViewProps = {
  *
  * PROCEED runs the checkout (`useCheckout()`): logged in, the order is placed here; logged out,
  * it goes to Login first. While the order is placed, every control here is disabled and the
- * button says "Processing order...". API messages show under the matching field, or above the
- * button when they are about no field.
+ * button says "Processing order...". API messages about a field show under it; other errors
+ * are a popup (rendered by CartDrawer).
  */
 export function DeliveryView({ onBack }: DeliveryViewProps) {
   const { date: savedDate, timeSlotId, phone, setDate, setTimeSlotId, setPhone } = useDelivery()
-  const { isCheckingOut, errorMessage, fieldErrors, proceedToCheckout, clearFieldError } =
-    useCheckout()
+  const { isCheckingOut, fieldErrors, proceedToCheckout, clearFieldError } = useCheckout()
   const [isCalendarOpen, setIsCalendarOpen] = useState(false)
   // The phone error waits until the field is left once, so it does not show while typing.
   const [hasLeftPhone, setHasLeftPhone] = useState(false)
@@ -69,7 +68,6 @@ export function DeliveryView({ onBack }: DeliveryViewProps) {
   const phoneHintId = `${id}-phone-hint`
   const phoneRuleId = `${id}-phone-rule`
   const phoneErrorId = `${id}-phone-error`
-  const formErrorId = `${id}-form-error`
 
   // The app's own phone check comes first; the API's message shows when the app found nothing.
   const localPhoneError = hasLeftPhone ? getPhoneError(phone) : null
@@ -234,17 +232,10 @@ export function DeliveryView({ onBack }: DeliveryViewProps) {
       </div>
 
       <div className={cn(styles.footer, styles.footerDesktop)}>
-        {/* role="alert": read out by screen readers as soon as it appears. */}
-        {errorMessage && (
-          <p id={formErrorId} role="alert" className={styles.formError}>
-            {errorMessage}
-          </p>
-        )}
         <Button
           variant="primary"
           size="cta-lg"
           disabled={!canProceed || isCheckingOut}
-          aria-describedby={errorMessage ? formErrorId : undefined}
           onClick={proceedToCheckout}
           className={styles.button}
         >

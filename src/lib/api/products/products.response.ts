@@ -7,11 +7,20 @@
 /** Price as the API sends it: full rupiah as text, e.g. { amount: "850000.0", currencyCode: "IDR" }. */
 type ApiMoney = { amount: string; currencyCode: string }
 
+/** A Shopify metafield as the API sends it. The docs show null; a value is a text. */
+type ApiMetafield = { value: string } | null
+
 /** One item of GET /all-products. */
 export type ApiProductListItem = {
   id: string
   title: string
   handle: string
+  /** True for packaging items. In the docs; not in the live response yet (5 Dec 2026). */
+  isPackaging?: boolean | null
+  /** A general metafield. In the docs (null); not in the live response yet. */
+  metafield?: ApiMetafield
+  /** Pre-order flag (metafield). In the docs (null); not in the live response yet. */
+  isPO?: ApiMetafield
   priceRange: {
     maxVariantPrice: ApiMoney
   }
@@ -19,14 +28,20 @@ export type ApiProductListItem = {
    * A Shopify metafield. The docs show null; the live response leaves it out for now. Any value
    * means the product is a best seller.
    */
-  bestseller?: { value: string } | null
+  bestseller?: ApiMetafield
   /** Same as `bestseller`, for seasonal products. */
-  seasonal?: { value: string } | null
+  seasonal?: ApiMetafield
   media: {
     nodes: {
       id: string
       /** null for media without a picture. `altText` is often an empty string. */
-      previewImage: { url: string; altText: string | null } | null
+      previewImage: {
+        id?: string
+        url: string
+        altText: string | null
+        width?: number
+        height?: number
+      } | null
     }[]
   }
 }

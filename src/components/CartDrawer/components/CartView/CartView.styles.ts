@@ -17,6 +17,8 @@ export const styles = defineStyles({
   // Centered in the panel body: small outline icon, a bold uppercase title, one line of text.
   empty: "flex h-full flex-col items-center justify-center gap-2 py-16 text-center",
   emptyIcon: "mb-2 size-10 stroke-1 text-foreground/50",
+  // "Updating your cart..." spinner (same spot as the empty-cart icon, smaller, turning).
+  updatingIcon: "size-8 animate-spin text-foreground/50",
   emptyTitle: "text-base leading-6 font-semibold uppercase",
   emptyText: "text-sm text-foreground/70",
 

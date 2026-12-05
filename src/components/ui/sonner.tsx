@@ -7,18 +7,22 @@ import {
   OctagonXIcon,
   TriangleAlertIcon,
 } from "lucide-react"
+import { useTheme } from "next-themes"
 import { Toaster as Sonner, type ToasterProps } from "sonner"
 
-// Union Bakery change (not from shadcn): the site has one light look and no theme switcher, so
-// the `next-themes` lookup was taken out and the theme is fixed to "light". The colors, square
+// Union Bakery change (not from shadcn): the theme follows the site's light/dark switch
+// (`next-themes`, light by default). The colors come from --background / --foreground, so the
+// toast turns dark with the page. The colors, square
 // corners, no shadow and the button look follow the design: white box with a dark 1px line,
 // Montserrat, and an army green action button like the site's primary button. The toast sits at
 // the top, just under the navbar (64px mobile, 72px desktop, plus 16px). See docs/DESIGN.md
 // "Changes to shadcn components".
 const Toaster = ({ ...props }: ToasterProps) => {
+  const { resolvedTheme } = useTheme()
+
   return (
     <Sonner
-      theme="light"
+      theme={resolvedTheme === "dark" ? "dark" : "light"}
       position="top-center"
       offset={88}
       mobileOffset={80}

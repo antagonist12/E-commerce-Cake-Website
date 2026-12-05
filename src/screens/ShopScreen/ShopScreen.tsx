@@ -3,7 +3,8 @@ import { connection } from "next/server"
 
 import { ApiErrorDialog } from "@/components/ApiErrorDialog/ApiErrorDialog"
 import { ProductCard, ProductCardSkeleton } from "@/components/ProductCard/ProductCard"
-import { ApiError } from "@/lib/api/client"
+import { debugApi } from "@/lib/api/debug" // Debug: fakes a slow/failing API, see debug.ts
+import { getApiErrorDetails } from "@/lib/api/errors"
 import { getProducts } from "@/lib/api/products/products"
 import { withDemoBadge, withDemoNote } from "@/lib/mock/demo-labels"
 import type { ProductSummary } from "@/lib/product/product.types"
@@ -59,12 +60,15 @@ async function ProductGridSection() {
   let products: ProductSummary[]
 
   try {
+    // Debug: only does something in `npm run dev` with DEBUG_API set in .env.local (slow, 429,
+    // 500). Outside the cached getProducts/getProduct, so it runs on every request.
+    await debugApi()
     products = await getProducts()
   } catch (error) {
     // Wait for a real visitor before showing the popup. Without this, an API error during
     // `next build` would be saved into the prebuilt Shop page and shown to everyone.
     await connection()
-    return <ApiErrorDialog status={error instanceof ApiError ? error.status : undefined} />
+    return <ApiErrorDialog message={getApiErrorDetails(error).message} />
   }
 
   // Demo labels until the API sends them (see lib/mock/demo-labels.ts).

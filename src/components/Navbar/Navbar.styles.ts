@@ -48,6 +48,8 @@ export const styles = defineStyles({
   // "flat"). Same size as the other links (Button text, inline).
   accountTrigger: "gap-1 text-xs",
   accountChevron: "size-3.5",
+  // The full name (displayName) can be long: cut with "…" after 160px.
+  accountName: "max-w-40 truncate",
 
   // ── Mobile menu (hamburger + side panel) ──────────────────────────────────────────────
   // Figma "Mobile/header" shows a 24px hamburger icon next to CART.
@@ -65,8 +67,13 @@ export const styles = defineStyles({
   // ── Logo-only header (Login, Register) ────────────────────────────────────────────────
   logoHeader: "flex justify-center px-4 pt-6",
   logoHeaderDesktop: "lg:pt-5",
-  // The white logo file used as a mask, filled with the primary green. Same size as the navbar logo.
+  // The white logo file used as a mask, filled with the primary green (a lighter green in dark
+  // mode, to stay readable on the dark page). Same size as the navbar logo.
   logoMark:
-    "block aspect-[136/48] h-9 bg-primary mask-[url(/images/logo-union-bakery-white.svg)] mask-contain mask-center mask-no-repeat transition-opacity hover:opacity-80",
+    "block aspect-[136/48] h-9 bg-primary mask-[url(/images/logo-union-bakery-white.svg)] mask-contain mask-center mask-no-repeat transition-opacity hover:opacity-80 dark:bg-(--army-green-light)",
   logoMarkDesktop: "lg:h-12",
+
+  // ── Light/dark switch (not in Figma) ─────────────────────────────────────────────────
+  themeItem: "flex",
+  themeIcon: "size-5",
 })

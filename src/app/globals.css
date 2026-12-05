@@ -23,6 +23,10 @@
   --philippine-brown: #661419;
   --white: #ffffff;
   --charcoal: #333333;
+  /* Not in Figma: extra shades for dark mode only */
+  --army-green-light: #a3b46b; /* army green text/lines on dark */
+  --raisin-black-deep: #141112; /* dark page background */
+  --cream: #f3efe8; /* text on dark */
 
   /* Semantic: brand-specific (not part of shadcn) */
   --price: var(--philippine-brown); /* prices and cake size numbers */
@@ -147,38 +151,54 @@
   --sidebar-ring: oklch(0.708 0 0);
 }
 
+/*
+ * Dark mode (next-themes puts the class "dark" on <html>; see ThemeProvider). Only the semantic
+ * tokens change: the page, cards, popups, text and lines turn dark/light the other way round.
+ * The army green surfaces (navbar, primary buttons, badges) and the photos stay as they are.
+ * Values are a first pass for Adit to review.
+ */
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  /* Brand-specific */
+  --price: #e2a3a7; /* Philippine brown lightened, so prices stay readable on dark */
+  --option-border: color-mix(in oklab, var(--white) 40%, transparent);
+  --option-border-selected: var(--army-green-light);
+  --divider: color-mix(in oklab, var(--white) 30%, transparent);
+  --card-border: color-mix(in oklab, var(--white) 15%, transparent);
+  --skeleton: color-mix(in oklab, var(--white) 12%, transparent);
+  --footer-border: color-mix(in oklab, var(--white) 15%, transparent);
+
+  /* shadcn semantic */
+  --background: var(--raisin-black-deep);
+  --foreground: var(--cream);
+  --card: var(--raisin-black);
+  --card-foreground: var(--cream);
+  --popover: var(--raisin-black);
+  --popover-foreground: var(--cream);
+  /* --primary and --primary-foreground stay army green / white (the brand accent). */
+  --secondary: color-mix(in oklab, var(--white) 8%, transparent);
+  --secondary-foreground: var(--cream);
+  --muted: color-mix(in oklab, var(--white) 8%, transparent);
+  --muted-foreground: color-mix(in oklab, var(--cream) 70%, transparent);
+  --accent: color-mix(in oklab, var(--white) 8%, transparent);
+  --accent-foreground: var(--cream);
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --border: color-mix(in oklab, var(--white) 15%, transparent);
+  --input: color-mix(in oklab, var(--white) 15%, transparent);
+  --ring: var(--army-green-light);
+}
+
+/*
+ * Dark mode: army green TEXT and LINES (links like SHOP NOW, BACK, selected borders) would be
+ * almost invisible on the dark page, so they use a lighter army green. Green surfaces
+ * (`bg-primary`) keep the real army green.
+ */
+@layer utilities {
+  .dark .text-primary {
+    color: var(--army-green-light);
+  }
+  .dark .border-primary {
+    border-color: var(--army-green-light);
+  }
 }
 
 @layer base {
@@ -190,6 +210,9 @@
     background-image: var(--page-texture);
     background-position: top center;
     background-size: 100% auto;
+    /* Multiply: on the white page this is the texture itself; on the dark page it stays a faint
+       texture instead of a bright cream sheet. */
+    background-blend-mode: multiply;
   }
   html {
     @apply font-sans;

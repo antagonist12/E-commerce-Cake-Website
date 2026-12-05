@@ -1,4 +1,4 @@
-import { ShoppingBagIcon, XIcon } from "lucide-react"
+import { Loader2Icon, ShoppingBagIcon, XIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { SheetClose, SheetTitle } from "@/components/ui/sheet"
@@ -14,10 +14,17 @@ type CartViewProps = {
   lines: CartLine[]
   /** From the API, in thousands of rupiah. */
   subtotal: number
+  /** Currency of the subtotal, from the API. */
+  currencyCode: string
   /** True while a cart request or checkout runs. REMOVE waits for it. */
   isPending: boolean
   /** True while checkout runs: the close X and EDIT are disabled too (the panel is locked). */
   isCheckingOut: boolean
+  /**
+   * True while the cart follows a login change (restore, link, merge). The body shows
+   * "Updating your cart..." instead of the lines, so a half-merged or empty cart never flashes.
+   */
+  isSyncing: boolean
   onEdit: (id: string) => void
   onRemove: (id: string) => void
   onChooseDelivery: () => void
@@ -31,8 +38,10 @@ type CartViewProps = {
 export function CartView({
   lines,
   subtotal,
+  currencyCode,
   isPending,
   isCheckingOut,
+  isSyncing,
   onEdit,
   onRemove,
   onChooseDelivery,
@@ -54,7 +63,9 @@ export function CartView({
       </div>
 
       <div className={cn(drawerStyles.body, drawerStyles.bodyDesktop)}>
-        {isEmpty ? (
+        {isSyncing ? (
+          <CartUpdating />
+        ) : isEmpty ? (
           !isPending && <EmptyCart />
         ) : (
           <ul className={styles.lines}>
@@ -72,11 +83,11 @@ export function CartView({
         )}
       </div>
 
-      {!isEmpty && (
+      {!isEmpty && !isSyncing && (
         <div className={styles.footer}>
           <div className={styles.subtotalRow}>
             <span className={styles.subtotalLabel}>Subtotal</span>
-            <span className={styles.subtotalValue}>{formatPrice(subtotal)}</span>
+            <span className={styles.subtotalValue}>{formatPrice(subtotal, currencyCode)}</span>
           </div>
           <Button
             variant="primary"
@@ -89,6 +100,16 @@ export function CartView({
         </div>
       )}
     </>
+  )
+}
+
+/** Not in Figma: shown while the cart follows a login change (restore, link or merge). */
+function CartUpdating() {
+  return (
+    <div role="status" className={styles.empty}>
+      <Loader2Icon aria-hidden className={styles.updatingIcon} />
+      <p className={styles.emptyText}>Updating your cart...</p>
+    </div>
   )
 }
 

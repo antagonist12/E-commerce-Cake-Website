@@ -5,10 +5,16 @@
  * Every function returns the whole cart as the API sends it back, mapped to the app's `Cart`,
  * so the page always shows exactly what the API has.
  */
-import type { Cart, CartLine, CartLineChanges, NewCartLine } from "@/lib/cart/cart.types"
+import type { Cart, CartBuyer, CartLine, CartLineChanges, NewCartLine } from "@/lib/cart/cart.types"
 
 import { apiFetch } from "../client"
-import { FALLBACK_IMAGE_URL, NO_SIZE_TITLE, toSizeTitle, toThousands } from "../mappers"
+import {
+  FALLBACK_IMAGE_URL,
+  NO_SIZE_TITLE,
+  toCurrencyCode,
+  toSizeTitle,
+  toThousands,
+} from "../mappers"
 import type { ApiCart, ApiCartLine, ApiGetCartData, ApiUpdateCartLineData } from "./cart.response"
 
 /** Attribute keys the API uses for the two notes. */
@@ -18,13 +24,21 @@ const GREETING_CARD_KEY = "Greetings"
 /**
  * Creates a new cart with its first line (POST /createCart). Used for the very first Add to Cart,
  * when the visitor has no cart yet. The returned `id` is what the next calls need.
+ *
+ * `accessToken` (optional, logged-in visitors): sent as `Authorization`, so the API links the new
+ * cart to the customer (`buyerIdentity` is not null). Leave it out for a guest cart.
+ *
+ * Returns null when the API made no cart. Checked on the live API (5 Dec 2026): a token it does
+ * not accept gives 201 `{ success: true, data: null }`, not a 401. The caller then tries again
+ * without the token (`CartProvider`).
  */
-export async function createCart(line: NewCartLine): Promise<Cart> {
-  const cart = await apiFetch<ApiCart>("/createCart", {
+export async function createCart(line: NewCartLine, accessToken?: string): Promise<Cart | null> {
+  const cart = await apiFetch<ApiCart | null>("/createCart", {
     method: "POST",
     body: toLineBody(line),
+    accessToken,
   })
-  return toCart(cart)
+  return cart ? toCart(cart) : null
 }
 
 /**
@@ -87,7 +101,9 @@ export async function removeCartLine(cartId: string, lineId: string): Promise<Ca
  * Links the cart to the logged-in customer (POST /update-cart-buyer-identity), so checkout knows
  * who is buying. Needs the customer's access token from login.
  *
- * Not called anywhere yet: Phase 4/5 calls it right after login, before checkout.
+ * Called after login (`CartProvider.account.ts`) and by checkout when the cart does not name the
+ * customer yet. A token the API does not accept is NOT an error here: the API answers 200 with
+ * the cart unchanged (`buyer` stays null; checked live, 5 Dec 2026), so callers check `buyer`.
  */
 export async function updateCartBuyerIdentity(cartId: string, accessToken: string): Promise<Cart> {
   const cart = await apiFetch<ApiCart>("/update-cart-buyer-identity", {
@@ -113,13 +129,17 @@ function toLineBody(line: NewCartLine) {
 
 /**
  * Mapper: the only place that turns an API cart into the app's shape.
- * - subtotal: `cost.subtotalAmount` "1700000.0" → 1700 (the API's own total, not added up here)
+ * - buyer: `buyerIdentity.customer` (email and names) or null for a guest cart
+ * - subtotal: `cost.subtotalAmount` "1700000.0" → 1700 (the API's own total, not added up here),
+ *   with its `currencyCode` ("IDR" when missing)
  */
 function toCart(cart: ApiCart): Cart {
   return {
     id: cart.id,
     lines: cart.lines.nodes.map(toCartLine),
     subtotal: toThousands(cart.cost.subtotalAmount.amount),
+    currencyCode: toCurrencyCode(cart.cost.subtotalAmount),
+    buyer: toCartBuyer(cart),
   }
 }
 
@@ -140,10 +160,31 @@ function toCartLine(line: ApiCartLine): CartLine {
     variantId: merchandise.id,
     variantTitle: merchandise.title === NO_SIZE_TITLE ? undefined : toSizeTitle(merchandise.title),
     price: toThousands(merchandise.price.amount),
+    currencyCode: toCurrencyCode(merchandise.price),
     quantity: line.quantity,
-    image: { url: merchandise.image?.url ?? FALLBACK_IMAGE_URL, altText: productName },
+    availableForSale: merchandise.availableForSale,
+    image: merchandise.image
+      ? {
+          id: merchandise.image.id,
+          url: merchandise.image.url,
+          altText: productName,
+          width: merchandise.image.width,
+          height: merchandise.image.height,
+        }
+      : { url: FALLBACK_IMAGE_URL, altText: productName },
     cakeWording: getAttribute(line, CAKE_WORDING_KEY),
     greetingCard: getAttribute(line, GREETING_CARD_KEY),
+  }
+}
+
+/** `buyerIdentity.customer` → `buyer`; null for a guest cart or when the API leaves it out. */
+function toCartBuyer(cart: ApiCart): CartBuyer | null {
+  const customer = cart.buyerIdentity?.customer
+  if (!customer) return null
+  return {
+    email: customer.email,
+    firstName: customer.firstName ?? undefined,
+    lastName: customer.lastName ?? undefined,
   }
 }
 

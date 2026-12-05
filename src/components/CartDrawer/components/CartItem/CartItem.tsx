@@ -37,7 +37,7 @@ export function CartItem({ line, isPending, isEditDisabled, onEdit, onRemove }: 
       <div className={styles.info}>
         <div className={styles.topRow}>
           <h3 className={styles.name}>{line.productName}</h3>
-          <span className={styles.price}>{formatPrice(getLineTotal(line))}</span>
+          <span className={styles.price}>{formatPrice(getLineTotal(line), line.currencyCode)}</span>
         </div>
         {details && <p className={styles.details}>{details}</p>}
 

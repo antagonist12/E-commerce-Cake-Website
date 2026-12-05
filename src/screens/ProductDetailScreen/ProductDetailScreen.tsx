@@ -6,7 +6,8 @@ import { connection } from "next/server"
 
 import { ApiErrorDialog } from "@/components/ApiErrorDialog/ApiErrorDialog"
 import { Skeleton } from "@/components/ui/skeleton"
-import { ApiError } from "@/lib/api/client"
+import { debugApi } from "@/lib/api/debug" // Debug: fakes a slow/failing API, see debug.ts
+import { getApiErrorDetails } from "@/lib/api/errors"
 import { getProduct } from "@/lib/api/products/products"
 import { withDemoBadge, withDemoNote } from "@/lib/mock/demo-labels"
 import type { Product } from "@/lib/product/product.types"
@@ -62,6 +63,9 @@ async function ProductDetailSection({ params }: ProductDetailScreenProps) {
   let product: Product | null
 
   try {
+    // Debug: only does something in `npm run dev` with DEBUG_API set in .env.local (slow, 429,
+    // 500). Outside the cached getProducts/getProduct, so it runs on every request.
+    await debugApi()
     product = await getProduct(handle)
   } catch (error) {
     // Wait for a real visitor before showing the popup, so an API error during `next build`
@@ -70,7 +74,7 @@ async function ProductDetailSection({ params }: ProductDetailScreenProps) {
     return (
       <>
         <Breadcrumb />
-        <ApiErrorDialog status={error instanceof ApiError ? error.status : undefined} />
+        <ApiErrorDialog message={getApiErrorDetails(error).message} />
       </>
     )
   }

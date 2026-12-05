@@ -3,8 +3,8 @@
 import { useState } from "react"
 
 import { ApiErrorDialog } from "@/components/ApiErrorDialog/ApiErrorDialog"
-import { getErrorStatus } from "@/components/ApiErrorDialog/ApiErrorDialog.utils"
 import { Sheet, SheetContent } from "@/components/ui/sheet"
+import { getApiErrorDetails } from "@/lib/api/errors"
 import { cn } from "@/lib/utils"
 import { useCart } from "@/providers/CartProvider/CartProvider"
 import { useCheckout } from "@/providers/CheckoutProvider/CheckoutProvider"
@@ -41,8 +41,10 @@ export function CartDrawer() {
   const {
     items,
     subtotal,
+    currencyCode,
     isOpen,
     isPending,
+    isSyncing,
     error,
     openCart,
     closeCart,
@@ -50,7 +52,7 @@ export function CartDrawer() {
     removeItem,
     dismissError,
   } = useCart()
-  const { isCheckingOut } = useCheckout()
+  const { isCheckingOut, popupMessage: checkoutPopupMessage, dismissPopup } = useCheckout()
   const [view, setView] = useState<DrawerView>({ name: "cart" })
 
   // React's "adjust state when a prop changes" pattern (no effect needed):
@@ -103,8 +105,10 @@ export function CartDrawer() {
       <CartView
         lines={items}
         subtotal={subtotal}
+        currencyCode={currencyCode}
         isPending={isBusy}
         isCheckingOut={isCheckingOut}
+        isSyncing={isSyncing}
         onEdit={(lineId) => setView({ name: "edit", lineId })}
         onRemove={removeItem}
         onChooseDelivery={() => setView({ name: "delivery" })}
@@ -129,7 +133,17 @@ export function CartDrawer() {
 
       {/* Mounted only while there is an error, so every new error opens a fresh popup. */}
       {error != null && (
-        <ApiErrorDialog status={getErrorStatus(error)} canTryAgain={false} onClose={dismissError} />
+        <ApiErrorDialog
+          message={getApiErrorDetails(error).message}
+          canTryAgain={false}
+          onClose={dismissError}
+        />
+      )}
+
+      {/* Checkout errors the visitor can't fix (500, 429, no network). Over the panel, which
+          stays open on Delivery with the details kept, so PROCEED can be pressed again. */}
+      {checkoutPopupMessage && (
+        <ApiErrorDialog message={checkoutPopupMessage} canTryAgain={false} onClose={dismissPopup} />
       )}
     </>
   )
