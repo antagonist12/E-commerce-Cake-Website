@@ -42,7 +42,7 @@ antikode-cake-shop/
    │   ├─ ProductCard/          product card (Home + Shop), takes a ProductSummary
    │   ├─ ApiErrorDialog/       popup when an API request fails: shows the message it is given (CLOSE, + TRY AGAIN on page sections)
    │   ├─ ThemeToggle/          light/dark switch in the navbar (sun / moon)
-   │   ├─ QuantityStepper/      +/- buttons (Product Detail + Edit Cart)
+   │   ├─ QuantityStepper/      +/- buttons and a typeable number, 1 or more (max 9 digits); value number | null, isValidQuantity (Product Detail + Edit Cart)
    │   ├─ NoteField/            checkbox + textarea + counter (Product Detail + Edit Cart)
    │   ├─ TextField/            input + label + error (Login + Register)
    │   ├─ AuthCard/             white card (Login + Register)

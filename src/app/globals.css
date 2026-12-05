@@ -210,9 +210,8 @@
     background-image: var(--page-texture);
     background-position: top center;
     background-size: 100% auto;
-    /* Multiply: on the white page this is the texture itself; on the dark page it stays a faint
-       texture instead of a bright cream sheet. */
-    background-blend-mode: multiply;
+    /* The blend (multiply) is the `bg-blend-multiply` class on <body> in app/layout.tsx: written
+       here, the build dropped it, and the white texture then covered the dark page. */
   }
   html {
     @apply font-sans;

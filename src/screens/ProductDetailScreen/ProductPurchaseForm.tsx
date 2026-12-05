@@ -5,6 +5,7 @@ import { toast } from "sonner"
 
 import { NoteField } from "@/components/NoteField/NoteField"
 import { QuantityStepper } from "@/components/QuantityStepper/QuantityStepper"
+import { isValidQuantity } from "@/components/QuantityStepper/QuantityStepper.utils"
 import { Button } from "@/components/ui/button"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import {
@@ -41,7 +42,8 @@ export function ProductPurchaseForm({ product, children }: ProductPurchaseFormPr
   // null = box not ticked. A string (even empty) = ticked, with the text typed so far.
   const [cakeWording, setCakeWording] = useState<string | null>(null)
   const [greetingCard, setGreetingCard] = useState<string | null>(null)
-  const [quantity, setQuantity] = useState(1)
+  // null while the quantity field is empty (see QuantityStepper).
+  const [quantity, setQuantity] = useState<number | null>(1)
   const { addItem, openCart, isPending } = useCart()
   // True while this form's Add to Cart request runs (the button then reads "Adding...").
   const [isAdding, setIsAdding] = useState(false)
@@ -56,8 +58,13 @@ export function ProductPurchaseForm({ product, children }: ProductPurchaseFormPr
     getNoteStatus(greetingCard, GREETING_CARD_MAX_LENGTH).isOverLimit
   // Only a size that is for sale can go into the cart (all sizes may be sold out, or none exist).
   // isPending: another cart request (e.g. loading the saved cart) is still running; wait for it.
+  // An empty or 0 quantity also blocks it, so 0 is never sent to the API.
   const canAddToCart =
-    selectedVariant?.availableForSale === true && !hasNoteOverLimit && !isAdding && !isPending
+    selectedVariant?.availableForSale === true &&
+    isValidQuantity(quantity) &&
+    !hasNoteOverLimit &&
+    !isAdding &&
+    !isPending
   // Every size sold out (or no sizes at all): the button says OUT OF STOCK instead.
   const isSoldOut = product.variants.every((variant) => !variant.availableForSale)
   // No sizes to pick (a single "Default Title" variant): hide the Cake Size block.
@@ -68,7 +75,7 @@ export function ProductPurchaseForm({ product, children }: ProductPurchaseFormPr
    * panel does not open by itself). On failure the cart shows its error popup (see CartDrawer).
    */
   async function handleAddToCart() {
-    if (!selectedVariant || !canAddToCart) return
+    if (!selectedVariant || !canAddToCart || !isValidQuantity(quantity)) return
 
     setIsAdding(true)
     const isAdded = await addItem({

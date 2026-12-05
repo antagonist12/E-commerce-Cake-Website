@@ -49,7 +49,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
       className={`${montserrat.variable} ${rozhaOne.variable} ${ebGaramond.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col">
+      {/* bg-blend-multiply: the paper texture is multiplied with the page color, so it is the
+          texture itself on the white page and only a faint texture on the dark page. A class
+          (not CSS in globals.css), because the build dropped it there. */}
+      <body className="flex min-h-full flex-col bg-blend-multiply">
         <ThemeProvider>
           {/* Shared login, cart, delivery and checkout state for the navbar, the pages and the cart panel. */}
           <AuthProvider>

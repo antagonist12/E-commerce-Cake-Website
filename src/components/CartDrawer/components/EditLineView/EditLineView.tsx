@@ -4,6 +4,7 @@ import { useState } from "react"
 
 import { NoteField } from "@/components/NoteField/NoteField"
 import { QuantityStepper } from "@/components/QuantityStepper/QuantityStepper"
+import { isValidQuantity } from "@/components/QuantityStepper/QuantityStepper.utils"
 import { Button } from "@/components/ui/button"
 import { SheetTitle } from "@/components/ui/sheet"
 import {
@@ -32,7 +33,8 @@ type EditLineViewProps = {
  * line price, and UPDATE. Starts from the line's current values; nothing changes until UPDATE.
  */
 export function EditLineView({ line, isPending, onBack, onUpdate }: EditLineViewProps) {
-  const [quantity, setQuantity] = useState(line.quantity)
+  // null while the quantity field is empty (see QuantityStepper).
+  const [quantity, setQuantity] = useState<number | null>(line.quantity)
   // null = box not ticked (same as on the product page).
   const [cakeWording, setCakeWording] = useState(line.cakeWording ?? null)
   const [greetingCard, setGreetingCard] = useState(line.greetingCard ?? null)
@@ -41,7 +43,11 @@ export function EditLineView({ line, isPending, onBack, onUpdate }: EditLineView
     getNoteStatus(cakeWording, CAKE_WORDING_MAX_LENGTH).isOverLimit ||
     getNoteStatus(greetingCard, GREETING_CARD_MAX_LENGTH).isOverLimit
 
+  // An empty or 0 quantity blocks UPDATE, so 0 is never sent to the API.
+  const canUpdate = isValidQuantity(quantity) && !hasNoteOverLimit && !isPending
+
   function handleUpdate() {
+    if (!canUpdate) return
     onUpdate({
       quantity,
       // Unticked, or ticked with nothing typed, removes the note from the line.
@@ -83,7 +89,7 @@ export function EditLineView({ line, isPending, onBack, onUpdate }: EditLineView
         <div className={styles.quantityRow}>
           <QuantityStepper value={quantity} onChange={setQuantity} />
           <span className={styles.price}>
-            {formatPrice(line.price * quantity, line.currencyCode)}
+            {formatPrice(line.price * (quantity ?? 0), line.currencyCode)}
           </span>
         </div>
       </div>
@@ -92,7 +98,7 @@ export function EditLineView({ line, isPending, onBack, onUpdate }: EditLineView
         <Button
           variant="primary"
           size="cta-lg"
-          disabled={hasNoteOverLimit || isPending}
+          disabled={!canUpdate}
           onClick={handleUpdate}
           className={styles.button}
         >

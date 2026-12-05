@@ -121,6 +121,13 @@ Photos in `public/images/home/` are exported from Figma at 2x (for retina) and s
 Lines: solid `divider` above Cake size, after the greeting card; dashed `option-border` between
 the size options and the two notes. A Figma note says the quantity bar is sticky at the bottom.
 
+Quantity (product page and Edit Cart, `QuantityStepper`): − / number / +. The number can also be
+typed (not in Figma): same Rozha One 20 look, no box (a focus ring for keyboard users), digits
+only (letters and symbols, also pasted, are dropped), number keypad on phones, at least 1 with
+no upper limit (at most 9 digits; the field widens with the number). − is disabled at 1; + is
+never disabled. Empty or 0 shows "Minimum quantity is 1" in
+red 12 under the stepper and disables ADD TO CART / UPDATE; leaving the field puts 1 back.
+
 Breadcrumb (not in Figma, Adit's request): shown on every screen size, not only desktop, and
 sticky right under the navbar (64px from the top on mobile, 72px on desktop), below the navbar
 and the mobile menu. A long product name is cut with "..." so the page never scrolls sideways.
@@ -334,7 +341,7 @@ from `overlayClassName` on `SheetContent` (cart backdrop).
 | ------------------- | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | `button.tsx`        | variant `primary`                                              | Army green, square, bold uppercase: Add to Cart, Shop Now, Discover More, cart and auth buttons                                                 |
 |                     | variant `text`                                                 | Bold uppercase text, no box: CART, BACK, EDIT, REMOVE, Shop now (desktop), close and menu icons                                                 |
-|                     | variant `quantity`                                             | Round green outline +/- (product page, Edit Cart), faded when it can't go lower                                                                 |
+|                     | variant `quantity`                                             | Round green outline +/- (product page, Edit Cart), faded at 1 (−)                                                                               |
 |                     | variant `field`                                                | Delivery date: looks like an underlined field, grey while empty (`data-empty`)                                                                  |
 |                     | sizes `cta-sm` `cta` `cta-lg`                                  | 40px / 12px text, 40px / 14px, 48px / 14px                                                                                                      |
 |                     | sizes `inline` `inline-sm`                                     | No height or padding, 12px / 14px text (for `text`)                                                                                             |
