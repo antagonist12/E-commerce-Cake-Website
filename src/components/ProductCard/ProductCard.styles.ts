@@ -18,8 +18,13 @@ export const styles = defineStyles({
       },
     }
   ),
-  imageWrapper: "relative aspect-square w-full",
-  image: "object-cover",
+  // Fade in after the skeleton; `backwards` keeps the card hidden during its stagger delay.
+  enter:
+    "motion-safe:animate-in motion-safe:duration-200 motion-safe:fill-mode-backwards motion-safe:fade-in",
+  imageWrapper: "relative aspect-square w-full overflow-hidden",
+  // Slow zoom on hover / keyboard focus; the frame stays put (overflow-hidden).
+  image:
+    "object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out motion-safe:group-hover:scale-105 motion-safe:group-focus-visible:scale-105",
   // Flush in the corner: Figma's sticking-out badge would cross the card border.
   badge:
     "absolute top-0 right-0 bg-primary px-2 py-1.5 text-xs leading-3 font-medium text-primary-foreground uppercase",

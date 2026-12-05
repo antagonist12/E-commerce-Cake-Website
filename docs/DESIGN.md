@@ -146,6 +146,13 @@ dashed line under it; the notes follow the solid line straight away.
 Out of stock: a sold-out size is faded (40%) and cannot be picked. When every size is sold out
 the button reads OUT OF STOCK and is disabled (the usual disabled button look).
 
+Image lightbox (not in Figma): the photo is a button ("View full image", cursor zoom-in, no
+icon). It opens every product image full screen on a 90% black backdrop, with a fade and a
+slight zoom-in. Desktop: a click toggles 2x and the zoomed photo pans with the mouse. Touch:
+pinch-zoom (up to 4x), drag to pan, double-tap toggles 2x. ← → arrows and a "1 / N" counter
+are always shown (disabled at the ends or with one image); the ← → keys work too. Close: X, Esc
+or a click beside the photo; focus goes back to the photo.
+
 Product not found (not in Figma): centered on the page, title in the Shop title style ("Product
 not found"), one line of text at 70% black, then a primary BACK TO SHOP button (40px). Page
 spacing follows Shop.
@@ -348,11 +355,24 @@ tokens.
   HOME (primary button), between the navbar and footer; "Product not found" uses the same page.
 - **Tab icon:** a white serif "U" on a rounded army green square (`app/icon.svg`).
 
+## Animations (not in Figma)
+
+Subtle and fast; all of them are off when the visitor prefers reduced motion (`motion-safe:`).
+
+- **Product cards:** the photo zooms to 105% over 500 ms on hover and keyboard focus (the frame
+  stays); cards fade in after the skeleton, 40 ms apart (at most 200 ms in all).
+- **Buttons:** color changes ease over 200 ms; primary buttons shrink to 98% while pressed.
+- **Cake size options:** border and color ease over 200 ms when picked.
+- **Theme switch:** the new sun/moon icon fades in with a quarter turn.
+- **Cart lines:** fade in when shown; a line fades to 40% while it is being removed.
+- **Page change:** only the page content fades in and rises 8px (180 ms), also when going back
+  to a page already visited; the navbar and footer stay still. Not on the first page of a visit.
+
 ## Changes to shadcn components (`src/components/ui/`)
 
 Design variants added to the shadcn files. Each change is marked in its file with a
 "Union Bakery change (not from shadcn)" comment. Nothing else in these files was changed, apart
-from `overlayClassName` on `SheetContent` (cart backdrop).
+from `overlayClassName` on `SheetContent` (cart backdrop) and `DialogContent` (image lightbox).
 
 | File                | Added                                                           | Used for                                                                                                                                        |
 | ------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -373,10 +393,11 @@ from `overlayClassName` on `SheetContent` (cart backdrop).
 | `dropdown-menu.tsx` | variant `flat` on `DropdownMenuContent` and `DropdownMenuItem`  | Navbar account menu: square white box, thin dark border, no shadow; bold uppercase LOGOUT with a light green focus row                          |
 | `popover.tsx`       | content `flat`                                                  | Delivery calendar box: square, thin border, no shadow                                                                                           |
 | `sonner.tsx`        | theme from `next-themes`, design colors, position, 3 s duration | Toast: white, dark border, square, no shadow, army green action button; top center under the navbar ("Item added to cart")                      |
+| `dialog.tsx`        | installed; `overlayClassName` on `DialogContent`                | Product image lightbox (full screen, dark backdrop)                                                                                             |
 | `toggle.tsx`        | variant `size-option`, size `option`                            | Cake size options (via `ToggleGroup` in `toggle-group.tsx`, installed unchanged): 80px, 1px dashed; picked 2px solid army green; sold out faded |
 
-`Button` adds shadcn's focus ring and a 1px press nudge to every button; that is the only change
-in how they look or behave.
+`Button` adds shadcn's focus ring and a 1px press nudge to every button, and `primary` also
+shrinks slightly while pressed; that is the only change in how they look or behave.
 
 Not switched to a ui component, on purpose:
 

@@ -14,17 +14,29 @@ export type ProductCardProps = {
   imageSizes?: string
   /** Smaller text on mobile, for two-column grids (Shop). */
   compactOnMobile?: boolean
+  /** Place in the list: the fade-in after the skeleton is staggered by it. */
+  enterIndex?: number
 }
+
+/** Stagger step and cap, so the whole list has faded in within about 300 ms. */
+const ENTER_STAGGER_MS = 40
+const ENTER_STAGGER_MAX_STEPS = 5
 
 export function ProductCard({
   product,
   imageSizes = "(min-width: 1440px) 437px, 33vw",
   compactOnMobile = false,
+  enterIndex = 0,
 }: ProductCardProps) {
   const { handle, name, price, currencyCode, badge, note, image } = product
+  const enterDelay = Math.min(enterIndex, ENTER_STAGGER_MAX_STEPS) * ENTER_STAGGER_MS
 
   return (
-    <Link href={`/products/${handle}`} className={styles.root({ compactOnMobile })}>
+    <Link
+      href={`/products/${handle}`}
+      className={cn(styles.root({ compactOnMobile }), styles.enter)}
+      style={{ animationDelay: `${enterDelay}ms` }}
+    >
       <div className={styles.imageWrapper}>
         <Image
           src={image.url}

@@ -1,5 +1,4 @@
 import { Suspense, type ReactNode } from "react"
-import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { connection } from "next/server"
@@ -14,6 +13,7 @@ import type { Product } from "@/lib/product/product.types"
 import { cn } from "@/lib/utils"
 
 import { styles } from "./ProductDetailScreen.styles"
+import { ProductImageLightbox } from "./ProductImageLightbox"
 import { ProductPurchaseForm } from "./ProductPurchaseForm"
 
 /** Figma "Terms & Conditions", the same for every product. */
@@ -70,21 +70,16 @@ type ProductDetailProps = {
 }
 
 function ProductDetail({ product }: ProductDetailProps) {
-  const image = product.images[0]
-
   return (
     <>
       <Breadcrumb>{product.name}</Breadcrumb>
 
       <div className={cn(styles.root, styles.rootDesktop)}>
         <div className={cn(styles.imageWrapper, styles.imageWrapperDesktop)}>
-          <Image
-            src={image.url}
-            alt={image.altText}
-            fill
-            priority
+          <ProductImageLightbox
+            images={product.images}
+            productName={product.name}
             sizes="(min-width: 1440px) 708px, (min-width: 1024px) 50vw, 100vw"
-            className={styles.image}
           />
         </div>
 

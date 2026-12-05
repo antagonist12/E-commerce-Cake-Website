@@ -71,9 +71,14 @@ function ProductGrid({ products }: ProductGridProps) {
 
   return (
     <ProductGridFrame>
-      {products.map((product) => (
+      {products.map((product, index) => (
         <li key={product.handle}>
-          <ProductCard product={product} compactOnMobile imageSizes={CARD_IMAGE_SIZES} />
+          <ProductCard
+            product={product}
+            compactOnMobile
+            imageSizes={CARD_IMAGE_SIZES}
+            enterIndex={index}
+          />
         </li>
       ))}
     </ProductGridFrame>

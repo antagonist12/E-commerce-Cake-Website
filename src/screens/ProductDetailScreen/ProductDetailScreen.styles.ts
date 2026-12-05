@@ -22,7 +22,6 @@ export const styles = defineStyles({
   imageWrapper: "relative aspect-square w-full self-start",
   // Same top space as `detailsDesktop`, so the photo lines up with the first item on the right.
   imageWrapperDesktop: "lg:mt-16",
-  image: "object-cover",
   details: "flex flex-col px-4 pt-6",
   detailsDesktop: "lg:px-0 lg:pt-16",
 

@@ -1,3 +1,4 @@
+import { useState } from "react"
 import Image from "next/image"
 
 import { Button } from "@/components/ui/button"
@@ -21,9 +22,12 @@ type CartItemProps = {
 /** One line in the cart: photo, name, size (and extras), price, quantity, EDIT and REMOVE. */
 export function CartItem({ line, isPending, isEditDisabled, onEdit, onRemove }: CartItemProps) {
   const details = describeLine(line)
+  // Fades while its REMOVE request runs; back to normal if it fails (no longer pending).
+  const [isRemoveClicked, setIsRemoveClicked] = useState(false)
+  const isRemoving = isRemoveClicked && isPending
 
   return (
-    <li className={styles.item}>
+    <li className={styles.item} data-removing={isRemoving || undefined}>
       <div className={styles.imageWrapper}>
         <Image
           src={line.image.url}
@@ -59,7 +63,10 @@ export function CartItem({ line, isPending, isEditDisabled, onEdit, onRemove }: 
               variant="text"
               size="inline"
               disabled={isPending}
-              onClick={onRemove}
+              onClick={() => {
+                setIsRemoveClicked(true)
+                onRemove()
+              }}
               className={styles.actionButton}
             >
               Remove

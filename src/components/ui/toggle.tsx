@@ -19,7 +19,7 @@ const toggleVariants = cva(
         // Cake size option (product page): 1px dashed box; picked: 2px solid army green.
         // Sold-out sizes are faded and can't be picked.
         "size-option":
-          "flex-col rounded-none border border-dashed border-option-border bg-transparent text-foreground hover:border-option-border-selected hover:bg-transparent disabled:opacity-40 aria-pressed:bg-transparent data-[state=on]:border-2 data-[state=on]:border-solid data-[state=on]:border-option-border-selected data-[state=on]:bg-transparent",
+          "flex-col rounded-none border border-dashed border-option-border bg-transparent text-foreground duration-200 hover:border-option-border-selected hover:bg-transparent disabled:opacity-40 aria-pressed:bg-transparent data-[state=on]:border-2 data-[state=on]:border-solid data-[state=on]:border-option-border-selected data-[state=on]:bg-transparent",
       },
       size: {
         default:

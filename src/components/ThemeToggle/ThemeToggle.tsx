@@ -8,6 +8,9 @@ import { useTheme } from "next-themes"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
+const ICON_ENTER =
+  "motion-safe:animate-in motion-safe:duration-300 motion-safe:fade-in motion-safe:spin-in-90"
+
 type ThemeToggleProps = {
   /** Size of the icon, from the navbar styles. */
   iconClassName?: string
@@ -44,10 +47,11 @@ export function ThemeToggle({ iconClassName }: ThemeToggleProps) {
       title={label}
       onClick={() => setTheme(isDark ? "light" : "dark")}
     >
+      {/* A different icon remounts, so it turns and fades in on every switch. */}
       {isDark ? (
-        <MoonIcon aria-hidden className={iconClassName} />
+        <MoonIcon aria-hidden className={cn(ICON_ENTER, iconClassName)} />
       ) : (
-        <SunIcon aria-hidden className={iconClassName} />
+        <SunIcon aria-hidden className={cn(ICON_ENTER, iconClassName)} />
       )}
     </Button>
   )

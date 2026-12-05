@@ -2,7 +2,8 @@ import { defineStyles } from "@/lib/utils/defineStyles"
 
 /* Figma "Add to Cart" (one cart line). Same on every size. */
 export const styles = defineStyles({
-  item: "flex gap-4 py-4 first:pt-0",
+  // Fades in when added; fades out while being removed.
+  item: "flex gap-4 py-4 transition-opacity duration-200 first:pt-0 data-removing:opacity-40 motion-safe:animate-in motion-safe:duration-300 motion-safe:fade-in",
   imageWrapper: "relative size-20 shrink-0",
   image: "object-cover",
   info: "flex min-w-0 flex-1 flex-col",

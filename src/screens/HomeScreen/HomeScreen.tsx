@@ -98,9 +98,9 @@ function SignatureCakes({ products }: SignatureCakesProps) {
 
   return (
     <SignatureCakesFrame>
-      {products.map((product) => (
+      {products.map((product, index) => (
         <li key={product.handle} className={cn(styles.cakesItem, styles.cakesItemDesktop)}>
-          <ProductCard product={product} imageSizes={CARD_IMAGE_SIZES} />
+          <ProductCard product={product} imageSizes={CARD_IMAGE_SIZES} enterIndex={index} />
         </li>
       ))}
     </SignatureCakesFrame>
