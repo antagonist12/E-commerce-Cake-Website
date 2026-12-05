@@ -34,13 +34,13 @@ export const styles = defineStyles({
   cakesTitle: "text-[22px] leading-7 font-bold uppercase",
   cakesTitleDesktop: "lg:text-3xl lg:leading-10",
   cakesShopLinkDesktopOnly: "hidden text-primary lg:inline-flex",
-  // Mobile: cards scroll sideways and the next card peeks in.
+  // Mobile: cards scroll sideways and the next card peeks in. Tablet (md): 2×2 grid, no scroll.
   cakesList:
-    "-mx-4 flex snap-x snap-mandatory scroll-px-4 [scrollbar-width:none] gap-2 overflow-x-auto px-4",
-  cakesListDesktop: "lg:mx-0 lg:grid lg:grid-cols-4 lg:gap-6 lg:overflow-visible lg:px-0",
-  cakesItem: "w-[288px] shrink-0 snap-start",
+    "-mx-4 flex snap-x snap-mandatory scroll-px-4 [scrollbar-width:none] gap-2 overflow-x-auto px-4 md:mx-0 md:grid md:grid-cols-2 md:gap-6 md:overflow-visible md:px-0",
+  cakesListDesktop: "lg:grid-cols-4",
+  cakesItem: "w-[288px] shrink-0 snap-start md:w-auto",
   // Not in Figma.
-  cakesEmpty: "w-full py-10 text-center text-sm text-foreground/70 lg:col-span-4",
+  cakesEmpty: "w-full py-10 text-center text-sm text-foreground/70 md:col-span-2 lg:col-span-4",
   cakesItemDesktop: "lg:w-auto",
   cakesShopButtonMobileOnly: "flex lg:hidden",
 

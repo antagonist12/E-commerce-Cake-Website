@@ -18,8 +18,9 @@ import { styles } from "./HomeScreen.styles"
 /** The first products in the API's order. */
 const SIGNATURE_PRODUCT_COUNT = 4
 
-/** next/image `sizes`: a quarter of the page on desktop, 288px on mobile. */
-const CARD_IMAGE_SIZES = "(min-width: 1440px) 322px, (min-width: 1024px) 25vw, 288px"
+/** next/image `sizes`: a quarter of the page on desktop, half on tablet, 288px on mobile. */
+const CARD_IMAGE_SIZES =
+  "(min-width: 1440px) 322px, (min-width: 1024px) 25vw, (min-width: 768px) 50vw, 288px"
 
 /** Only "Our Signature Cakes" waits for the API (in `<Suspense>`); the rest shows at once. */
 export function HomeScreen() {

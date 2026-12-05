@@ -14,7 +14,8 @@ export const styles = defineStyles({
   priceNoteDesktop: "lg:text-lg lg:leading-6",
 
   // ── Product grid ──────────────────────────────────────────────────────────────────────
-  grid: "grid grid-cols-2 gap-x-4 gap-y-6",
+  // 2 columns on mobile, 3 on tablet (md), 4 on desktop.
+  grid: "grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-3 md:gap-x-5 md:gap-y-8",
   gridDesktop: "lg:grid-cols-4 lg:gap-x-6 lg:gap-y-10",
   // Not in Figma.
   empty: "py-16 text-center text-sm text-foreground/70",

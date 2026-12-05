@@ -74,6 +74,10 @@ view-only file does not show text styles for every layer.
 
 Mobile layout below Tailwind `lg` (1024px), desktop layout from `lg` up. Figma has no tablet frame.
 
+Tablet (`md`, 768–1023px, not in Figma; design decision): Home "Our Signature Cakes" is a 2×2
+grid (gap 24px, no sideways scroll, SHOP NOW button still below); Shop shows 3 cards per row
+(gap 20px / 32px). Mobile keeps the sideways list (Home) and 2 columns (Shop); desktop keeps 4.
+
 | Section         | Mobile values                                                                                     |
 | --------------- | ------------------------------------------------------------------------------------------------- |
 | Navbar          | 64px tall, padding 14px 16px. Logo, CART and a hamburger menu only (other links in the menu)      |

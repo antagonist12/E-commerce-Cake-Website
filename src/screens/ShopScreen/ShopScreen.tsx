@@ -12,11 +12,12 @@ import { cn } from "@/lib/utils"
 
 import { styles } from "./ShopScreen.styles"
 
-/** Two desktop rows. */
-const SKELETON_CARD_COUNT = 8
+/** Fills whole rows at 2, 3 and 4 columns. */
+const SKELETON_CARD_COUNT = 12
 
-/** next/image `sizes`: half the screen on mobile, a quarter on desktop. */
-const CARD_IMAGE_SIZES = "(min-width: 1440px) 322px, (min-width: 1024px) 25vw, 50vw"
+/** next/image `sizes`: half the screen on mobile, a third on tablet, a quarter on desktop. */
+const CARD_IMAGE_SIZES =
+  "(min-width: 1440px) 322px, (min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
 
 /** Only the grid waits for the API (in `<Suspense>`); the title shows at once. */
 export function ShopScreen() {
