@@ -5,12 +5,20 @@ import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 
-import { MenuIcon } from "lucide-react"
+import { ChevronDownIcon, MenuIcon } from "lucide-react"
+import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
-import { ACCOUNT_LINK, NAV_LINKS, type NavLink } from "@/config/site"
+import { ACCOUNT_LINK, NAV_LINKS } from "@/config/site"
 import { cn } from "@/lib/utils"
+import { useAuth } from "@/providers/AuthProvider/AuthProvider"
 import { useCart } from "@/providers/CartProvider/CartProvider"
 
 import { styles } from "./Navbar.styles"
@@ -35,6 +43,9 @@ const SOLID_NAVBAR_SCROLL_THRESHOLD = 50
  * (Figma "Mobile/header"); the other links move into the menu.
  *
  * Login and Register show only the logo, centred, as in Figma.
+ *
+ * ACCOUNT links to /login. Once logged in it shows the customer's first name instead, which
+ * opens a small menu with LOGOUT (on mobile: the name and LOGOUT inside the menu panel).
  */
 export function Navbar() {
   // On pages whose URL has a param that is only known per request (e.g. /products/[handle]),
@@ -102,13 +113,11 @@ function NavbarBar({ startsTransparent }: NavbarBarProps) {
           </li>
 
           <li className={styles.desktopOnly}>
-            <Link href={ACCOUNT_LINK.href} className={styles.desktopLink}>
-              {ACCOUNT_LINK.label}
-            </Link>
+            <AccountMenu />
           </li>
 
           <li className={styles.mobileOnly}>
-            <MobileMenu links={[...NAV_LINKS, ACCOUNT_LINK]} />
+            <MobileMenu />
           </li>
         </ul>
       </nav>
@@ -116,12 +125,84 @@ function NavbarBar({ startsTransparent }: NavbarBarProps) {
   )
 }
 
-type MobileMenuProps = {
-  links: NavLink[]
+/**
+ * Desktop ACCOUNT spot.
+ * - While the saved login is being checked: ACCOUNT, invisible but taking its space, so the bar
+ *   does not jump and never flashes ACCOUNT before the name appears.
+ * - Logged out: ACCOUNT, a link to /login.
+ * - Logged in: the first name; clicking it (or Enter/Space) opens a menu with LOGOUT. Esc closes
+ *   it. The menu is shadcn DropdownMenu, so the keyboard works out of the box.
+ */
+function AccountMenu() {
+  const { customer, isLoading } = useAuth()
+  const logOut = useLogOutWithMessage()
+
+  if (isLoading) {
+    return (
+      <span aria-hidden className={cn(styles.desktopLink, styles.accountPlaceholder)}>
+        {ACCOUNT_LINK.label}
+      </span>
+    )
+  }
+
+  if (!customer) {
+    return (
+      <Link href={ACCOUNT_LINK.href} className={styles.desktopLink}>
+        {ACCOUNT_LINK.label}
+      </Link>
+    )
+  }
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="text" size="inline" className={styles.accountTrigger}>
+          {getDisplayName(customer.firstName)}
+          <ChevronDownIcon aria-hidden className={styles.accountChevron} />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent variant="flat" align="end" sideOffset={12}>
+        <DropdownMenuItem variant="flat" onSelect={logOut}>
+          Logout
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
 }
 
-/** Hamburger button for small screens. Opens a side panel with all the navbar links. */
-function MobileMenu({ links }: MobileMenuProps) {
+/**
+ * LOGOUT for both the desktop menu and the mobile menu: logs out, then shows the toast
+ * "You have been logged out." (not in Figma). The visitor stays on the same page.
+ *
+ * The toast lives here, next to the LOGOUT buttons, not in `AuthProvider.logout()`: the provider
+ * only keeps the login state (like the cart provider, which leaves its "Item added to cart"
+ * toast to the product page), and a later automatic logout (e.g. an expired token) should not
+ * show a message as if the visitor had clicked LOGOUT.
+ */
+function useLogOutWithMessage() {
+  const { logout } = useAuth()
+
+  return () => {
+    logout()
+    toast("You have been logged out.")
+  }
+}
+
+/** The name shown in the navbar: the first name, or "Account" if the API sent none. */
+function getDisplayName(firstName: string) {
+  return firstName.trim() || ACCOUNT_LINK.label
+}
+
+/**
+ * Hamburger button for small screens. Opens a side panel with the navbar links. Logged out it
+ * ends with ACCOUNT; logged in it ends with the customer's name and LOGOUT under it. While the
+ * saved login is still being checked, neither is shown.
+ */
+function MobileMenu() {
+  const { customer, isLoading } = useAuth()
+  const logOut = useLogOutWithMessage()
+  const links = isLoading || customer ? NAV_LINKS : [...NAV_LINKS, ACCOUNT_LINK]
+
   return (
     <Sheet>
       <SheetTrigger asChild>
@@ -146,6 +227,22 @@ function MobileMenu({ links }: MobileMenuProps) {
               </li>
             ))}
           </ul>
+
+          {customer && (
+            <div className={styles.mobileAccount}>
+              <p className={styles.mobileAccountName}>{getDisplayName(customer.firstName)}</p>
+              <SheetClose asChild>
+                <Button
+                  variant="text"
+                  size="inline"
+                  onClick={logOut}
+                  className={styles.mobileLogout}
+                >
+                  Logout
+                </Button>
+              </SheetClose>
+            </div>
+          )}
         </nav>
       </SheetContent>
     </Sheet>

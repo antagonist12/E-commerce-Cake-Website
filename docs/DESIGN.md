@@ -209,17 +209,50 @@ with the footer. Login comes after PROCEED TO CHECKOUT; REGISTER on Login goes t
 | Button   | Full width, 40px, `primary`, 12 bold uppercase; at 50% while the form is not valid                                                           |
 | Register | Password rules list under the password; first and last name side by side (stacked on mobile); promotions tick box; terms line under REGISTER |
 
+Password checklist on Register (Not in Figma, Adit's request): "Password must contain:" with one
+line per rule and a 14px icon instead of a bullet. Nothing typed yet: grey dots (as in Figma).
+Once something is typed, each rule is checked on every key press: met → army green check and
+green text (`primary`), not met → red cross and red text (`destructive`). E.g. "cake" → three
+red crosses (and a green "Letters and numbers only"), "Cake1234" → four green checks, "Cake1234!"
+→ red "Letters and numbers only". The long "Password must have..." message is not
+shown (the checklist says it); "Enter a password" still shows for an empty field, and REGISTER
+stays disabled until every rule is met. Screen readers hear "met" / "not met" after each rule.
+
 Checks in the browser (rules in `src/lib/auth/validation.utils.ts`): every field is required,
 email must look like an email, and a new password needs 8 characters, upper and lower case and
-a number (from the Figma list; the API docs give no rules). Login only checks that a password is
-typed. Errors show in red under the field once it has been left, same look as the note error.
+a number (from the Figma list; the API docs give no rules) plus "Letters and numbers only" (no
+symbols or spaces; not in Figma, Adit's rule). First and last name: letters only (accented
+letters too) with spaces between words; numbers or symbols → "First name can only contain
+letters" / "Last name can only contain letters" (not in Figma). Login only checks that a password
+is typed, so older passwords with symbols still work. Errors show in red under the field once it has been left, same look as the note error.
 
 Different from Figma: the Login password label says "Password" (Figma reuses "Create password").
 Register has a line "Already have an account? Log in" under the form, back to Login (Adit's request; not in Figma). FORGOT PASSWORD, Terms of Service and Privacy
 Policy are placeholder links (no pages in Figma). The promotions tick box is not sent anywhere
-yet (the API has no field for it).
+(the API has no field for it).
 
-ACCOUNT in the navbar (desktop and the mobile menu) also goes to Login.
+Sending (not in Figma): LOGIN reads LOGGING IN... and REGISTER reads CREATING ACCOUNT... while
+the request runs, both disabled. API errors: under the field they belong to, in the same red as
+the browser checks ("E-mail already taken" under Email), or one red 12px line for the rest:
+on Login under the password, on the left of FORGOT PASSWORD (same row, the link stays on the
+right; a long message wraps); on Register just above REGISTER, the same spot next to the button.
+The rest is ("Invalid E-mail or Password", or "Something went wrong. Please try again." for too
+many requests, server errors and no network; Adit's call: no rate-limit text in the forms). They go
+away as soon as the field is edited.
+
+ACCOUNT in the navbar (desktop and the mobile menu) goes to Login when logged out.
+
+Navbar account menu (Not in Figma): when logged in, desktop shows the first name (12px bold
+uppercase, like the other links) with a small down arrow instead of ACCOUNT. Clicking it opens a
+small menu under it, aligned right: square white box, thin dark border, no shadow, one item
+LOGOUT (12px bold uppercase, light green row on hover/focus). Keyboard: Tab to the name,
+Enter/Space opens, Esc closes. Mobile: the menu panel ends with a thin line, the first name
+(16px bold uppercase) and LOGOUT under it. While the saved login is checked on page load,
+ACCOUNT keeps its space but is hidden, so it never flashes before the name.
+
+Logout toast (Not in Figma): after LOGOUT (desktop menu or mobile menu) the toast "You have been
+logged out." shows, same look as "Item added to cart" but with no button. The visitor stays on
+the same page; the cart is kept.
 
 ## API error popup (not in Figma)
 
@@ -244,25 +277,26 @@ Design variants added to the shadcn files. Each change is marked in its file wit
 "Union Bakery change (not from shadcn)" comment. Nothing else in these files was changed, apart
 from `overlayClassName` on `SheetContent` (cart backdrop).
 
-| File               | Added                                                          | Used for                                                                                                                                        |
-| ------------------ | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `button.tsx`       | variant `primary`                                              | Army green, square, bold uppercase: Add to Cart, Shop Now, Discover More, cart and auth buttons                                                 |
-|                    | variant `text`                                                 | Bold uppercase text, no box: CART, BACK, EDIT, REMOVE, Shop now (desktop), close and menu icons                                                 |
-|                    | variant `quantity`                                             | Round green outline +/- (product page, Edit Cart), faded when it can't go lower                                                                 |
-|                    | variant `field`                                                | Delivery date: looks like an underlined field, grey while empty (`data-empty`)                                                                  |
-|                    | sizes `cta-sm` `cta` `cta-lg`                                  | 40px / 12px text, 40px / 14px, 48px / 14px                                                                                                      |
-|                    | sizes `inline` `inline-sm`                                     | No height or padding, 12px / 14px text (for `text`)                                                                                             |
-|                    | sizes `icon-round` `field`                                     | 32px circle (for `quantity`); 48px tall, no side padding (for `field`)                                                                          |
-| `skeleton.tsx`     | default color `bg-skeleton` (was `bg-muted`)                   | Darker grey placeholders that show on the cream page                                                                                            |
-| `alert-dialog.tsx` | variant `flat` on `AlertDialogContent` and `AlertDialogFooter` | Square white popup, centered text, buttons side by side with no grey strip: API error popup (`ApiErrorDialog`)                                  |
-| `input.tsx`        | variant `underline`, `underline-lg`                            | No box, line under the text; 40px/14px (Login, Register), 48px/18px (Delivery phone)                                                            |
-| `label.tsx`        | variant `field`, `field-sm`                                    | Semibold uppercase grey label, 14px (Delivery) or 10px (Login, Register)                                                                        |
-| `checkbox.tsx`     | variant `square`, size `lg`                                    | Square dark box filled when ticked; 24px with thicker border (notes), 16px (Register)                                                           |
-| `textarea.tsx`     | variant `note`                                                 | Note box: dark border, room for the counter, red border over the limit                                                                          |
-| `select.tsx`       | trigger `underline-lg`, content `flat`, item `highlight`       | Delivery time: underlined field, flat white list, picked slot dark red with the tick on the left                                                |
-| `popover.tsx`      | content `flat`                                                 | Delivery calendar box: square, thin border, no shadow                                                                                           |
-| `sonner.tsx`       | fixed light theme (no `next-themes`), design colors, position  | Toast: white, dark border, square, no shadow, army green action button; top center under the navbar ("Item added to cart")                      |
-| `toggle.tsx`       | variant `size-option`, size `option`                           | Cake size options (via `ToggleGroup` in `toggle-group.tsx`, installed unchanged): 80px, 1px dashed; picked 2px solid army green; sold out faded |
+| File                | Added                                                          | Used for                                                                                                                                        |
+| ------------------- | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `button.tsx`        | variant `primary`                                              | Army green, square, bold uppercase: Add to Cart, Shop Now, Discover More, cart and auth buttons                                                 |
+|                     | variant `text`                                                 | Bold uppercase text, no box: CART, BACK, EDIT, REMOVE, Shop now (desktop), close and menu icons                                                 |
+|                     | variant `quantity`                                             | Round green outline +/- (product page, Edit Cart), faded when it can't go lower                                                                 |
+|                     | variant `field`                                                | Delivery date: looks like an underlined field, grey while empty (`data-empty`)                                                                  |
+|                     | sizes `cta-sm` `cta` `cta-lg`                                  | 40px / 12px text, 40px / 14px, 48px / 14px                                                                                                      |
+|                     | sizes `inline` `inline-sm`                                     | No height or padding, 12px / 14px text (for `text`)                                                                                             |
+|                     | sizes `icon-round` `field`                                     | 32px circle (for `quantity`); 48px tall, no side padding (for `field`)                                                                          |
+| `skeleton.tsx`      | default color `bg-skeleton` (was `bg-muted`)                   | Darker grey placeholders that show on the cream page                                                                                            |
+| `alert-dialog.tsx`  | variant `flat` on `AlertDialogContent` and `AlertDialogFooter` | Square white popup, centered text, buttons side by side with no grey strip: API error popup (`ApiErrorDialog`)                                  |
+| `input.tsx`         | variant `underline`, `underline-lg`                            | No box, line under the text; 40px/14px (Login, Register), 48px/18px (Delivery phone)                                                            |
+| `label.tsx`         | variant `field`, `field-sm`                                    | Semibold uppercase grey label, 14px (Delivery) or 10px (Login, Register)                                                                        |
+| `checkbox.tsx`      | variant `square`, size `lg`                                    | Square dark box filled when ticked; 24px with thicker border (notes), 16px (Register)                                                           |
+| `textarea.tsx`      | variant `note`                                                 | Note box: dark border, room for the counter, red border over the limit                                                                          |
+| `select.tsx`        | trigger `underline-lg`, content `flat`, item `highlight`       | Delivery time: underlined field, flat white list, picked slot dark red with the tick on the left                                                |
+| `dropdown-menu.tsx` | variant `flat` on `DropdownMenuContent` and `DropdownMenuItem` | Navbar account menu: square white box, thin dark border, no shadow; bold uppercase LOGOUT with a light green focus row                          |
+| `popover.tsx`       | content `flat`                                                 | Delivery calendar box: square, thin border, no shadow                                                                                           |
+| `sonner.tsx`        | fixed light theme (no `next-themes`), design colors, position  | Toast: white, dark border, square, no shadow, army green action button; top center under the navbar ("Item added to cart")                      |
+| `toggle.tsx`        | variant `size-option`, size `option`                           | Cake size options (via `ToggleGroup` in `toggle-group.tsx`, installed unchanged): 80px, 1px dashed; picked 2px solid army green; sold out faded |
 
 `Button` adds shadcn's focus ring and a 1px press nudge to every button; that is the only change
 in how they look or behave.

@@ -1,3 +1,5 @@
+import { cva } from "class-variance-authority"
+
 import { defineStyles } from "@/lib/utils/defineStyles"
 
 /*
@@ -10,7 +12,24 @@ export const styles = defineStyles({
   rootDesktop: "lg:max-w-[632px] lg:px-0 lg:pt-6 lg:pb-20",
 
   form: "flex flex-col gap-4",
-  passwordRules: "list-inside list-disc pl-1",
+  // Not in Figma: the API's message just above REGISTER (e.g. "Something went wrong"). Same red as the
+  // field errors.
+  formError: "text-xs text-destructive",
+  // Password checklist (not in Figma, Adit's request): one line per rule with a small icon in
+  // front, no bullets. Grey until something is typed, then green (met) or red (not met).
+  passwordRules: "flex list-none flex-col gap-0.5",
+  passwordRule: cva("flex items-center gap-1", {
+    variants: {
+      state: {
+        empty: "",
+        met: "text-primary",
+        notMet: "text-destructive",
+      },
+    },
+  }),
+  // 14px, lined up with the 12px text.
+  passwordRuleIcon: "size-3.5 shrink-0",
+  srOnly: "sr-only",
   // Mobile: first and last name stacked. Desktop: side by side.
   nameRow: "flex flex-col gap-4",
   nameRowDesktop: "lg:grid lg:grid-cols-2 lg:gap-6",

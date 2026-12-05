@@ -41,6 +41,14 @@ export const styles = defineStyles({
   desktopLink: "text-xs font-bold uppercase transition-opacity hover:opacity-80",
   separator: "text-xs font-bold",
 
+  // ── Account (not in Figma) ────────────────────────────────────────────────────────────
+  // ACCOUNT while the saved login is checked: hidden, but keeps its space.
+  accountPlaceholder: "invisible",
+  // Logged in: the first name with a small arrow; opens the menu with LOGOUT (DropdownMenu
+  // "flat"). Same size as the other links (Button text, inline).
+  accountTrigger: "gap-1 text-xs",
+  accountChevron: "size-3.5",
+
   // ── Mobile menu (hamburger + side panel) ──────────────────────────────────────────────
   // Figma "Mobile/header" shows a 24px hamburger icon next to CART.
   mobileMenuIcon: "size-6",
@@ -49,6 +57,10 @@ export const styles = defineStyles({
   mobileMenuTitle: "sr-only",
   mobileMenuLinks: "flex flex-col gap-6",
   mobileMenuLink: "text-base font-bold uppercase transition-opacity hover:opacity-80",
+  // Logged in: the name, then LOGOUT under it, below a thin line after the links.
+  mobileAccount: "mt-6 flex flex-col items-start gap-3 border-t border-primary-foreground/20 pt-6",
+  mobileAccountName: "text-base font-bold uppercase",
+  mobileLogout: "text-sm",
 
   // ── Logo-only header (Login, Register) ────────────────────────────────────────────────
   logoHeader: "flex justify-center px-4 pt-6",

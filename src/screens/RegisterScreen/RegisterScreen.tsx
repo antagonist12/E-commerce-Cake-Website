@@ -1,6 +1,5 @@
-import Link from "next/link"
-
 import { AuthCard } from "@/components/AuthCard/AuthCard"
+import { AuthSwitchLink } from "@/components/AuthSwitchLink/AuthSwitchLink"
 import { cn } from "@/lib/utils"
 
 import { RegisterForm } from "./RegisterForm"
@@ -23,9 +22,10 @@ export function RegisterScreen() {
         {/* Not in Figma (Adit's request): a way back to Login. */}
         <p className={styles.loginPrompt}>
           Already have an account?{" "}
-          <Link href="/login" className={styles.loginLink}>
+          {/* Keeps ?redirect=, so after logging in the visitor still goes where they were going. */}
+          <AuthSwitchLink href="/login" className={styles.loginLink}>
             Log in
-          </Link>
+          </AuthSwitchLink>
         </p>
       </AuthCard>
     </div>

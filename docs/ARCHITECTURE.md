@@ -32,8 +32,8 @@ antikode-cake-shop/
    │   │   ├─ ProductPurchaseForm.tsx   (client) size, notes, quantity, Add to Cart / Out of Stock
    │   │   └─ ProductDetailScreen.utils.ts   splitSizeLabel, hasSizeChoice
    │   ├─ ProductNotFoundScreen/  "Product not found" + BACK TO SHOP
-   │   ├─ LoginScreen/          LoginScreen (server) + LoginForm (client)
-   │   └─ RegisterScreen/       RegisterScreen (server) + RegisterForm (client)
+   │   ├─ LoginScreen/          LoginScreen (server) + LoginForm (client, calls useAuth().login)
+   │   └─ RegisterScreen/       RegisterScreen (server) + RegisterForm (client, calls useAuth().register)
    │
    ├─ components/             UI USED IN MORE THAN ONE PLACE OR SITE-WIDE
    │   ├─ ui/                   shadcn primitives (Button, Input, Sheet, ToggleGroup, AlertDialog, ...)
@@ -45,29 +45,35 @@ antikode-cake-shop/
    │   ├─ NoteField/            checkbox + textarea + counter (Product Detail + Edit Cart)
    │   ├─ TextField/            input + label + error (Login + Register)
    │   ├─ AuthCard/             white card (Login + Register)
+   │   ├─ AuthSwitchLink/       Login ↔ Register link that keeps ?redirect=
    │   └─ CartDrawer/           cart panel
    │       ├─ CartDrawer.tsx      Sheet + picks which view to show + the cart error popup
    │       └─ components/         CartView, CartItem, EditLineView, DeliveryView
    │
    ├─ providers/              SHARED STATE (React Context + hook)
    │   ├─ CartProvider/         cart from the API (lines, subtotal, busy, error), cartId in localStorage, drawer open/closed → useCart()
-   │   └─ DeliveryProvider/     delivery date, time slot, phone → useDelivery()
+   │   ├─ DeliveryProvider/     delivery date, time slot, phone → useDelivery()
+   │   └─ AuthProvider/         who is logged in (token cookie, customer) → useAuth(), useLeaveWhenLoggedIn()
    │
    ├─ lib/                    NON-UI LOGIC AND DATA
    │   ├─ api/                  THE ONLY PLACE THAT CALLS THE API
-   │   │   ├─ client.ts           apiFetch(path, { method, body, accessToken }): base URL, JSON, Authorization when given, throws ApiError(status, message). Shared
+   │   │   ├─ client.ts           apiFetch(path, { method, body, accessToken }): base URL, JSON, Authorization when given, throws ApiError(status, message, code, fieldErrors). Shared
+   │   │   ├─ errors.ts           getApiErrorDetails(error) → { message, fieldErrors } (Login/Register for now)
    │   │   ├─ mappers.ts          shared helpers: toThousands, toSizeTitle, NO_SIZE_TITLE, FALLBACK_IMAGE_URL
    │   │   ├─ debug.ts            TEMP (testing only): DEBUG_API switch, fakes slow / 429 / 500. Remove before commit
    │   │   ├─ products/           one folder per domain
    │   │   │   ├─ products.ts           getProducts() + getProduct(handle) (cached) + mappers → ProductSummary / Product
    │   │   │   └─ products.response.ts  raw API response shapes (used only inside lib/api)
+   │   │   ├─ auth/
+   │   │   │   ├─ auth.ts               login, register, getCustomer (no cache)
+   │   │   │   └─ auth.response.ts      raw auth response shapes
    │   │   └─ cart/
    │   │       ├─ cart.ts               createCart, addCartLine, getCart, updateCartLine, removeCartLine, updateCartBuyerIdentity (not used yet) (no cache) + mapper → Cart
    │   │       └─ cart.response.ts      raw cart response shapes
    │   ├─ product/              product.types.ts (ProductSummary, Product, ProductVariant, ProductImage)
    │   ├─ cart/                 cart.types.ts (Cart, CartLine, NewCartLine, CartLineChanges), notes.utils.ts (note limits, getNoteStatus, toSavedNote)
    │   ├─ delivery/             delivery.types.ts (DeliveryTimeSlot), delivery.utils.ts (dates, phone check)
-   │   ├─ auth/validation.utils.ts   email and password rules
+   │   ├─ auth/                 auth.types.ts (AuthSession, Customer, NewCustomer), validation.utils.ts (form rules, toFormFieldErrors)
    │   ├─ price.ts              formatPrice(1100) → "1.100"
    │   ├─ mock/                 dummy data not yet from the API (delivery slots) + demo-labels.ts (demo badges/notes per handle)
    │   └─ utils/                cn() to merge classes, defineStyles()
@@ -217,6 +223,37 @@ then replaces its cart with it (no guessing ahead of the API).
    /update-cart-buyer-identity, raw token in `Authorization`) links the cart to a logged-in
    customer. Not called yet; Phase 4/5 calls it after login. No other call sends `Authorization`.
 
+**Login, register and who is logged in (browser → Natron auth API)**
+`AuthProvider` (client, root layout, around the cart) calls `lib/api/auth/auth.ts` from the
+browser. The token is kept in a cookie `accessToken`, written by the browser
+(`AuthProvider.utils.ts`): expires at the API's `expiresAt`, `path=/`, `SameSite=Lax`, `Secure`
+on https. No library.
+
+1. Page load: a saved cookie → `getCustomer(token)` (GET /customer, `Authorization: <token>`).
+   Customer back → logged in. `data: null` (unknown or expired token) or 401 → cookie removed,
+   logged out. Other errors (no network, 429) → logged out for now, cookie kept for next time.
+   `isLoading` is true until this is done; the navbar keeps ACCOUNT hidden (space kept) meanwhile.
+2. Login: `LoginForm` → `useAuth().login(email, password)` → POST /login → `{ accessToken,
+expiresAt }` → cookie written → `getCustomer` → customer stored. Register: `RegisterForm` →
+   `useAuth().register(...)` → POST /register (`first_name`, `last_name`; promotions not sent)
+   → same token, so the new customer is logged in straight away.
+   If `getCustomer` fails right after (429, 500, no network, or `data: null`), the cookie is
+   removed again and the error goes to the form: not logged in, also not after a reload.
+3. `useLeaveWhenLoggedIn()` on Login and Register: once `isLoggedIn` is true (just logged in, or
+   already logged in when the page opened) it goes to `?redirect=` (a path on this site only) or
+   Home. One rule for both cases. `AuthSwitchLink` keeps `?redirect=` between Login and Register.
+4. Errors: `apiFetch` throws `ApiError` with `status`, `code` and `fieldErrors` (API `errors[]`
+   items that name a field; others are skipped). The forms call `getApiErrorDetails` and show
+   field messages under the matching fields (code 3; code 4 "E-mail already taken" under Email;
+   `first_name` → First Name) or one message under the password on Login / above REGISTER on
+   Register (code 5 "Invalid E-mail or
+   Password"; 429, 500 and no network all show "Something went wrong. Please try again.", on
+   purpose no rate-limit text). Editing a field hides them. The popups from Phase 2/3 keep
+   `getApiErrorMessage(status)` for now (to be merged in the refactor branch).
+5. Logout (navbar menu, `useLogOutWithMessage` in Navbar): cookie removed, customer cleared,
+   toast "You have been logged out."; same page, no redirect. The cart (`cartId`) is kept.
+6. Not yet (Phase 5): `updateCartBuyerIdentity`, checkout, coming back to checkout after login.
+
 **Toward checkout**
 `CartView` CHOOSE DELIVERY TIME → `DeliveryView` → `useDelivery()` stores date, time slot and phone
 → PROCEED TO CHECKOUT → `/login`. Time slots come from `lib/mock/delivery.ts`; the date and
@@ -232,6 +269,6 @@ Stored as numbers everywhere (`1100`). Formatted only when shown, with `formatPr
 
 ## 6. Next steps
 
-- More services on the same `apiFetch`: `login()`, `register()`, and the cart calls. API data is
-  mapped once to the domain types in `lib/<domain>/<domain>.types.ts`.
-- Store the login token, and make ACCOUNT reflect the logged-in state.
+- Phase 5: link the cart to the logged-in customer (`updateCartBuyerIdentity`), POST /checkout,
+  and continue to checkout after login (`/login?redirect=...`).
+- Refactor branch: one error message function for every API error (`getApiErrorDetails`).
