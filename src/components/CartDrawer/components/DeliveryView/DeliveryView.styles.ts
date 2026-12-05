@@ -22,4 +22,6 @@ export const styles = defineStyles({
   hint: "mt-2 text-xs leading-5 text-foreground/80",
   // Same look as the note error (NoteField).
   error: "mt-1 text-xs text-destructive",
+  // A checkout error about no field, right above PROCEED TO CHECKOUT (same look as Register).
+  formError: "mb-3 text-xs text-destructive",
 })

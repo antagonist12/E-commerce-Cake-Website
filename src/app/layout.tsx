@@ -7,6 +7,7 @@ import { Navbar } from "@/components/Navbar/Navbar"
 import { Toaster } from "@/components/ui/sonner"
 import { AuthProvider } from "@/providers/AuthProvider/AuthProvider"
 import { CartProvider } from "@/providers/CartProvider/CartProvider"
+import { CheckoutProvider } from "@/providers/CheckoutProvider/CheckoutProvider"
 import { DeliveryProvider } from "@/providers/DeliveryProvider/DeliveryProvider"
 
 import "./globals.css"
@@ -45,14 +46,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${montserrat.variable} ${rozhaOne.variable} ${ebGaramond.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
-        {/* Shared login, cart and delivery state for the navbar, the pages and the cart panel. */}
+        {/* Shared login, cart, delivery and checkout state for the navbar, the pages and the cart panel. */}
         <AuthProvider>
           <CartProvider>
             <DeliveryProvider>
-              <Navbar />
-              <main className="flex-1">{children}</main>
-              <Footer />
-              <CartDrawer />
+              <CheckoutProvider>
+                <Navbar />
+                <main className="flex-1">{children}</main>
+                <Footer />
+                <CartDrawer />
+              </CheckoutProvider>
             </DeliveryProvider>
           </CartProvider>
         </AuthProvider>

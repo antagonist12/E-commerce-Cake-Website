@@ -53,12 +53,13 @@ antikode-cake-shop/
    ├─ providers/              SHARED STATE (React Context + hook)
    │   ├─ CartProvider/         cart from the API (lines, subtotal, busy, error), cartId in localStorage, drawer open/closed → useCart()
    │   ├─ DeliveryProvider/     delivery date, time slot, phone → useDelivery()
-   │   └─ AuthProvider/         who is logged in (token cookie, customer) → useAuth(), useLeaveWhenLoggedIn()
+   │   ├─ AuthProvider/         who is logged in (token cookie, customer) → useAuth(), useLeaveWhenLoggedIn()
+   │   └─ CheckoutProvider/     placeOrder flow, checkout busy/errors, "checkout pending" note in sessionStorage → useCheckout()
    │
    ├─ lib/                    NON-UI LOGIC AND DATA
    │   ├─ api/                  THE ONLY PLACE THAT CALLS THE API
    │   │   ├─ client.ts           apiFetch(path, { method, body, accessToken }): base URL, JSON, Authorization when given, throws ApiError(status, message, code, fieldErrors). Shared
-   │   │   ├─ errors.ts           getApiErrorDetails(error) → { message, fieldErrors } (Login/Register for now)
+   │   │   ├─ errors.ts           getApiErrorDetails(error) → { message, fieldErrors } (Login, Register, checkout for now)
    │   │   ├─ mappers.ts          shared helpers: toThousands, toSizeTitle, NO_SIZE_TITLE, FALLBACK_IMAGE_URL
    │   │   ├─ debug.ts            TEMP (testing only): DEBUG_API switch, fakes slow / 429 / 500. Remove before commit
    │   │   ├─ products/           one folder per domain
@@ -68,11 +69,14 @@ antikode-cake-shop/
    │   │   │   ├─ auth.ts               login, register, getCustomer (no cache)
    │   │   │   └─ auth.response.ts      raw auth response shapes
    │   │   └─ cart/
-   │   │       ├─ cart.ts               createCart, addCartLine, getCart, updateCartLine, removeCartLine, updateCartBuyerIdentity (not used yet) (no cache) + mapper → Cart
-   │   │       └─ cart.response.ts      raw cart response shapes
+   │   │       ├─ cart.ts               createCart, addCartLine, getCart, updateCartLine, removeCartLine, updateCartBuyerIdentity (no cache) + mapper → Cart
+   │   │   │   └─ cart.response.ts      raw cart response shapes
+   │   │   └─ checkout/
+   │   │       ├─ checkout.ts           checkout(request, accessToken) → { message } (POST /checkout)
+   │   │       └─ checkout.response.ts  raw checkout response shape
    │   ├─ product/              product.types.ts (ProductSummary, Product, ProductVariant, ProductImage)
    │   ├─ cart/                 cart.types.ts (Cart, CartLine, NewCartLine, CartLineChanges), notes.utils.ts (note limits, getNoteStatus, toSavedNote)
-   │   ├─ delivery/             delivery.types.ts (DeliveryTimeSlot), delivery.utils.ts (dates, phone check)
+   │   ├─ delivery/             delivery.types.ts (DeliveryTimeSlot), delivery.utils.ts (dates, phone check, API date/time texts)
    │   ├─ auth/                 auth.types.ts (AuthSession, Customer, NewCustomer), validation.utils.ts (form rules, toFormFieldErrors)
    │   ├─ price.ts              formatPrice(1100) → "1.100"
    │   ├─ mock/                 dummy data not yet from the API (delivery slots) + demo-labels.ts (demo badges/notes per handle)
@@ -219,9 +223,8 @@ then replaces its cart with it (no guessing ahead of the API).
    twice). CLOSE → `dismissError()`.
 6. Empty cart: `CartView` shows "Your cart is empty" with no subtotal bar. While the saved cart is
    still loading, the panel body stays blank instead.
-7. Ready for later: `updateCartBuyerIdentity(cartId, accessToken)` (POST
-   /update-cart-buyer-identity, raw token in `Authorization`) links the cart to a logged-in
-   customer. Not called yet; Phase 4/5 calls it after login. No other call sends `Authorization`.
+7. `updateCartBuyerIdentity(cartId, accessToken)` (POST /update-cart-buyer-identity, raw token
+   in `Authorization`) links the cart to the logged-in customer. Called by checkout only (below).
 
 **Login, register and who is logged in (browser → Natron auth API)**
 `AuthProvider` (client, root layout, around the cart) calls `lib/api/auth/auth.ts` from the
@@ -252,12 +255,45 @@ expiresAt }` → cookie written → `getCustomer` → customer stored. Register:
    `getApiErrorMessage(status)` for now (to be merged in the refactor branch).
 5. Logout (navbar menu, `useLogOutWithMessage` in Navbar): cookie removed, customer cleared,
    toast "You have been logged out."; same page, no redirect. The cart (`cartId`) is kept.
-6. Not yet (Phase 5): `updateCartBuyerIdentity`, checkout, coming back to checkout after login.
+6. Checkout after login: see "Checkout" below.
 
-**Toward checkout**
+**Checkout (browser → Natron cart + checkout API)**
 `CartView` CHOOSE DELIVERY TIME → `DeliveryView` → `useDelivery()` stores date, time slot and phone
-→ PROCEED TO CHECKOUT → `/login`. Time slots come from `lib/mock/delivery.ts`; the date and
-phone rules live in `lib/delivery/delivery.utils.ts`.
+(digits only, `toPhoneDigits`; the field shows it with dashes, `formatPhone`)
+(slots from `lib/mock/delivery.ts`, rules in `lib/delivery/delivery.utils.ts`) → PROCEED TO
+CHECKOUT → `useCheckout().proceedToCheckout()`. `CheckoutProvider` (client, root layout, inside
+Auth, Cart and Delivery because it needs all three) holds the flow:
+
+1. Logged in → `placeOrder(details)`:
+   1. `updateCartBuyerIdentity(cartId, token)` links the cart to the customer.
+   2. `checkout({ cartId, phone, deliveryDate, deliveryTime }, token)` → POST /checkout.
+      `deliveryDate` is "YYYY-MM-DD" from the local date (`toApiDeliveryDate`, date-fns `format`,
+      not `toISOString`, which would move a late-night day back in UTC); `deliveryTime` is the
+      date plus slot label, "8 Dec 2026, 11AM - 2PM" (`toApiDeliveryTime`); phone is sent as
+      digits only (the service drops the dashes and anything else).
+   3. Success → toast with the API message (fallback "Checkout has successfully!"), panel closed,
+      `clearCart()` (cartId removed from localStorage, empty cart), `useDelivery().reset()`.
+   4. Failure → 401 or code 6: toast "Please log in again.", `logout()` (cookie removed), then the same as logged out (step 2),
+      so it carries on after the new login. Code 3 naming phone / deliveryDate / deliveryTime:
+      the message shows under that field (editing the field hides it). Anything else (429, 500,
+      no network, code 3 about the cart id): "Something went wrong. Please try again." above the
+      button. Field messages come from `getApiErrorDetails`.
+2. Logged out → the details go to sessionStorage key `pendingCheckout` (`{ deliveryDate:
+"YYYY-MM-DD", timeSlotId, phone (digits) }`; the key being there is the "checkout pending" flag), the
+   panel closes, `router.push("/login?redirect=<current path>")`. `AuthSwitchLink` keeps
+   `?redirect=` on Register, so both work.
+3. After login / register: once `isLoggedIn`, the login check is done and the saved cart has
+   loaded, an effect in `CheckoutProvider` takes the note (read and deleted in one step, so it
+   runs once, also under Strict Mode), puts the details back into `useDelivery()`, opens the
+   panel and calls `placeOrder` without a click. The panel switches to Delivery when checkout
+   starts. If the details no longer work (the day has passed) or there is no cart, the panel just
+   opens and the visitor carries on by hand. It may start while Login is still on screen: Login
+   then sends the visitor back, and the panel (root layout) stays open. `usePathname()` is not
+   used to wait for that, because in the root layout it stops the product pages from being
+   prebuilt.
+4. While it runs (`isCheckingOut`): PROCEED reads "Processing order..."; BACK, the date, time and
+   phone fields, the close X, EDIT and REMOVE are disabled; `CartDrawer` ignores close requests
+   and blocks Esc and clicks outside. A ref also stops a fast double click from ordering twice.
 
 **Note limits**
 Cake wording (50) and greeting card (100) limits and the over-limit check live in
@@ -269,6 +305,4 @@ Stored as numbers everywhere (`1100`). Formatted only when shown, with `formatPr
 
 ## 6. Next steps
 
-- Phase 5: link the cart to the logged-in customer (`updateCartBuyerIdentity`), POST /checkout,
-  and continue to checkout after login (`/login?redirect=...`).
 - Refactor branch: one error message function for every API error (`getApiErrorDetails`).

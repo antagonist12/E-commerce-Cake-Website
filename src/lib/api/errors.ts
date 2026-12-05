@@ -11,15 +11,16 @@ export type ApiErrorDetails = {
 const EMAIL_TAKEN = "E-mail already taken"
 const WRONG_LOGIN = "Invalid E-mail or Password"
 const LOGGED_OUT = "Please log in again."
-const SOMETHING_WRONG = "Something went wrong. Please try again."
+/** The general message, also used on its own by checkout (CheckoutProvider). */
+export const SOMETHING_WRONG = "Something went wrong. Please try again."
 
 /**
  * Turns any error from an API call into the text to show the visitor, using the API's error
  * code (or the HTTP status when there is no code).
  *
- * Used by the Login and Register forms for now. The popups from earlier phases still use
- * `getApiErrorMessage(status)` in `components/ApiErrorDialog`; both are planned to be merged into
- * this one in the refactor branch. That is why this one has a different name.
+ * Used by the Login and Register forms and by checkout for now. The popups from earlier phases
+ * still use `getApiErrorMessage(status)` in `components/ApiErrorDialog`; both are planned to be
+ * merged into this one in the refactor branch. That is why this one has a different name.
  *
  * @example
  * getApiErrorDetails(new ApiError(400, "Invalid E-mail or Password", 5))

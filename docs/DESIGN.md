@@ -184,16 +184,33 @@ Opened with CHOOSE DELIVERY TIME in the cart. Same panel; BACK goes back to the 
 | Fields | Label 14 semibold uppercase at 70%; value 18; no box, only a `divider` line under the value   |
 | Date   | "Pick a date" + calendar icon; opens a calendar below the field ("December 25th, 2025")       |
 | Time   | Dropdown with a chevron; picked slot dark red (`price`) with a white tick on the left         |
-| Phone  | "Input phone number"; hint 12 under it about U+Rewards points                                 |
+| Phone  | "Input phone number"; hint 12 under it about U+Rewards points, then the number rule hint      |
 | Button | PROCEED TO CHECKOUT, full width 48px; right under the fields on desktop, at the bottom mobile |
 
 Fields show one by one, as in the desktop frames: time after a date is picked, phone after a
 time is picked. PROCEED TO CHECKOUT stays disabled until all three are filled and the phone
-number is valid. It closes the panel and goes to Login (the next Figma frame).
+number is valid. Logged out, it closes the panel and goes to Login (the next Figma frame); after
+logging in the panel opens again on Delivery and the order is placed by itself. Logged in, it
+places the order right away.
 
-Not in Figma: past days can't be picked (today is the earliest); phone error ("Use numbers
-only", "Enter 9 to 15 digits") in red under the hint, shown after leaving the field, same look
-as the note error.
+While the order is placed (not in Figma): the button reads PROCESSING ORDER... and is disabled;
+BACK, the three fields, the cart's close X, EDIT and REMOVE are disabled too (the usual disabled
+look), and the panel can't be closed by Esc or a click on the backdrop. Everything comes back
+when the API answers.
+
+Checkout messages (not in Figma): an API message about the date, time or phone shows in red under
+that field (same look as the phone error) and goes away when the field is changed. Any other
+error shows "Something went wrong. Please try again." in red 12 right above the button (same
+look as the Register form error). Success: the panel closes and the same toast as "Item added to
+cart" shows the API's message ("Checkout has successfully!"), without a button. When the login is
+no longer accepted, the same toast says "Please log in again." and Login opens.
+
+Not in Figma: past days can't be picked (today is the earliest). Phone number: digits only
+(letters, "+", spaces and other symbols can't be typed or pasted in), 9 to 13 digits (typing
+stops at 13), shown with a dash after every 4 digits as you type ("0812-3456-7890"); number
+keypad on phones. A second hint under the U+Rewards one, same style: "Numbers only, at least 9
+digits (e.g. 0812-3456-7890)". Phone error ("Enter your phone number", "Enter at least 9
+digits") in red under the hints, shown after leaving the field, same look as the note error.
 
 ## Login and Register (Figma "Login/Register" and "Register")
 

@@ -15,6 +15,8 @@ import type { Cart, CartLine, CartLineChanges, NewCartLine } from "@/lib/cart/ca
 import { readSavedCartId, saveCartId } from "./CartProvider.utils"
 
 type CartContextValue = {
+  /** Id of the current cart (with its "?key=..."), or null when there is no cart yet. */
+  cartId: string | null
   items: CartLine[]
   /** Subtotal from the API, in thousands of rupiah. 0 for an empty cart. */
   subtotal: number
@@ -29,6 +31,11 @@ type CartContextValue = {
   updateLine: (id: string, changes: CartLineChanges) => Promise<boolean>
   /** Removes one line. Resolves to true when it worked. */
   removeItem: (id: string) => Promise<boolean>
+  /**
+   * Forgets the cart after checkout: the id leaves localStorage and the panel shows an empty
+   * cart. The next Add to Cart creates a new cart.
+   */
+  clearCart: () => void
   dismissError: () => void
   openCart: () => void
   closeCart: () => void
@@ -104,6 +111,7 @@ export function CartProvider({ children }: CartProviderProps) {
   }, [])
 
   const value: CartContextValue = {
+    cartId: cart?.id ?? null,
     items: cart?.lines ?? [],
     subtotal: cart?.subtotal ?? 0,
     isOpen,
@@ -120,6 +128,11 @@ export function CartProvider({ children }: CartProviderProps) {
     updateLine: (id, changes) =>
       runRequest(() => updateCartLine(requireCartId(cartIdRef.current), id, changes)),
     removeItem: (id) => runRequest(() => removeCartLine(requireCartId(cartIdRef.current), id)),
+    clearCart: () => {
+      cartIdRef.current = null
+      saveCartId(null)
+      setCart(null)
+    },
     dismissError: () => setError(null),
     openCart: () => setIsOpen(true),
     closeCart: () => setIsOpen(false),

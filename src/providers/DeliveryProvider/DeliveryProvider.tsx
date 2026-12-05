@@ -7,11 +7,16 @@ type DeliveryContextValue = {
   date: Date | undefined
   /** Id of the picked slot from `DELIVERY_TIME_SLOTS`; null until one is picked. */
   timeSlotId: string | null
-  /** The phone number as typed (checked with `getPhoneError`). */
+  /**
+   * The phone number, digits only (e.g. "081234567890"). The field shows it with dashes
+   * (`formatPhone`); checked with `getPhoneError`. Sent to the API and kept for Login as is.
+   */
   phone: string
   setDate: (date: Date | undefined) => void
   setTimeSlotId: (id: string) => void
   setPhone: (phone: string) => void
+  /** Empties all three fields (after a successful checkout). */
+  reset: () => void
 }
 
 const DeliveryContext = createContext<DeliveryContextValue | null>(null)
@@ -25,7 +30,8 @@ type DeliveryProviderProps = {
  * cart. Kept here and not inside the cart panel, so closing the panel does not lose them and
  * checkout can read them later through `useDelivery()`.
  *
- * Local only for now: nothing is sent to the API or saved between visits yet.
+ * Sent to the API only at checkout (`CheckoutProvider`). Not saved between visits, except for
+ * the short trip through Login when a visitor who is not logged in checks out.
  */
 export function DeliveryProvider({ children }: DeliveryProviderProps) {
   const [date, setDate] = useState<Date | undefined>(undefined)
@@ -39,6 +45,11 @@ export function DeliveryProvider({ children }: DeliveryProviderProps) {
     setDate,
     setTimeSlotId,
     setPhone,
+    reset: () => {
+      setDate(undefined)
+      setTimeSlotId(null)
+      setPhone("")
+    },
   }
 
   return <DeliveryContext.Provider value={value}>{children}</DeliveryContext.Provider>

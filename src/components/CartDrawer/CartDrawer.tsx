@@ -7,6 +7,7 @@ import { getErrorStatus } from "@/components/ApiErrorDialog/ApiErrorDialog.utils
 import { Sheet, SheetContent } from "@/components/ui/sheet"
 import { cn } from "@/lib/utils"
 import { useCart } from "@/providers/CartProvider/CartProvider"
+import { useCheckout } from "@/providers/CheckoutProvider/CheckoutProvider"
 
 import { styles } from "./CartDrawer.styles"
 import { useIsDesktop } from "./CartDrawer.utils"
@@ -27,6 +28,10 @@ type DrawerView = { name: "cart" } | { name: "edit"; lineId: string } | { name: 
  * for one line, or the delivery form). The views live in `./components/`.
  * Closing the panel always goes back to the cart.
  *
+ * While checkout runs (`useCheckout().isCheckingOut`) the panel shows the Delivery view and is
+ * locked: it cannot be closed (X, overlay click, Esc) and every button and field is disabled
+ * until the API answers. A checkout that starts by itself after Login also opens it here.
+ *
  * It also shows the cart's error popup (message + CLOSE) whenever a cart request fails, even when
  * the panel is closed (e.g. Add to Cart on the product page). The popup has no TRY AGAIN: the
  * visitor repeats the action themselves.
@@ -45,15 +50,33 @@ export function CartDrawer() {
     removeItem,
     dismissError,
   } = useCart()
+  const { isCheckingOut } = useCheckout()
   const [view, setView] = useState<DrawerView>({ name: "cart" })
+
+  // React's "adjust state when a prop changes" pattern (no effect needed):
+  // - the panel closed, by any route (X, overlay, or after checkout): next time it opens on the cart;
+  // - a checkout started (also the automatic one after Login): show the Delivery view.
+  const [seen, setSeen] = useState({ isOpen, isCheckingOut })
+  if (seen.isOpen !== isOpen || seen.isCheckingOut !== isCheckingOut) {
+    setSeen({ isOpen, isCheckingOut })
+    if (!isOpen) setView({ name: "cart" })
+    else if (isCheckingOut) setView({ name: "delivery" })
+  }
+  // Cart buttons wait for both cart requests and a running checkout.
+  const isBusy = isPending || isCheckingOut
 
   const editingLine =
     view.name === "edit" ? items.find((line) => line.id === view.lineId) : undefined
 
   function handleOpenChange(open: boolean) {
-    setView({ name: "cart" })
     if (open) openCart()
-    else closeCart()
+    // Locked while the order is placed (the X is disabled too; this also covers overlay and Esc).
+    else if (!isCheckingOut) closeCart()
+  }
+
+  /** Stops Radix from closing the panel by Esc or a click outside while checkout runs. */
+  function blockWhileCheckingOut(event: Event) {
+    if (isCheckingOut) event.preventDefault()
   }
 
   function renderView() {
@@ -63,7 +86,7 @@ export function CartDrawer() {
           // A new key resets the quantity when another line is opened.
           key={editingLine.id}
           line={editingLine}
-          isPending={isPending}
+          isPending={isBusy}
           onBack={() => setView({ name: "cart" })}
           // Back to the cart only once the API saved it; on error the edit stays open.
           onUpdate={async (changes) => {
@@ -80,7 +103,8 @@ export function CartDrawer() {
       <CartView
         lines={items}
         subtotal={subtotal}
-        isPending={isPending}
+        isPending={isBusy}
+        isCheckingOut={isCheckingOut}
         onEdit={(lineId) => setView({ name: "edit", lineId })}
         onRemove={removeItem}
         onChooseDelivery={() => setView({ name: "delivery" })}
@@ -95,6 +119,8 @@ export function CartDrawer() {
           side={isDesktop ? "right" : "bottom"}
           showCloseButton={false}
           overlayClassName={styles.overlay}
+          onEscapeKeyDown={blockWhileCheckingOut}
+          onInteractOutside={blockWhileCheckingOut}
           className={cn(styles.panel, styles.panelDesktop)}
         >
           {renderView()}

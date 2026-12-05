@@ -12,12 +12,14 @@ type CartItemProps = {
   line: CartLine
   /** True while a cart request runs; REMOVE waits for it. */
   isPending: boolean
+  /** True while checkout runs: EDIT is disabled too. */
+  isEditDisabled: boolean
   onEdit: () => void
   onRemove: () => void
 }
 
 /** One line in the cart: photo, name, size (and extras), price, quantity, EDIT and REMOVE. */
-export function CartItem({ line, isPending, onEdit, onRemove }: CartItemProps) {
+export function CartItem({ line, isPending, isEditDisabled, onEdit, onRemove }: CartItemProps) {
   const details = describeLine(line)
 
   return (
@@ -44,7 +46,13 @@ export function CartItem({ line, isPending, onEdit, onRemove }: CartItemProps) {
             <span className={styles.quantityNumber}>{line.quantity}</span>x
           </span>
           <div className={styles.actions}>
-            <Button variant="text" size="inline" onClick={onEdit} className={styles.actionButton}>
+            <Button
+              variant="text"
+              size="inline"
+              disabled={isEditDisabled}
+              onClick={onEdit}
+              className={styles.actionButton}
+            >
               Edit
             </Button>
             <Button

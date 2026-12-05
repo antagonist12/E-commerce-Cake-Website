@@ -14,8 +14,10 @@ type CartViewProps = {
   lines: CartLine[]
   /** From the API, in thousands of rupiah. */
   subtotal: number
-  /** True while a cart request runs (loading, add, update, remove). */
+  /** True while a cart request or checkout runs. REMOVE waits for it. */
   isPending: boolean
+  /** True while checkout runs: the close X and EDIT are disabled too (the panel is locked). */
+  isCheckingOut: boolean
   onEdit: (id: string) => void
   onRemove: (id: string) => void
   onChooseDelivery: () => void
@@ -30,6 +32,7 @@ export function CartView({
   lines,
   subtotal,
   isPending,
+  isCheckingOut,
   onEdit,
   onRemove,
   onChooseDelivery,
@@ -42,7 +45,7 @@ export function CartView({
         <div className={styles.titleRow}>
           <SheetTitle className={styles.title}>Cart</SheetTitle>
           <SheetClose asChild>
-            <Button variant="text" size="icon-xs" aria-label="Close cart">
+            <Button variant="text" size="icon-xs" aria-label="Close cart" disabled={isCheckingOut}>
               <XIcon className={styles.closeIcon} />
             </Button>
           </SheetClose>
@@ -60,6 +63,7 @@ export function CartView({
                 key={line.id}
                 line={line}
                 isPending={isPending}
+                isEditDisabled={isCheckingOut}
                 onEdit={() => onEdit(line.id)}
                 onRemove={() => onRemove(line.id)}
               />
