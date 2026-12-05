@@ -21,8 +21,8 @@ type CartViewProps = {
   /** True while checkout runs: the close X and EDIT are disabled too (the panel is locked). */
   isCheckingOut: boolean
   /**
-   * True while the cart follows a login change (restore, link, merge). The body shows
-   * "Updating your cart..." instead of the lines, so a half-merged or empty cart never flashes.
+   * True while the cart follows a login change (restore or link). The body shows
+   * "Loading your cart..." instead of the lines, so an old or empty cart never flashes.
    */
   isSyncing: boolean
   onEdit: (id: string) => void
@@ -103,12 +103,12 @@ export function CartView({
   )
 }
 
-/** Not in Figma: shown while the cart follows a login change (restore, link or merge). */
+/** Not in Figma: shown while the cart follows a login change (restore or link). */
 function CartUpdating() {
   return (
     <div role="status" className={styles.empty}>
       <Loader2Icon aria-hidden className={styles.updatingIcon} />
-      <p className={styles.emptyText}>Updating your cart...</p>
+      <p className={styles.emptyText}>Loading your cart...</p>
     </div>
   )
 }

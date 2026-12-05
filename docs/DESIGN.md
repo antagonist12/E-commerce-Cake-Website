@@ -185,11 +185,11 @@ REMOVE, are disabled (the usual disabled look). A product without sizes shows no
 cart line (only "With cake wording" etc., or nothing).
 
 Updating the cart after login, register or logout (not in Figma): while the cart is brought
-back, linked or merged, the panel body shows a small turning spinner (32px, 50% foreground) and
-"Updating your cart..." (14, 70%) in the empty-cart spot, with no subtotal bar. Add to Cart is
+back or linked, the panel body shows a small turning spinner (32px, 50% foreground) and
+"Loading your cart..." (14, 70%) in the empty-cart spot, with no subtotal bar. Add to Cart is
 disabled meanwhile. Toast (same look as "Item added to cart", no button): "We couldn't link your
-cart to your account. It will be linked at checkout." A merge that fails part way shows nothing:
-the cart keeps what was moved.
+cart to your account. It will be linked at checkout." The cart held at login always wins; it is
+never merged with the saved cart.
 
 "Item added to cart" toast (not in Figma): shadcn `sonner`, top center just under the navbar.
 White box, 1px dark border, square, no shadow, Montserrat 14 medium; VIEW CART on the right in

@@ -226,20 +226,18 @@ then replaces its cart with it (no guessing ahead of the API).
      account) → put aside under their id, the cart starts empty.
    - Guest, or the same customer (page reload) → `getCart(cartId)`; `cart: null` or 400 → the id
      is removed and the cart starts empty. Other errors → error popup.
-   - A customer just logged in, no guest items → their put-aside cart comes back (expired →
-     forgotten, empty cart).
-   - Guest items, no put-aside cart → `updateCartBuyerIdentity(guestCartId, token)` links it.
+   - Rule: the cart held at login always wins; carts are never merged (with the automatic
+     checkout after login, merged old items would be ordered unseen).
+   - A customer just logged in, no guest items (no guest cart, or an empty one) → their
+     put-aside cart comes back (expired → forgotten, empty cart).
+   - Guest items → `updateCartBuyerIdentity(guestCartId, token)` links it; the customer's
+     put-aside cart (`cartId:<customerId>`) is dropped, with no API call.
      Fails (an error, or a 200 whose cart still has no buyer: what the API answers for a token
      it does not accept, checked live) → toast "We couldn't link your cart to your account. It will be linked at checkout.",
      the cart stays usable.
-   - Guest items and a put-aside cart → merge: each guest line is added to the put-aside cart with
-     `addCartLine` (same size, quantity, notes), one call every 1.7 s (limit 3 per 5 s); then that
-     cart is active and the guest cart is dropped. The put-aside cart turns out expired (the first
-     add answers with a new cart id) → link the guest cart instead. A failure part way → keep
-     what was merged, silently (no toast, no popup); the remaining guest lines are lost with the
-     guest cart, no retry (product decision).
-   - While this runs `isSyncing` (and `isPending`) is true: the panel shows "Updating your
-     cart...", Add to Cart waits, and the automatic checkout after login waits too.
+   - While this runs `isSyncing` (and `isPending`) is true: the panel shows "Loading your
+     cart...", Add to Cart waits, and the automatic checkout after login waits too (it then
+     checks out exactly the cart held at login).
 2. Add to Cart: `ProductPurchaseForm` → `useCart().addItem({ variantId, quantity, notes })`. No
    cart yet → `createCart` (POST /createCart, creates the cart with this first line) and the new
    id is saved. Logged in, `createCart` sends the token (`Authorization`), so the new cart

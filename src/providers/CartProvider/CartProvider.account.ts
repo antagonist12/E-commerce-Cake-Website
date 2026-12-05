@@ -1,7 +1,7 @@
 /* What happens to the cart on login, logout and page load (no React; run by CartProvider). */
-import { addCartLine, getCart, updateCartBuyerIdentity } from "@/lib/api/cart/cart"
+import { getCart, updateCartBuyerIdentity } from "@/lib/api/cart/cart"
 import { ApiError } from "@/lib/api/client"
-import type { Cart, CartLine } from "@/lib/cart/cart.types"
+import type { Cart } from "@/lib/cart/cart.types"
 
 import {
   readCartOwner,
@@ -15,9 +15,6 @@ import {
 export const LINK_FAILED_MESSAGE =
   "We couldn't link your cart to your account. It will be linked at checkout."
 
-/** Between /cart-line-add calls while merging: the API allows about 3 calls per 5 seconds. */
-const MERGE_PAUSE_MS = 1700
-
 type CartCustomer = { id: string; email: string }
 
 /** The cart to show, plus an optional toast. */
@@ -27,8 +24,8 @@ export type CartSyncResult = {
 }
 
 /**
- * Makes the active cart match who is logged in: put aside, load, restore, link or merge (steps
- * below; ARCHITECTURE.md "Cart"). get-cart errors are thrown for CartProvider's popup.
+ * Makes the active cart match who is logged in: put aside, load, restore or link (steps below;
+ * ARCHITECTURE.md "Cart"). get-cart errors are thrown for CartProvider's popup.
  */
 export async function syncCartWithCustomer(
   customer: CartCustomer | null,
@@ -53,22 +50,17 @@ export async function syncCartWithCustomer(
     return { cart }
   }
 
-  // 3. Just logged in: restore the saved cart, or link / merge the guest cart.
+  // 3. Just logged in. The cart held at login wins: guest items are linked and the saved cart
+  // is dropped (never merged, so nothing unseen gets ordered). No guest items: restore it.
   const guestCart = activeId ? await loadCart(activeId) : null
   const hasGuestItems = guestCart !== null && guestCart.lines.length > 0
 
-  const savedId = readCustomerCartId(customer.id)
-  const savedCart = savedId ? await loadCart(savedId) : null
-
   let result: CartSyncResult
-  if (!hasGuestItems) {
-    result = { cart: savedCart }
-  } else if (!savedCart) {
+  if (hasGuestItems) {
     result = await linkGuestCart(guestCart, customer, accessToken)
   } else {
-    const merged = await mergeIntoSavedCart(guestCart, savedCart)
-    // null = the saved cart had expired: link the guest cart instead.
-    result = merged ?? (await linkGuestCart(guestCart, customer, accessToken))
+    const savedId = readCustomerCartId(customer.id)
+    result = { cart: savedId ? await loadCart(savedId) : null }
   }
 
   saveCartId(result.cart?.id ?? null)
@@ -106,52 +98,7 @@ async function linkGuestCart(
   }
 }
 
-/**
- * Adds the guest lines to the saved cart one by one, paced for the rate limit. Null when the saved
- * cart had expired (the first add returns a new id). A failure part way keeps what was merged,
- * silently and with no retry (product decision).
- */
-async function mergeIntoSavedCart(
-  guestCart: Cart,
-  savedCart: Cart
-): Promise<CartSyncResult | null> {
-  let current = savedCart
-
-  for (const [index, line] of guestCart.lines.entries()) {
-    if (index > 0) await wait(MERGE_PAUSE_MS)
-
-    let next: Cart
-    try {
-      next = await addCartLine(current.id, toNewLine(line))
-    } catch {
-      return { cart: current }
-    }
-
-    if (next.id !== current.id) {
-      if (index === 0) return null
-      // Expired half way (very unlikely).
-      return { cart: current }
-    }
-    current = next
-  }
-
-  return { cart: current }
-}
-
 /** By e-mail: the cart's buyer has no customer id. */
 export function isCartOf(cart: Pick<Cart, "buyer">, email: string) {
   return cart.buyer !== null && cart.buyer.email.toLowerCase() === email.toLowerCase()
-}
-
-function toNewLine(line: CartLine) {
-  return {
-    variantId: line.variantId,
-    quantity: line.quantity,
-    cakeWording: line.cakeWording,
-    greetingCard: line.greetingCard,
-  }
-}
-
-function wait(ms: number) {
-  return new Promise((resolve) => setTimeout(resolve, ms))
 }

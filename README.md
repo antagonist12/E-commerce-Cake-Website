@@ -23,7 +23,7 @@ A cake shop storefront for Union Bakery
 - Responsive from small phones (375px) to wide desktop
 - Light / dark mode
 - Error handling: validation errors inline, server / rate-limit / network errors as a popup
-- Cart per customer: put aside on logout, brought back on login, a guest cart is linked or merged
+- Cart per customer: put aside on logout, brought back on login; the cart you hold when you log in always wins
 - Products cache to stay under the API rate limit
 - Typeable quantity (digits only, minimum 1)
 
@@ -83,7 +83,7 @@ More detail:
 - **Products cache:** fresh for 30 s, then refreshed in the background; kept up to 10 minutes. Errors are never cached, so TRY AGAIN always asks the API again.
 - **No checkout page:** a successful order shows a toast, closes the cart and clears it.
 - **Login token** is kept in a cookie written by the browser, expiring when the API says (about six weeks).
-- **Cart per customer** is kept in this browser (localStorage). After login a guest cart is linked to the account, or merged into the customer's saved cart.
+- **Cart per customer** is kept in this browser (localStorage). The cart you hold when you log in always wins: a guest cart with items is linked to the account and the saved cart is dropped (never merged, so nothing unseen gets ordered); with no guest items the saved cart comes back.
 - **Errors:** validation errors show inline under the field; server, rate-limit and network errors show as a popup.
 - **Phone number:** digits only, 9 to 13 digits, dashes added automatically (`0812-3456-7890`).
 - **Quantity** can be typed; minimum 1.
