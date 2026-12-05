@@ -10,12 +10,16 @@ import { describeLine } from "./CartItem.utils"
 
 type CartItemProps = {
   line: CartLine
+  /** True while a cart request runs; REMOVE waits for it. */
+  isPending: boolean
   onEdit: () => void
   onRemove: () => void
 }
 
 /** One line in the cart: photo, name, size (and extras), price, quantity, EDIT and REMOVE. */
-export function CartItem({ line, onEdit, onRemove }: CartItemProps) {
+export function CartItem({ line, isPending, onEdit, onRemove }: CartItemProps) {
+  const details = describeLine(line)
+
   return (
     <li className={styles.item}>
       <div className={styles.imageWrapper}>
@@ -33,7 +37,7 @@ export function CartItem({ line, onEdit, onRemove }: CartItemProps) {
           <h3 className={styles.name}>{line.productName}</h3>
           <span className={styles.price}>{formatPrice(getLineTotal(line))}</span>
         </div>
-        <p className={styles.details}>{describeLine(line)}</p>
+        {details && <p className={styles.details}>{details}</p>}
 
         <div className={styles.bottomRow}>
           <span className={styles.quantity}>
@@ -43,7 +47,13 @@ export function CartItem({ line, onEdit, onRemove }: CartItemProps) {
             <Button variant="text" size="inline" onClick={onEdit} className={styles.actionButton}>
               Edit
             </Button>
-            <Button variant="text" size="inline" onClick={onRemove} className={styles.actionButton}>
+            <Button
+              variant="text"
+              size="inline"
+              disabled={isPending}
+              onClick={onRemove}
+              className={styles.actionButton}
+            >
               Remove
             </Button>
           </div>

@@ -19,11 +19,20 @@ import { getApiErrorMessage } from "./ApiErrorDialog.utils"
 type ApiErrorDialogProps = {
   /** HTTP status of the failed request (429 gets its own message); undefined for other errors. */
   status?: number
+  /**
+   * Show TRY AGAIN (default true). Page sections keep it: it renders the section again. The cart
+   * turns it off: repeating Add to Cart on its own could add the item twice, so the visitor
+   * simply clicks the button again.
+   */
+  canTryAgain?: boolean
+  /** Called when the popup closes (CLOSE, Escape), e.g. to clear the cart error. */
+  onClose?: () => void
 }
 
 /**
- * The popup a section shows instead of its content when its API request failed (Home "Our
- * Signature Cakes" and the Shop product grid). It opens on its own as soon as it is rendered.
+ * The popup shown when an API request failed. It opens on its own as soon as it is rendered.
+ * Used by page sections instead of their content (Home "Our Signature Cakes", the Shop grid,
+ * Product detail) and by the cart (with `canTryAgain={false}`).
  *
  * - TRY AGAIN: `router.refresh()` asks the server to render the page again, so the section
  *   calls the API again (errors are never cached, so this really sends a new request). The popup
@@ -33,7 +42,7 @@ type ApiErrorDialogProps = {
  *
  * A client component because the buttons need click handlers and the router.
  */
-export function ApiErrorDialog({ status }: ApiErrorDialogProps) {
+export function ApiErrorDialog({ status, canTryAgain = true, onClose }: ApiErrorDialogProps) {
   const [isOpen, setIsOpen] = useState(true)
   // isRetrying is true while the page is being rendered again after TRY AGAIN.
   const [isRetrying, startRetry] = useTransition()
@@ -45,8 +54,13 @@ export function ApiErrorDialog({ status }: ApiErrorDialogProps) {
     startRetry(() => router.refresh())
   }
 
+  function handleOpenChange(open: boolean) {
+    setIsOpen(open)
+    if (!open) onClose?.()
+  }
+
   return (
-    <AlertDialog open={isOpen} onOpenChange={setIsOpen}>
+    <AlertDialog open={isOpen} onOpenChange={handleOpenChange}>
       <AlertDialogContent variant="flat">
         {/* No visible title in the design, but screen readers still need a name for the popup. */}
         <AlertDialogTitle className={styles.title}>Error</AlertDialogTitle>
@@ -58,14 +72,16 @@ export function ApiErrorDialog({ status }: ApiErrorDialogProps) {
           <AlertDialogCancel variant="text" size="cta">
             Close
           </AlertDialogCancel>
-          <AlertDialogAction
-            variant="primary"
-            size="cta"
-            disabled={isRetrying}
-            onClick={handleTryAgain}
-          >
-            {isRetrying ? "Trying again..." : "Try again"}
-          </AlertDialogAction>
+          {canTryAgain && (
+            <AlertDialogAction
+              variant="primary"
+              size="cta"
+              disabled={isRetrying}
+              onClick={handleTryAgain}
+            >
+              {isRetrying ? "Trying again..." : "Try again"}
+            </AlertDialogAction>
+          )}
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

@@ -12,16 +12,17 @@ import {
   GREETING_CARD_MAX_LENGTH,
   toSavedNote,
 } from "@/lib/cart/notes.utils"
-import type { CartLine } from "@/lib/cart/cart.types"
+import type { CartLine, CartLineChanges } from "@/lib/cart/cart.types"
 import { formatPrice } from "@/lib/price"
 import { cn } from "@/lib/utils"
-import type { CartLineChanges } from "@/providers/CartProvider/CartProvider.utils"
 
 import { styles as drawerStyles } from "../../CartDrawer.styles"
 import { styles } from "./EditLineView.styles"
 
 type EditLineViewProps = {
   line: CartLine
+  /** True while a cart request runs; UPDATE waits for it and reads "Saving...". */
+  isPending: boolean
   onBack: () => void
   onUpdate: (changes: CartLineChanges) => void
 }
@@ -30,7 +31,7 @@ type EditLineViewProps = {
  * Figma "Edit Cart": BACK, product name, cake wording and greeting card, quantity +/- with the
  * line price, and UPDATE. Starts from the line's current values; nothing changes until UPDATE.
  */
-export function EditLineView({ line, onBack, onUpdate }: EditLineViewProps) {
+export function EditLineView({ line, isPending, onBack, onUpdate }: EditLineViewProps) {
   const [quantity, setQuantity] = useState(line.quantity)
   // null = box not ticked (same as on the product page).
   const [cakeWording, setCakeWording] = useState(line.cakeWording ?? null)
@@ -89,11 +90,11 @@ export function EditLineView({ line, onBack, onUpdate }: EditLineViewProps) {
         <Button
           variant="primary"
           size="cta-lg"
-          disabled={hasNoteOverLimit}
+          disabled={hasNoteOverLimit || isPending}
           onClick={handleUpdate}
           className={styles.button}
         >
-          Update
+          {isPending ? "Saving..." : "Update"}
         </Button>
       </div>
     </>

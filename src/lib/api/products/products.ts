@@ -4,10 +4,8 @@
 import type { Product, ProductSummary, ProductVariant } from "@/lib/product/product.types"
 
 import { apiFetch } from "../client"
+import { FALLBACK_IMAGE_URL, toSizeTitle, toThousands } from "../mappers"
 import type { ApiProductDetail, ApiProductListItem } from "./products.response"
-
-/** Shown when a product has no photo. */
-const FALLBACK_IMAGE_URL = "/images/home/product-placeholder.jpg"
 
 /**
  * All products from GET /all-products, mapped to the app's `ProductSummary`.
@@ -104,19 +102,6 @@ function toProduct(item: ApiProductDetail, handle: string): Product {
     images: images.length > 0 ? images : [{ url: FALLBACK_IMAGE_URL, altText: item.title }],
     variants,
   }
-}
-
-/** "850000.0" (full rupiah, text) → 850 (thousands, number), as the design shows prices. */
-function toThousands(amount: string) {
-  return Number(amount) / 1000
-}
-
-/**
- * Sizes come as a bare number of centimetres ("24"); the page shows "24 cm". Anything else
- * ("Slice", "Default Title") is kept as it is.
- */
-function toSizeTitle(title: string) {
-  return /^\d+$/.test(title) ? `${title} cm` : title
 }
 
 function toBadge(item: ApiProductListItem) {

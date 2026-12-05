@@ -1,6 +1,7 @@
 "use client"
 
 import { useId, useState, type ReactNode } from "react"
+import { toast } from "sonner"
 
 import { NoteField } from "@/components/NoteField/NoteField"
 import { QuantityStepper } from "@/components/QuantityStepper/QuantityStepper"
@@ -31,8 +32,8 @@ type ProductPurchaseFormProps = {
  * picking a size changes the price, ticking a note shows its text box, and +/- change the
  * quantity. Everything static stays in the server screen.
  *
- * "Add to cart" puts the chosen size, quantity and notes into the shared cart and opens the
- * cart panel.
+ * "Add to cart" sends the chosen size, quantity and notes to the cart API and shows a short
+ * "Item added to cart" message with VIEW CART.
  */
 export function ProductPurchaseForm({ product, children }: ProductPurchaseFormProps) {
   const firstAvailable = product.variants.find((variant) => variant.availableForSale)
@@ -41,7 +42,9 @@ export function ProductPurchaseForm({ product, children }: ProductPurchaseFormPr
   const [cakeWording, setCakeWording] = useState<string | null>(null)
   const [greetingCard, setGreetingCard] = useState<string | null>(null)
   const [quantity, setQuantity] = useState(1)
-  const { addItem, openCart } = useCart()
+  const { addItem, openCart, isPending } = useCart()
+  // True while this form's Add to Cart request runs (the button then reads "Adding...").
+  const [isAdding, setIsAdding] = useState(false)
   const quantityLabelId = useId()
 
   // Undefined when the product has no variants at all.
@@ -52,27 +55,33 @@ export function ProductPurchaseForm({ product, children }: ProductPurchaseFormPr
     getNoteStatus(cakeWording, CAKE_WORDING_MAX_LENGTH).isOverLimit ||
     getNoteStatus(greetingCard, GREETING_CARD_MAX_LENGTH).isOverLimit
   // Only a size that is for sale can go into the cart (all sizes may be sold out, or none exist).
-  const canAddToCart = selectedVariant?.availableForSale === true && !hasNoteOverLimit
+  // isPending: another cart request (e.g. loading the saved cart) is still running; wait for it.
+  const canAddToCart =
+    selectedVariant?.availableForSale === true && !hasNoteOverLimit && !isAdding && !isPending
   // Every size sold out (or no sizes at all): the button says OUT OF STOCK instead.
   const isSoldOut = product.variants.every((variant) => !variant.availableForSale)
   // No sizes to pick (a single "Default Title" variant): hide the Cake Size block.
   const showSizes = hasSizeChoice(product.variants)
 
-  function handleAddToCart() {
+  /**
+   * Sends the line to the cart API. On success a small message pops up with VIEW CART (the cart
+   * panel does not open by itself). On failure the cart shows its error popup (see CartDrawer).
+   */
+  async function handleAddToCart() {
     if (!selectedVariant || !canAddToCart) return
 
-    addItem({
-      productHandle: product.handle,
-      productName: product.name,
+    setIsAdding(true)
+    const isAdded = await addItem({
       variantId: selectedVariant.id,
-      variantTitle: selectedVariant.title,
-      price: selectedVariant.price,
       quantity,
-      image: product.images[0],
       cakeWording: toSavedNote(cakeWording),
       greetingCard: toSavedNote(greetingCard),
     })
-    openCart()
+    setIsAdding(false)
+
+    if (isAdded) {
+      toast("Item added to cart", { action: { label: "View cart", onClick: openCart } })
+    }
   }
 
   return (
@@ -132,7 +141,7 @@ export function ProductPurchaseForm({ product, children }: ProductPurchaseFormPr
           onClick={handleAddToCart}
           className={styles.addToCartButton}
         >
-          {isSoldOut ? "Out of Stock" : "Add to Cart"}
+          {getAddButtonLabel(isSoldOut, isAdding)}
         </Button>
       </div>
     </>
@@ -184,4 +193,11 @@ function SizeSection({ variants, selectedVariantId, onSelect }: SizeSectionProps
       </ToggleGroup>
     </section>
   )
+}
+
+/** Text on the Add to Cart button: sold out, sending, or ready. */
+function getAddButtonLabel(isSoldOut: boolean, isAdding: boolean) {
+  if (isSoldOut) return "Out of Stock"
+  if (isAdding) return "Adding..."
+  return "Add to Cart"
 }

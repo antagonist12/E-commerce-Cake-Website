@@ -157,7 +157,19 @@ height. Mobile: comes up from the bottom and fills the screen. Paper texture bac
 | Subtotal bar | White, dark line on top; SUBTOTAL 14 at 70%; total Rozha One 24; full-width 48px button      |
 | Edit view    | BACK (green), product name, cake wording + greeting card, quantity +/-, UPDATE at the bottom |
 
-Not in Figma: "Your cart is empty." when every item is removed.
+Empty cart (not in Figma): centered in the panel, a small outline shopping bag icon (40px, 50%
+black), "YOUR CART IS EMPTY" (16/24 semibold uppercase) and one line at 70% black ("Cakes you add
+will show up here."). No button (the X at the top closes the panel); the subtotal bar and CHOOSE
+DELIVERY TIME are hidden.
+
+While a cart request runs: Add to Cart reads ADDING..., UPDATE reads SAVING..., and both, plus
+REMOVE, are disabled (the usual disabled look). A product without sizes shows no size in the
+cart line (only "With cake wording" etc., or nothing).
+
+"Item added to cart" toast (not in Figma): shadcn `sonner`, top center just under the navbar.
+White box, 1px dark border, square, no shadow, Montserrat 14 medium; VIEW CART on the right in
+the primary button look (army green, white bold uppercase 12, 32px tall). VIEW CART opens the
+cart panel; the toast closes by itself after a few seconds.
 
 Different from Figma (Adit's call): the desktop panel is 480px wide instead of 382px, and the
 backdrop is plain black at 60% with no blur (shadcn's default is lighter and blurred). Only the
@@ -211,7 +223,8 @@ ACCOUNT in the navbar (desktop and the mobile menu) also goes to Login.
 
 ## API error popup (not in Figma)
 
-Shown when a section's API request fails (Home "Our Signature Cakes" for now). shadcn
+Shown when an API request fails: a page section (Home "Our Signature Cakes", Shop grid, Product
+detail) or a cart request (add, edit, remove, loading the saved cart). shadcn
 AlertDialog, variant `flat`: square white box, no visible title (a screen-reader-only title
 "Error"), one line of text, then CLOSE (Button `text`) and TRY AGAIN (Button `primary`, `cta`).
 
@@ -219,6 +232,7 @@ AlertDialog, variant `flat`: square white box, no visible title (a screen-reader
 - Any other error: "Something went wrong. Please try again."
 - TRY AGAIN reloads the data and keeps the popup open (button reads "Trying again...") until the
   new result arrives. CLOSE closes it and the section stays empty.
+- Cart errors show CLOSE only (no TRY AGAIN); the cart stays as it was.
 
 While the products load, the section shows its title and three `ProductCardSkeleton`s: one grey
 block (`skeleton` color, pulsing) exactly the size of a product card, border included, so the
@@ -247,6 +261,7 @@ from `overlayClassName` on `SheetContent` (cart backdrop).
 | `textarea.tsx`     | variant `note`                                                 | Note box: dark border, room for the counter, red border over the limit                                                                          |
 | `select.tsx`       | trigger `underline-lg`, content `flat`, item `highlight`       | Delivery time: underlined field, flat white list, picked slot dark red with the tick on the left                                                |
 | `popover.tsx`      | content `flat`                                                 | Delivery calendar box: square, thin border, no shadow                                                                                           |
+| `sonner.tsx`       | fixed light theme (no `next-themes`), design colors, position  | Toast: white, dark border, square, no shadow, army green action button; top center under the navbar ("Item added to cart")                      |
 | `toggle.tsx`       | variant `size-option`, size `option`                           | Cake size options (via `ToggleGroup` in `toggle-group.tsx`, installed unchanged): 80px, 1px dashed; picked 2px solid army green; sold out faded |
 
 `Button` adds shadcn's focus ring and a 1px press nudge to every button; that is the only change

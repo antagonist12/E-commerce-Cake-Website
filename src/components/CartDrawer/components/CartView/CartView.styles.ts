@@ -13,8 +13,12 @@ export const styles = defineStyles({
   // ── Lines ─────────────────────────────────────────────────────────────────────────────
   // Dashed line between items, as in Figma.
   lines: "flex flex-col divide-y divide-dashed divide-option-border",
-  // Not in Figma: shown after every item is removed.
-  empty: "py-8 text-sm text-foreground/70",
+  // ── Empty cart (not in Figma) ─────────────────────────────────────────────────────────
+  // Centered in the panel body: small outline icon, a bold uppercase title, one line of text.
+  empty: "flex h-full flex-col items-center justify-center gap-2 py-16 text-center",
+  emptyIcon: "mb-2 size-10 stroke-1 text-foreground/50",
+  emptyTitle: "text-base leading-6 font-semibold uppercase",
+  emptyText: "text-sm text-foreground/70",
 
   // ── Subtotal bar ──────────────────────────────────────────────────────────────────────
   // Figma: white bar with a dark line on top, at the bottom of the panel.

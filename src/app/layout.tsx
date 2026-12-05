@@ -4,6 +4,7 @@ import { EB_Garamond, Montserrat, Rozha_One } from "next/font/google"
 import { CartDrawer } from "@/components/CartDrawer/CartDrawer"
 import { Footer } from "@/components/Footer/Footer"
 import { Navbar } from "@/components/Navbar/Navbar"
+import { Toaster } from "@/components/ui/sonner"
 import { CartProvider } from "@/providers/CartProvider/CartProvider"
 import { DeliveryProvider } from "@/providers/DeliveryProvider/DeliveryProvider"
 
@@ -52,6 +53,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <CartDrawer />
           </DeliveryProvider>
         </CartProvider>
+        {/* Short pop-up messages for the whole site, e.g. "Item added to cart". */}
+        <Toaster />
       </body>
     </html>
   )

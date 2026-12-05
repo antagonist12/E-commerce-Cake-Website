@@ -40,32 +40,36 @@ antikode-cake-shop/
    │   ├─ Navbar/               + Navbar.utils.ts (useIsScrolledPast)
    │   ├─ Footer/
    │   ├─ ProductCard/          product card (Home + Shop), takes a ProductSummary
-   │   ├─ ApiErrorDialog/       popup when an API request fails (TRY AGAIN / CLOSE)
+   │   ├─ ApiErrorDialog/       popup when an API request fails (CLOSE, + TRY AGAIN on page sections)
    │   ├─ QuantityStepper/      +/- buttons (Product Detail + Edit Cart)
    │   ├─ NoteField/            checkbox + textarea + counter (Product Detail + Edit Cart)
    │   ├─ TextField/            input + label + error (Login + Register)
    │   ├─ AuthCard/             white card (Login + Register)
    │   └─ CartDrawer/           cart panel
-   │       ├─ CartDrawer.tsx      Sheet + picks which view to show
+   │       ├─ CartDrawer.tsx      Sheet + picks which view to show + the cart error popup
    │       └─ components/         CartView, CartItem, EditLineView, DeliveryView
    │
    ├─ providers/              SHARED STATE (React Context + hook)
-   │   ├─ CartProvider/         cart lines, drawer open/closed → useCart()
+   │   ├─ CartProvider/         cart from the API (lines, subtotal, busy, error), cartId in localStorage, drawer open/closed → useCart()
    │   └─ DeliveryProvider/     delivery date, time slot, phone → useDelivery()
    │
    ├─ lib/                    NON-UI LOGIC AND DATA
    │   ├─ api/                  THE ONLY PLACE THAT CALLS THE API
-   │   │   ├─ client.ts           apiFetch(path): base URL, JSON, throws ApiError(status, message). Shared
+   │   │   ├─ client.ts           apiFetch(path, { method, body, accessToken }): base URL, JSON, Authorization when given, throws ApiError(status, message). Shared
+   │   │   ├─ mappers.ts          shared helpers: toThousands, toSizeTitle, NO_SIZE_TITLE, FALLBACK_IMAGE_URL
    │   │   ├─ debug.ts            TEMP (testing only): DEBUG_API switch, fakes slow / 429 / 500. Remove before commit
-   │   │   └─ products/           one folder per domain
-   │   │       ├─ products.ts           getProducts() + getProduct(handle) (cached) + mappers → ProductSummary / Product
-   │   │       └─ products.response.ts  raw API response shapes (used only inside lib/api)
+   │   │   ├─ products/           one folder per domain
+   │   │   │   ├─ products.ts           getProducts() + getProduct(handle) (cached) + mappers → ProductSummary / Product
+   │   │   │   └─ products.response.ts  raw API response shapes (used only inside lib/api)
+   │   │   └─ cart/
+   │   │       ├─ cart.ts               createCart, addCartLine, getCart, updateCartLine, removeCartLine, updateCartBuyerIdentity (not used yet) (no cache) + mapper → Cart
+   │   │       └─ cart.response.ts      raw cart response shapes
    │   ├─ product/              product.types.ts (ProductSummary, Product, ProductVariant, ProductImage)
-   │   ├─ cart/                 cart.types.ts (CartLine), notes.utils.ts (note limits, getNoteStatus, toSavedNote)
+   │   ├─ cart/                 cart.types.ts (Cart, CartLine, NewCartLine, CartLineChanges), notes.utils.ts (note limits, getNoteStatus, toSavedNote)
    │   ├─ delivery/             delivery.types.ts (DeliveryTimeSlot), delivery.utils.ts (dates, phone check)
    │   ├─ auth/validation.utils.ts   email and password rules
    │   ├─ price.ts              formatPrice(1100) → "1.100"
-   │   ├─ mock/                 dummy data not yet from the API (cart, delivery slots) + demo-labels.ts (demo badges/notes per handle)
+   │   ├─ mock/                 dummy data not yet from the API (delivery slots) + demo-labels.ts (demo badges/notes per handle)
    │   └─ utils/                cn() to merge classes, defineStyles()
    │
    └─ config/site.ts          navbar links, footer columns, copyright
@@ -181,13 +185,37 @@ the fields.
 Because the result is cached, Home is built ahead of time (static) and refreshed at most once an
 hour; most visitors never trigger an API call.
 
-**Add to Cart**
-`ProductPurchaseForm` → `useCart().addItem(line)` → `CartProvider.utils` merges identical lines
-→ `openCart()` → `CartDrawer` reads `useCart()` → `CartView` lists the lines.
+**Cart (browser → Natron cart API)**
+The cart lives in the API. `CartProvider` (client) calls `lib/api/cart/cart.ts` from the browser
+(the API allows it, so the rate limit counts per visitor). Nothing is cached. Every call returns
+the whole cart; the mapper (`toCart`) turns it into `Cart { id, lines, subtotal }`: prices
+"850000.0" → 850, size "24" → "24 cm" ("Default Title" → no size), attributes "Cake Wording" /
+"Greetings" → `cakeWording` / `greetingCard`, subtotal from `cost.subtotalAmount`. The provider
+then replaces its cart with it (no guessing ahead of the API).
 
-**Edit a cart line**
-`CartItem` EDIT → `EditLineView` (quantity, cake wording, greeting card) → `updateLine()` in the
-provider (merges with an identical line if needed).
+1. Page load: `CartProvider` reads `cartId` from localStorage (the whole id, with `?key=...`).
+   If there is one: `getCart(cartId)` (POST /get-cart). The API has no such cart (`cart: null`, or
+   a 400) → the id is removed and the cart starts empty. Other errors → error popup.
+2. Add to Cart: `ProductPurchaseForm` → `useCart().addItem({ variantId, quantity, notes })`. No
+   cart yet → `createCart` (POST /createCart, creates the cart with this first line) and the new
+   id is saved; otherwise `addCartLine` (POST /cart-line-add). If the saved cart has expired
+   meanwhile, /cart-line-add does not fail: the API makes a new cart with just this line and
+   returns its new id, which is saved like any other response (no popup, no reload). The button
+   reads ADDING... while it runs. Success → toast "Item added to cart" with VIEW CART (`openCart()`); the panel does not
+   open by itself.
+3. Edit: `CartItem` EDIT → `EditLineView` → UPDATE → `updateLine()` → `updateCartLine` (POST
+   /update-cart-line; an empty note is sent as "" so the API removes it). Back to the cart list
+   only after it worked. UPDATE reads SAVING... and is disabled while it runs.
+4. Remove: `CartItem` REMOVE → `removeItem()` → `removeCartLine` (POST /remove-cart-item,
+   `lineIds`). REMOVE is disabled while any cart request runs.
+5. Any failed call: the cart stays as it was, the provider keeps the `error`, and `CartDrawer`
+   shows `ApiErrorDialog` with CLOSE only (no TRY AGAIN: repeating an Add to Cart could add it
+   twice). CLOSE → `dismissError()`.
+6. Empty cart: `CartView` shows "Your cart is empty" with no subtotal bar. While the saved cart is
+   still loading, the panel body stays blank instead.
+7. Ready for later: `updateCartBuyerIdentity(cartId, accessToken)` (POST
+   /update-cart-buyer-identity, raw token in `Authorization`) links the cart to a logged-in
+   customer. Not called yet; Phase 4/5 calls it after login. No other call sends `Authorization`.
 
 **Toward checkout**
 `CartView` CHOOSE DELIVERY TIME → `DeliveryView` → `useDelivery()` stores date, time slot and phone
