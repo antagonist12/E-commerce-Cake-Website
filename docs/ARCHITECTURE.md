@@ -7,8 +7,7 @@ For code style rules see [CONVENTIONS.md](CONVENTIONS.md). For design values see
 
 ```
 antikode-cake-shop/
-├─ docs/                      team documents
-│   ├─ PLAN.md                  phases and decisions
+├─ docs/                      project documents
 │   ├─ CONVENTIONS.md           how to write code here
 │   ├─ DESIGN.md                values from Figma + decisions outside Figma
 │   └─ ARCHITECTURE.md          this file

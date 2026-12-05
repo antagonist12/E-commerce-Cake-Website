@@ -45,3 +45,6 @@ next-env.d.ts
 CLAUDE.md
 .claude/
 .qodo/
+
+# Development notes (local only)
+docs/PLAN.md

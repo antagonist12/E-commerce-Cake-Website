@@ -75,7 +75,6 @@ More detail:
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): folder map, rendering, data flows
 - [docs/DESIGN.md](docs/DESIGN.md): Figma reference and design decisions
 - [docs/CONVENTIONS.md](docs/CONVENTIONS.md): code conventions
-- [docs/PLAN.md](docs/PLAN.md): phases and scope
 
 ## Decisions and assumptions
 
