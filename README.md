@@ -1,9 +1,8 @@
 # Union Bakery
 
-A cake shop storefront for Union Bakery, built as the Antikode front-end test.
+A cake shop storefront for Union Bakery
 
-- **Live demo:** `<VERCEL_URL>` (added after deploy)
-- **Repository:** https://github.com/antagonist12/E-commerce-Cake-Website
+- **Live demo:** https://union-bakery-cake.vercel.app
 
 ## Features
 
