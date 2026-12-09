@@ -38,6 +38,13 @@ export const styles = defineStyles({
   desktopLink: "text-xs font-bold uppercase transition-opacity hover:opacity-80",
   separator: "text-xs font-bold",
 
+  // ── Cart count (not in Figma) ─────────────────────────────────────────────────────────
+  // Hangs off the top right corner of the word, so the menu does not move when it shows.
+  cartButton: "relative",
+  cartBadge:
+    "pointer-events-none absolute -top-3 -right-[18px] flex h-4 min-w-4 items-center justify-center rounded-full bg-cart-badge px-1 text-[10px] leading-none font-bold text-white",
+  cartBadgePop: "motion-safe:animate-pop",
+
   // ── Account (not in Figma) ────────────────────────────────────────────────────────────
   accountPlaceholder: "invisible",
   accountTrigger: "gap-1 text-xs",

@@ -9,25 +9,44 @@ import { getLineTotal } from "@/providers/CartProvider/CartProvider.utils"
 import { styles } from "./CartItem.styles"
 import { describeLine } from "./CartItem.utils"
 
+/** Stagger step and cap, as on the product cards: the whole list is in within about 300 ms. */
+const ENTER_STAGGER_MS = 40
+const ENTER_STAGGER_MAX_STEPS = 5
+
 type CartItemProps = {
   line: CartLine
   /** True while a cart request runs; REMOVE waits for it. */
   isPending: boolean
   /** True while checkout runs: EDIT is disabled too. */
   isEditDisabled: boolean
+  /** Place in the list: the slide-in is staggered by it. */
+  enterIndex?: number
   onEdit: () => void
   onRemove: () => void
 }
 
 /** One line in the cart: photo, name, size (and extras), price, quantity, EDIT and REMOVE. */
-export function CartItem({ line, isPending, isEditDisabled, onEdit, onRemove }: CartItemProps) {
+export function CartItem({
+  line,
+  isPending,
+  isEditDisabled,
+  enterIndex = 0,
+  onEdit,
+  onRemove,
+}: CartItemProps) {
   const details = describeLine(line)
   // Fades while its REMOVE request runs; back to normal if it fails (no longer pending).
   const [isRemoveClicked, setIsRemoveClicked] = useState(false)
   const isRemoving = isRemoveClicked && isPending
 
   return (
-    <li className={styles.item} data-removing={isRemoving || undefined}>
+    <li
+      className={styles.item}
+      style={{
+        animationDelay: `${Math.min(enterIndex, ENTER_STAGGER_MAX_STEPS) * ENTER_STAGGER_MS}ms`,
+      }}
+      data-removing={isRemoving || undefined}
+    >
       <div className={styles.imageWrapper}>
         <Image
           src={line.image.url}

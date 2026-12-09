@@ -35,6 +35,9 @@ export const styles = defineStyles({
   title: "text-[22px] leading-7 font-bold uppercase",
   titleDesktop: "lg:text-2xl lg:leading-8",
   price: "shrink-0 font-display text-2xl text-price",
+  // The price after another size is picked: rises 8px into place (inline-block: transforms need it).
+  priceRoll:
+    "inline-block motion-safe:animate-in motion-safe:duration-300 motion-safe:fade-in motion-safe:slide-in-from-bottom-2",
   priceDesktop: "lg:text-3xl lg:leading-8",
   note: "mt-1 font-note text-sm text-foreground/70 italic",
   description: "mt-2 text-sm text-foreground/70",
@@ -66,7 +69,12 @@ export const styles = defineStyles({
   quantityBarDesktop: "lg:mx-0 lg:mt-15 lg:border-x lg:p-6",
   quantity: "flex flex-col gap-2",
   quantityLabel: "text-sm text-foreground/70 uppercase",
-  addToCartButton: "shrink-0",
+  // min-w: "Added" and "Adding..." keep the width of ADD TO CART, so the bar does not jump.
+  addToCartButton: "min-w-40 shrink-0",
+  // The check pops in (zoom + fade) when the button says "Added".
+  addedLabel: "inline-flex items-center gap-1.5",
+  addedIcon:
+    "size-4 motion-safe:animate-in motion-safe:duration-300 motion-safe:zoom-in-50 motion-safe:fade-in",
 
   // ── Loading skeleton ──────────────────────────────────────────────────────────────────
   // Same places and line heights as the real parts, so the page does not jump.

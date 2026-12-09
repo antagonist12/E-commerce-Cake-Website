@@ -1,6 +1,13 @@
 "use client"
 
-import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react"
+import {
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+  type RefObject,
+} from "react"
 import Image from "next/image"
 
 import { ChevronLeftIcon, ChevronRightIcon, XIcon } from "lucide-react"
@@ -17,6 +24,7 @@ import {
 import type { ProductImage } from "@/lib/product/product.types"
 import { cn } from "@/lib/utils"
 
+import { morphIn, morphOut, prefersReducedMotion } from "./lightboxMorph"
 import { styles } from "./ProductImageLightbox.styles"
 
 const CLICK_ZOOM = 2
@@ -35,7 +43,8 @@ type ProductImageLightboxProps = {
 
 /**
  * The product photo as a button that opens every product image full screen. Arrows are always
- * there (disabled at the ends or with one image); ← → keys work too.
+ * there (disabled at the ends or with one image); ← → keys work too. Opening grows the photo out
+ * of the page photo and closing shrinks it back (lightboxMorph.ts).
  */
 export function ProductImageLightbox({ images, productName, sizes }: ProductImageLightboxProps) {
   const [isOpen, setIsOpen] = useState(false)
@@ -44,9 +53,30 @@ export function ProductImageLightbox({ images, productName, sizes }: ProductImag
   const count = images.length
   const canGoBack = index > 0
   const canGoForward = index < count - 1
+  // The page photo the lightbox photo grows out of and shrinks back into (lightboxMorph.ts).
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const frameRef = useRef<HTMLDivElement>(null)
+  const enterFrom = useRef<DOMRect | null>(null)
+  const isClosing = useRef(false)
 
   function showImage(next: number) {
     setIndex(Math.min(Math.max(next, 0), count - 1))
+  }
+
+  /**
+   * Back into the page photo first, then close. Another image than the first one has no page
+   * photo to go back to, so the lightbox just fades.
+   */
+  async function requestClose() {
+    const frame = frameRef.current
+    const trigger = triggerRef.current
+    if (isClosing.current) return
+    if (frame && trigger && index === 0 && !prefersReducedMotion()) {
+      isClosing.current = true
+      await morphOut(frame, trigger.getBoundingClientRect())
+      isClosing.current = false
+    }
+    setIsOpen(false)
   }
 
   function handleKeyDown(event: KeyboardEvent) {
@@ -58,12 +88,24 @@ export function ProductImageLightbox({ images, productName, sizes }: ProductImag
     <Dialog
       open={isOpen}
       onOpenChange={(open) => {
-        setIsOpen(open)
-        if (open) setIndex(0)
+        if (open) {
+          const trigger = triggerRef.current
+          enterFrom.current =
+            trigger && !prefersReducedMotion() ? trigger.getBoundingClientRect() : null
+          setIndex(0)
+          setIsOpen(true)
+        } else {
+          void requestClose()
+        }
       }}
     >
       <DialogTrigger asChild>
-        <button type="button" aria-label="View full image" className={styles.trigger}>
+        <button
+          ref={triggerRef}
+          type="button"
+          aria-label="View full image"
+          className={styles.trigger}
+        >
           <Image
             src={cover.url}
             alt={cover.altText}
@@ -93,7 +135,17 @@ export function ProductImageLightbox({ images, productName, sizes }: ProductImag
         </DialogClose>
 
         {/* A new image starts unzoomed (the key remounts it). */}
-        <ZoomableImage key={index} image={images[index]} onClose={() => setIsOpen(false)} />
+        <ZoomableImage
+          key={index}
+          image={images[index]}
+          frameRef={frameRef}
+          takeEnterFrom={() => {
+            const from = enterFrom.current
+            enterFrom.current = null
+            return from
+          }}
+          onClose={() => void requestClose()}
+        />
 
         <div className={styles.bottomBar}>
           <Button
@@ -134,10 +186,20 @@ const NO_ZOOM: Zoom = { scale: 1, x: 0, y: 0 }
  * One image with zoom. Mouse: a click toggles 2x and the image pans with the pointer. Touch:
  * pinch to zoom, drag to pan, double-tap toggles 2x. The empty space around it closes the dialog.
  */
-function ZoomableImage({ image, onClose }: { image: ProductImage; onClose: () => void }) {
+function ZoomableImage({
+  image,
+  frameRef,
+  takeEnterFrom,
+  onClose,
+}: {
+  image: ProductImage
+  frameRef: RefObject<HTMLDivElement | null>
+  /** The thumbnail's box the first time the lightbox opens (then null), see lightboxMorph.ts. */
+  takeEnterFrom: () => DOMRect | null
+  onClose: () => void
+}) {
   const [zoom, setZoom] = useState<Zoom>(NO_ZOOM)
   const [isTouching, setIsTouching] = useState(false)
-  const frameRef = useRef<HTMLDivElement>(null)
   // Touch bookkeeping, kept in refs: it changes on every move and needs no re-render.
   const pointers = useRef(new Map<number, Point>())
   const gestureStart = useRef<{ zoom: Zoom; points: Point[] } | null>(null)
@@ -147,6 +209,12 @@ function ZoomableImage({ image, onClose }: { image: ProductImage; onClose: () =>
   const lastPointerType = useRef("mouse")
 
   const isZoomed = zoom.scale > 1
+
+  // Before the first paint, so the photo starts as the thumbnail instead of flashing full size.
+  useLayoutEffect(() => {
+    const from = takeEnterFrom()
+    if (from && frameRef.current) morphIn(frameRef.current, from)
+  }, [frameRef, takeEnterFrom])
 
   /** Pointer position relative to the frame's centre. */
   function fromCenter(point: Point): Point {

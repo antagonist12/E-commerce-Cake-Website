@@ -1,6 +1,7 @@
 "use client"
 
-import { useId, useState, type ReactNode } from "react"
+import { useEffect, useId, useState, type ReactNode } from "react"
+import { CheckIcon } from "lucide-react"
 import { toast } from "sonner"
 
 import { NoteField } from "@/components/NoteField/NoteField"
@@ -17,10 +18,14 @@ import {
 import { formatPrice } from "@/lib/price"
 import type { Product, ProductVariant } from "@/lib/product/product.types"
 import { cn } from "@/lib/utils"
+import { flyToCart } from "@/lib/utils/flyToCart"
 import { useCart } from "@/providers/CartProvider/CartProvider"
 
 import { styles } from "./ProductDetailScreen.styles"
 import { hasSizeChoice, splitSizeLabel } from "./ProductDetailScreen.utils"
+
+/** How long the button shows "Added" with a check. */
+const ADDED_CHECK_MS = 1600
 
 type ProductPurchaseFormProps = {
   product: Product
@@ -36,8 +41,13 @@ export function ProductPurchaseForm({ product, children }: ProductPurchaseFormPr
   const [cakeWording, setCakeWording] = useState<string | null>(null)
   const [greetingCard, setGreetingCard] = useState<string | null>(null)
   const [quantity, setQuantity] = useState<number | null>(1)
+  // Counts picks of another size: the price is keyed by it, so only a change rolls (not page load).
+  const [sizeChangeCount, setSizeChangeCount] = useState(0)
   const { addItem, openCart, isPending } = useCart()
   const [isAdding, setIsAdding] = useState(false)
+  // After a successful add the button shows a check for a moment (every add restarts the time).
+  const [addedCount, setAddedCount] = useState(0)
+  const isJustAdded = addedCount > 0 && !isAdding
   const quantityLabelId = useId()
 
   const selectedVariant: ProductVariant | undefined =
@@ -55,12 +65,18 @@ export function ProductPurchaseForm({ product, children }: ProductPurchaseFormPr
   const isSoldOut = product.variants.every((variant) => !variant.availableForSale)
   const showSizes = hasSizeChoice(product.variants)
 
+  useEffect(() => {
+    if (addedCount === 0) return
+    const timer = setTimeout(() => setAddedCount(0), ADDED_CHECK_MS)
+    return () => clearTimeout(timer)
+  }, [addedCount])
+
   /** Success: a toast with VIEW CART (the panel does not open). Failure: CartDrawer's popup. */
   async function handleAddToCart() {
     if (!selectedVariant || !canAddToCart || !isValidQuantity(quantity)) return
 
     setIsAdding(true)
-    const isAdded = await addItem({
+    const isAddedToCart = await addItem({
       variantId: selectedVariant.id,
       quantity,
       cakeWording: toSavedNote(cakeWording),
@@ -68,7 +84,9 @@ export function ProductPurchaseForm({ product, children }: ProductPurchaseFormPr
     })
     setIsAdding(false)
 
-    if (isAdded) {
+    if (isAddedToCart) {
+      setAddedCount((count) => count + 1)
+      flyToCart()
       toast("Item added to cart", { action: { label: "View cart", onClick: openCart } })
     }
   }
@@ -80,7 +98,9 @@ export function ProductPurchaseForm({ product, children }: ProductPurchaseFormPr
       <div className={cn(styles.titleRow, styles.titleRowDesktop)}>
         <h1 className={cn(styles.title, styles.titleDesktop)}>{product.name}</h1>
         <p className={cn(styles.price, styles.priceDesktop)}>
-          {formatPrice(selectedVariant?.price ?? product.price, product.currencyCode)}
+          <span key={sizeChangeCount} className={cn(sizeChangeCount > 0 && styles.priceRoll)}>
+            {formatPrice(selectedVariant?.price ?? product.price, product.currencyCode)}
+          </span>
         </p>
       </div>
       {product.note && <p className={styles.note}>{product.note}</p>}
@@ -93,7 +113,11 @@ export function ProductPurchaseForm({ product, children }: ProductPurchaseFormPr
           <SizeSection
             variants={product.variants}
             selectedVariantId={selectedVariant?.id}
-            onSelect={setSelectedVariantId}
+            onSelect={(variantId) => {
+              if (variantId === selectedVariant?.id) return
+              setSelectedVariantId(variantId)
+              setSizeChangeCount((count) => count + 1)
+            }}
           />
           <hr className={styles.dashedDivider} />
         </>
@@ -130,7 +154,14 @@ export function ProductPurchaseForm({ product, children }: ProductPurchaseFormPr
           onClick={handleAddToCart}
           className={styles.addToCartButton}
         >
-          {getAddButtonLabel(isSoldOut, isAdding)}
+          {isJustAdded ? (
+            <span className={styles.addedLabel}>
+              <CheckIcon aria-hidden className={styles.addedIcon} />
+              Added
+            </span>
+          ) : (
+            getAddButtonLabel(isSoldOut, isAdding)
+          )}
         </Button>
       </div>
     </>

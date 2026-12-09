@@ -82,7 +82,7 @@ antikode-cake-shop/
    │   ├─ auth/                 auth.types.ts (AuthSession, Customer, NewCustomer), validation.utils.ts (form rules, toFormFieldErrors)
    │   ├─ price.ts              formatPrice(1100, currencyCode) → "1.100" (other currencies get their code in front), DEFAULT_CURRENCY_CODE "IDR"
    │   ├─ mock/                 dummy data not yet from the API (delivery slots) + demo-labels.ts (demo badges/notes per handle)
-   │   └─ utils/                cn() to merge classes, defineStyles()
+   │   └─ utils/                cn() to merge classes, defineStyles(), useCountUp() (number counts to a new value), flyToCart() (Add to Cart photo flies to CART)
    │
    └─ config/site.ts          navbar links, footer columns, copyright
 ```

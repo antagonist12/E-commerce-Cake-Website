@@ -69,9 +69,10 @@ export function CartView({
           !isPending && <EmptyCart />
         ) : (
           <ul className={styles.lines}>
-            {lines.map((line) => (
+            {lines.map((line, index) => (
               <CartItem
                 key={line.id}
+                enterIndex={index}
                 line={line}
                 isPending={isPending}
                 isEditDisabled={isCheckingOut}

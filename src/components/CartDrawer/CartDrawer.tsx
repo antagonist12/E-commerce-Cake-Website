@@ -6,6 +6,7 @@ import { ApiErrorDialog } from "@/components/ApiErrorDialog/ApiErrorDialog"
 import { Sheet, SheetContent } from "@/components/ui/sheet"
 import { getApiErrorDetails } from "@/lib/api/errors"
 import { cn } from "@/lib/utils"
+import { useCountUp } from "@/lib/utils/useCountUp"
 import { useCart } from "@/providers/CartProvider/CartProvider"
 import { useCheckout } from "@/providers/CheckoutProvider/CheckoutProvider"
 
@@ -48,6 +49,9 @@ export function CartDrawer() {
     else if (isCheckingOut) setView({ name: "delivery" })
   }
   const isBusy = isPending || isCheckingOut
+  // Here, not in CartView: that one is replaced while the Edit view shows, and the count must
+  // carry on across it (and counts up or down only when the subtotal changes).
+  const shownSubtotal = useCountUp(subtotal)
   const openerRef = useRef<HTMLElement | null>(null)
 
   const editingLine =
@@ -100,7 +104,7 @@ export function CartDrawer() {
     return (
       <CartView
         lines={items}
-        subtotal={subtotal}
+        subtotal={shownSubtotal}
         currencyCode={currencyCode}
         isPending={isBusy}
         isCheckingOut={isCheckingOut}

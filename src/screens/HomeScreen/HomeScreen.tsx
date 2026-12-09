@@ -1,10 +1,11 @@
-import { Suspense, type ReactNode } from "react"
+import { Suspense, type CSSProperties, type ReactNode } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { connection } from "next/server"
 
 import { ApiErrorDialog } from "@/components/ApiErrorDialog/ApiErrorDialog"
 import { ProductCard, ProductCardSkeleton } from "@/components/ProductCard/ProductCard"
+import { RevealFallback } from "@/components/RevealFallback/RevealFallback"
 import { Button } from "@/components/ui/button"
 import { debugApi } from "@/lib/api/debug" // Debug: fakes a slow/failing API, see debug.ts
 import { getApiErrorDetails } from "@/lib/api/errors"
@@ -26,6 +27,7 @@ const CARD_IMAGE_SIZES =
 export function HomeScreen() {
   return (
     <div className={cn(styles.root, styles.rootDesktop)}>
+      <RevealFallback />
       <HeroSection />
       <Suspense fallback={<SignatureCakesSkeleton />}>
         <SignatureCakesSection />
@@ -54,7 +56,13 @@ function HeroSection() {
         <div aria-hidden className={styles.heroShadeTopDesktop} />
         <div aria-hidden className={styles.heroShadeHeadlineDesktop} />
         <h1 className={cn(styles.heroHeadline, styles.heroHeadlineDesktop)}>
-          Handcrafted delights for every occasion. Made fresh daily.
+          {/* One sentence per line, each entering a little after the other. */}
+          <span className={styles.heroHeadlineLine} style={{ animationDelay: "250ms" }}>
+            Handcrafted delights for every occasion.
+          </span>{" "}
+          <span className={styles.heroHeadlineLine} style={{ animationDelay: "650ms" }}>
+            Made fresh daily.
+          </span>
         </h1>
       </div>
     </section>
@@ -100,7 +108,11 @@ function SignatureCakes({ products }: SignatureCakesProps) {
   return (
     <SignatureCakesFrame>
       {products.map((product, index) => (
-        <li key={product.handle} className={cn(styles.cakesItem, styles.cakesItemDesktop)}>
+        <li
+          key={product.handle}
+          className={cn(styles.cakesItem, styles.cakesItemDesktop, styles.revealFromMd)}
+          style={getRevealIndexStyle(index)}
+        >
           <ProductCard product={product} imageSizes={CARD_IMAGE_SIZES} enterIndex={index} />
         </li>
       ))}
@@ -108,11 +120,20 @@ function SignatureCakes({ products }: SignatureCakesProps) {
   )
 }
 
+/** Where the card is in the row: the scroll reveal starts a little later for each one. */
+function getRevealIndexStyle(index: number) {
+  return { "--reveal-index": index } as CSSProperties
+}
+
 function SignatureCakesSkeleton() {
   return (
     <SignatureCakesFrame>
       {Array.from({ length: SIGNATURE_PRODUCT_COUNT }, (_, index) => (
-        <li key={index} className={cn(styles.cakesItem, styles.cakesItemDesktop)}>
+        <li
+          key={index}
+          className={cn(styles.cakesItem, styles.cakesItemDesktop, styles.revealFromMd)}
+          style={getRevealIndexStyle(index)}
+        >
           <ProductCardSkeleton />
         </li>
       ))}
@@ -128,14 +149,16 @@ type SignatureCakesFrameProps = {
 function SignatureCakesFrame({ children }: SignatureCakesFrameProps) {
   return (
     <section className={cn(styles.cakes, styles.cakesDesktop)}>
-      <div className={styles.cakesHeader}>
+      <div className={cn(styles.cakesHeader, styles.reveal)}>
         <h2 className={cn(styles.cakesTitle, styles.cakesTitleDesktop)}>Our Signature Cakes</h2>
         <Button asChild variant="text" size="inline-sm" className={styles.cakesShopLinkDesktopOnly}>
           <Link href="/shop">Shop now</Link>
         </Button>
       </div>
 
-      <ul className={cn(styles.cakesList, styles.cakesListDesktop)}>{children}</ul>
+      <ul className={cn(styles.cakesList, styles.cakesListDesktop, styles.revealBelowMd)}>
+        {children}
+      </ul>
 
       <Button asChild variant="primary" size="cta" className={styles.cakesShopButtonMobileOnly}>
         <Link href="/shop">Shop now</Link>
@@ -147,16 +170,19 @@ function SignatureCakesFrame({ children }: SignatureCakesFrameProps) {
 function BrandStorySection() {
   return (
     <section className={cn(styles.story, styles.storyDesktop)}>
-      <Image
-        src="/images/home/union-made-banner.jpg"
-        alt="A whole cake with piped cream next to a slice on a plate"
-        fill
-        sizes="100vw"
-        className={styles.storyImage}
-      />
+      {/* Taller than the section; scrolling moves it a little (parallax, see globals.css). */}
+      <div className={cn(styles.storyImageFrame, "parallax")}>
+        <Image
+          src="/images/home/union-made-banner.jpg"
+          alt="A whole cake with piped cream next to a slice on a plate"
+          fill
+          sizes="100vw"
+          className={styles.storyImage}
+        />
+      </div>
 
       <div className={styles.storyStage}>
-        <div className={cn(styles.storyContent, styles.storyContentDesktop)}>
+        <div className={cn(styles.storyContent, styles.storyContentDesktop, styles.reveal)}>
           <h2 className={cn(styles.storyTitle, styles.storyTitleDesktop)}>
             Union made is well made
           </h2>
@@ -172,7 +198,7 @@ function BrandStorySection() {
 function GroupOrderSection() {
   return (
     <section className={cn(styles.groupOrder, styles.groupOrderDesktop)}>
-      <div className={cn(styles.groupOrderContent, styles.groupOrderContentDesktop)}>
+      <div className={cn(styles.groupOrderContent, styles.groupOrderContentDesktop, styles.reveal)}>
         <div className={styles.groupOrderIntro}>
           <Image
             src="/images/home/logo-union-wordmark-green.svg"
@@ -198,7 +224,13 @@ function GroupOrderSection() {
         </Button>
       </div>
 
-      <div className={cn(styles.groupOrderImageWrapper, styles.groupOrderImageWrapperDesktop)}>
+      <div
+        className={cn(
+          styles.groupOrderImageWrapper,
+          styles.groupOrderImageWrapperDesktop,
+          styles.reveal
+        )}
+      >
         <Image
           src="/images/home/group-order.jpg"
           alt="A pistachio raspberry tart with a slice on a plate"
