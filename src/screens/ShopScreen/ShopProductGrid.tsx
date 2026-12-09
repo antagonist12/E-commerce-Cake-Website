@@ -7,9 +7,12 @@ import {
   ArrowDownWideNarrowIcon,
   ArrowDownZAIcon,
   ArrowUpNarrowWideIcon,
+  SearchIcon,
+  XIcon,
 } from "lucide-react"
 
 import { ProductCard } from "@/components/ProductCard/ProductCard"
+import { Button } from "@/components/ui/button"
 import {
   Select,
   SelectContent,
@@ -41,50 +44,107 @@ type ShopProductGridProps = {
 }
 
 /**
- * The Shop's cards with a sort menu on the right. Sorting happens here, in the browser, on the
- * list that is already loaded: no request. Equal prices keep A to Z.
+ * The Shop's cards with a sort menu and a search field. Both work in the browser on the loaded
+ * list (no request). Equal prices keep A to Z.
  */
 export function ShopProductGrid({ products, imageSizes }: ShopProductGridProps) {
   const [sort, setSort] = useState<SortId>(DEFAULT_SORT)
-  const sorted = sortProducts(products, sort)
+  const [query, setQuery] = useState("")
+  const shown = sortProducts(filterProducts(products, query), sort)
 
   return (
     <ShopGridFrame
       toolbar={
-        <Select value={sort} onValueChange={(value) => setSort(value as SortId)}>
-          <SelectTrigger variant="box" aria-label="Sort cakes">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent position="popper" align="end" variant="menu">
-            {SORT_OPTIONS.map(({ id, label, Icon }) => (
-              <SelectItem key={id} value={id} variant="menu">
-                <Icon aria-hidden />
-                {label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <>
+          <Select value={sort} onValueChange={(value) => setSort(value as SortId)}>
+            <SelectTrigger variant="box" aria-label="Sort cakes">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent position="popper" align="end" variant="menu">
+              {SORT_OPTIONS.map(({ id, label, Icon }) => (
+                <SelectItem key={id} value={id} variant="menu">
+                  <Icon aria-hidden />
+                  {label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <SearchField value={query} onChange={setQuery} />
+        </>
       }
     >
       {/* A new key per sort: the cards fade in again, one after another. */}
-      <ul key={sort} className={cn(styles.grid, styles.gridDesktop)}>
-        {sorted.map((product, index) => (
-          <li key={product.handle}>
-            <ProductCard
-              product={product}
-              compactOnMobile
-              imageSizes={imageSizes}
-              enterIndex={index}
-            />
-          </li>
-        ))}
-      </ul>
+      {shown.length === 0 ? (
+        <div role="status" className={styles.noMatch}>
+          <p>No cakes match &ldquo;{query.trim()}&rdquo;.</p>
+          <Button variant="text" size="inline-sm" onClick={() => setQuery("")}>
+            Clear search
+          </Button>
+        </div>
+      ) : (
+        <ul key={sort} className={cn(styles.grid, styles.gridDesktop)}>
+          {shown.map((product, index) => (
+            <li key={product.handle}>
+              <ProductCard
+                product={product}
+                compactOnMobile
+                imageSizes={imageSizes}
+                enterIndex={index}
+              />
+            </li>
+          ))}
+        </ul>
+      )}
     </ShopGridFrame>
   )
 }
 
+type SearchFieldProps = {
+  value: string
+  onChange: (value: string) => void
+}
+
+/** A pill with a search icon and, once something is typed, a button that clears it. */
+function SearchField({ value, onChange }: SearchFieldProps) {
+  return (
+    <div role="search" className={styles.search}>
+      <SearchIcon aria-hidden className={styles.searchIcon} />
+      <input
+        type="text"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        onKeyDown={(event) => event.key === "Escape" && onChange("")}
+        placeholder="Search cakes"
+        aria-label="Search cakes"
+        autoComplete="off"
+        className={styles.searchInput}
+      />
+      {value && (
+        <button
+          type="button"
+          aria-label="Clear search"
+          onClick={() => onChange("")}
+          className={styles.searchClear}
+        >
+          <XIcon aria-hidden className={styles.searchClearIcon} />
+        </button>
+      )}
+    </div>
+  )
+}
+
+/** Cakes whose name contains every typed word (any case); all of them when nothing is typed. */
+function filterProducts(products: ProductSummary[], query: string) {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean)
+  if (words.length === 0) return products
+  return products.filter((product) => {
+    const name = product.name.toLowerCase()
+    return words.every((word) => name.includes(word))
+  })
+}
+
 type ShopGridFrameProps = {
-  /** The sort menu; the skeleton passes a grey block of the same size. */
+  /** The search field and sort menu; the skeleton passes grey blocks of the same size. */
   toolbar: ReactNode
   children: ReactNode
 }

@@ -85,8 +85,17 @@ The 20% is baked into `public/images/paper-texture.jpg` and set on `body` throug
 | Spacing                 | 80px between every section and before the footer                        |                                                                                                                                                                                                                              |
 
 Hero readability (not in Figma): the dark gradient at the bottom is taller and stronger (60% of
-the hero, 70% black at the edge), the headline has a soft text shadow, and below 1024px a
+the hero, 90% black at the edge, 60% at 40% of the way up), the headline has a soft text shadow
+(0 2px 16px, 55% black), on mobile it sits 64px above the bottom edge (3 lines at most), and below 1024px a
 50% black gradient at the top keeps the white logo, CART and menu icon readable over the light photo.
+
+"Union made is well made" (not in Figma): a black gradient over the bottom two thirds of the photo
+(60% at the edge, 30% in the middle) keeps the small white text above 4.5:1 even on the lightest part
+of the photo.
+
+Scroll lock (cart panel, lightbox, dialogs): `html` keeps the scrollbar space (`scrollbar-gutter:
+stable`) and the margin Radix adds to the body is off, so nothing (navbar, page, back to top) moves
+sideways when a panel opens on Windows with a classic scrollbar.
 
 Values marked in the code with "Figma:" were read from the Figma properties panel. Font sizes
 for the card, footer and Group Order text were measured from a 2x export, because the
@@ -98,17 +107,17 @@ Mobile layout below Tailwind `lg` (1024px), desktop layout from `lg` up. Figma h
 
 Tablet (`md`, 768–1023px, not in Figma; design decision): Home "Our Signature Cakes" is a 2×2
 grid (gap 24px, no sideways scroll, SHOP NOW button still below); Shop shows 3 cards per row
-(gap 20px / 32px). Mobile keeps the sideways list (Home) and 2 columns (Shop); desktop keeps 4.
+(gap 20px / 32px). Mobile keeps the sideways list (Home) and 1 column (Shop, below 640px; 2 columns from 640px); desktop keeps 4.
 
-| Section         | Mobile values                                                                                            |
-| --------------- | -------------------------------------------------------------------------------------------------------- |
-| Navbar          | 64px tall, padding 14px 16px. Logo, CART and a hamburger menu only (other links in the menu)             |
-| Hero            | 360 x 640, same photo as desktop (object-cover, centered). Headline left 16, Rozha One 32/35, full width |
-| Signature Cakes | Title 22/28. Cards 288px wide, gap 8px, scroll sideways. Full-width SHOP NOW button, 40px tall           |
-| Union made      | 360 x 480, text 16px from the sides, title 20px                                                          |
-| Group Order     | Text on top, photo below (full width, 5:4), gap 32px                                                     |
-| Footer          | One column, padding 48px 16px                                                                            |
-| Spacing         | 40px between sections                                                                                    |
+| Section         | Mobile values                                                                                                                 |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Navbar          | 64px tall, padding 14px 16px. Logo, a bag icon (cart), the sun/moon icon and a hamburger menu only (other links in the menu)  |
+| Hero            | 360 x 640, same photo as desktop (object-cover, centered). Headline left 16, 64 above the bottom, Rozha One 32/35, full width |
+| Signature Cakes | Title 22/28. Cards 288px wide, gap 8px, scroll sideways. Full-width SHOP NOW button, 40px tall                                |
+| Union made      | 360 x 480, text 16px from the sides, title 20px                                                                               |
+| Group Order     | Text on top, photo below (full width, 5:4), gap 32px                                                                          |
+| Footer          | One column, padding 48px 16px                                                                                                 |
+| Spacing         | 40px between sections                                                                                                         |
 
 Navbar behavior (design decision, not in Figma): always on top of the screen. On Home it starts
 transparent and turns army green once the page is scrolled more than 50px.
@@ -150,7 +159,7 @@ Lines: solid `divider` above Cake size, after the greeting card; dashed `option-
 the size options and the two notes. A Figma note says the quantity bar is sticky at the bottom.
 
 Quantity (product page and Edit Cart, `QuantityStepper`): − / number / +. The number can also be
-typed (not in Figma): same Rozha One 20 look, no box (a focus ring for keyboard users), digits
+typed (not in Figma): Rozha One 20 in a thin box (40px tall, 12px corners, a focus ring), digits
 only (letters and symbols, also pasted, are dropped), number keypad on phones, at least 1 with
 no upper limit (at most 9 digits; the field widens with the number). − is disabled at 1; + is
 never disabled. Empty or 0 shows "Minimum quantity is 1" in
@@ -171,7 +180,7 @@ note rows and the terms. The quantity bar is hidden while loading.
 Products without sizes (one "Default Title" variant from the API): no Cake Size block and no
 dashed line under it; the notes follow the solid line straight away.
 
-Out of stock: a sold-out size is faded (40%) and cannot be picked. When every size is sold out
+Out of stock: a sold-out size is dashed and faded, keeps its size (80px) and shows a small "SOLD OUT" label on top of the box (bold 11px white on the dark text color, a little tilted; the size inside is faded to 50%), has the label "20 cm, sold out" and cannot be picked. When every size is sold out
 the button reads OUT OF STOCK and is disabled (the usual disabled button look).
 
 More than one photo (not in Figma): the photos sit side by side in a row you swipe (one at a
@@ -198,20 +207,28 @@ spacing follows Shop.
 A panel over the page, opened from CART in the navbar. Desktop: 480px wide on the right, full
 height. Mobile: comes up from the bottom and fills the screen. Paper texture background.
 
-| Part         | Values                                                                                       |
-| ------------ | -------------------------------------------------------------------------------------------- |
-| Header       | CART 24/32 bold uppercase, close icon 24px; price note EB Garamond italic 14 at 50%          |
-| Item         | Photo 80 x 80, gap 16; name 14 semibold uppercase; price Rozha One in `price`                |
-| Item details | Size plus extras ("20cm with cake wording"), 14 at 70%; "1x"; EDIT / REMOVE 12 medium        |
-| Between      | Dashed `option-border` line                                                                  |
-| Subtotal bar | White, dark line on top; SUBTOTAL 14 at 70%; total Rozha One 24; full-width 48px button      |
-| Edit view    | BACK (green), product name, cake wording + greeting card, quantity +/-, UPDATE at the bottom |
+| Part         | Values                                                                                                                                                                                                                                                                                                                                                                |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Header       | CART 24/32 bold uppercase, close icon 24px; price note EB Garamond italic 14 at 50%                                                                                                                                                                                                                                                                                   |
+| Item         | Photo 96 x 96, gap 16; name 16 semibold uppercase; price Rozha One 18 in `price`                                                                                                                                                                                                                                                                                      |
+| Item details | Size (16 at 70%), then `Wording: "..."` and `Card: "..."` (only when filled; 12 at 70%, two lines then "...", full text in the tooltip; also in the Order Summary); a small quantity stepper (− / number / +, answers at once, saved 0.5s after the last press, total and subtotal follow); EDIT 14 medium and a trash icon (aria-label "Remove <name>", 40px target) |
+| Between      | Dashed `option-border` line                                                                                                                                                                                                                                                                                                                                           |
+| Subtotal bar | White, dark line on top; SUBTOTAL 14 at 70%; total Rozha One 24; full-width 48px button                                                                                                                                                                                                                                                                               |
+| Edit view    | BACK (green), product name, cake wording + greeting card, quantity +/-, UPDATE at the bottom                                                                                                                                                                                                                                                                          |
 
-Empty cart (not in Figma): centered in the panel, a line drawing of a two-tier cake with a candle
-(96px, 1.5px lines in `primary` green, light green in dark mode, square ends, no fill),
-"YOUR CART IS EMPTY" (16/24 semibold uppercase), one line at 70% black ("Pick something sweet
-from our shop.") and a SHOP NOW primary button that closes the panel and goes to the Shop. It all
-fades in (500 ms). The subtotal bar and CHOOSE DELIVERY TIME are hidden.
+Empty cart (not in Figma): centered in the panel. A line drawing of a two-tier cake with a candle (144px,
+1.5px lines in `primary` green, light green in dark mode, square ends, no fill) on a soft green disc
+(`primary` at 10%) in a 192px stage, with a dashed ring around it and seven small round bubbles in green and red like
+crumbs (each swells and glows, then fades, 3 to 3.8s, on its own time). The cake floats up and down (7px, 4s), the flame flickers (1.4s) and eight small four-point sparkles
+come and go around it: each fades and grows in, then fades out (2.4 to 3.6s), every one with its own delay,
+so a few are always lit and the lit ones keep changing. All of it is still with reduced motion (the
+sparkles do not show). Under the picture: "YOUR CART IS EMPTY" (16/24 semibold uppercase), one line at 70%
+black ("Pick something sweet from our shop.") and a SHOP NOW primary button that closes the panel and goes
+to the Shop. Then "Try our best sellers" (12px bold uppercase, 60% black) with up to three cakes (best
+sellers first, from the products API, cached 30s): a white rounded row with a 56px rounded photo, the name
+(cut with "...") and the price in the red display font, soft card shadow; a click closes the panel and opens the
+cake. If the products cannot be loaded, nothing shows there. It all fades in (500 ms). The panel scrolls
+if the screen is too short. The subtotal bar and CHOOSE DELIVERY TIME are hidden.
 
 While a cart request runs: Add to Cart reads ADDING..., UPDATE reads SAVING..., and both, plus
 REMOVE, are disabled (the usual disabled look). A product without sizes shows no size in the
@@ -225,7 +242,7 @@ cart to your account. It will be linked at checkout." The cart held at login alw
 never merged with the saved cart.
 
 "Item added to cart" toast (not in Figma): shadcn `sonner`, top center just under the navbar.
-White box, 1px dark border, square, no shadow, Montserrat 14 medium; VIEW CART on the right in
+White box, rounded (16px), no border, a soft shadow (`shadow-card-hover`), Montserrat 14 medium; VIEW CART on the right in
 the primary button look (army green, white bold uppercase 12, 32px tall). VIEW CART opens the
 cart panel; every toast closes by itself after 3 seconds (the timer
 waits while the pointer is over the toast or the tab is hidden).
@@ -288,6 +305,15 @@ has passed (e.g. picked yesterday) counts as not picked.
 
 ## Login and Register (Figma "Login/Register" and "Register")
 
+Not in Figma: a guest sent here by PROCEED TO CHECKOUT (the URL has `?redirect=`) sees a toast and a
+small note above the boxes: "Log in to complete your order. Your cart is saved." A direct visit to
+Login shows no note. Register keeps `?redirect=`.
+
+Footer: the year in the copyright line is the current year (read inside `use cache`, renewed daily).
+
+Mobile quantity bar: tighter (about 76px tall): small QUANTITY label over the stepper, vertical
+padding 10px; on desktop it is as in Figma.
+
 Own pages (`/login`, `/register`), not views in the cart panel: in Figma they are full frames
 with the footer. Login comes after PROCEED TO CHECKOUT; REGISTER on Login goes to Register.
 
@@ -331,15 +357,36 @@ right; a long message wraps); on Register just above REGISTER, the same spot nex
 edited. Errors the visitor can't fix (server error, too many requests, no network) open the API
 error popup with CLOSE only instead; what was typed stays.
 
-ACCOUNT in the navbar (desktop and the mobile menu) goes to Login when logged out.
+Navbar icons (Not in Figma): CART and ACCOUNT are icons (lucide, 20px) in round 40px click
+targets with a light hover circle; each has an `aria-label` and a `title` ("Cart, 3 items", "Account")
+and the usual focus ring. The cart is a bag; its red count bubble (see "CART count" below) hangs off the top right
+of the icon. The sun/moon switch and the hamburger button are 40px targets too. SHOP, GROUP ORDER and FAQ stay text.
 
-Navbar account menu (Not in Figma): when logged in, desktop shows the customer's full name (`displayName`, else first + last name; cut with "…" after 160px) (12px bold
-uppercase, like the other links) with a small down arrow instead of ACCOUNT. Clicking it opens a
-small menu under it, aligned right: square white box, thin dark border, no shadow, one item
-LOGOUT (12px bold uppercase, light green row on hover/focus). Keyboard: Tab to the name,
-Enter/Space opens, Esc closes. Mobile: the menu panel ends with a thin line, the full name
-(16px bold uppercase) and LOGOUT under it. While the saved login is checked on page load,
-ACCOUNT keeps its space but is hidden, so it never flashes before the name.
+Account when logged out: a person icon (outline) linking to Login (also in the mobile menu, as the text
+ACCOUNT). While the saved login is checked on page load, an invisible 40px circle keeps the space,
+so the bar never jumps.
+
+Account when logged in (Not in Figma): an army green circle (32px, white 2px ring so it shows on the
+green bar) with white bold initials: first letter of the first name + first letter of the last name,
+capital ("AF"); one letter when there is no last name (the display name is used if both are empty).
+Clicking it opens a rounded menu under it (same look as the other dropdowns, `variant="flat"`, aligned
+right, 8px below): the full name on top (plain text, not a link, cut with "…" after 224px, full name in
+`title`), a thin line, "Edit profile" (a link to `/profile`, a "Coming soon" page with a BACK button) and
+"Logout". Keyboard: Tab to the circle, Enter/Space opens, arrows move, Esc closes and focus goes back to the
+circle. Mobile: see "Mobile menu" below.
+
+Mobile menu (Not in Figma, `MobileMenu`, Adit chose this look over a cream one): the hamburger opens a side
+panel from the right, 88% of the screen wide (max 384px), rounded on the left (24px). Green gradient (165deg,
+`primary` to `primary` mixed with 45% black), the white logo and a close button at the top, a very faint big logo
+(6%, tilted 6 degrees, 92% of the panel width) at the bottom left, all of it inside the panel (also on a tablet). One row per link, each a glass card (white 10%, thin white 10% ring, blur; 8px between rows, the same as inside the account card) with an
+icon in a lighter circle (Shop = store, Group Order = people, FAQ = question mark, Account = person; bold uppercase 16px, no
+arrows; lighter on hover). When logged in, a card (white 5%) replaces ACCOUNT: an initials circle with a white ring, the full
+name, the e-mail, and the rows EDIT PROFILE (pencil) and LOGOUT (exit icon). At the bottom the WhatsApp number and the
+e-mail from the footer, with small icons.
+
+Login toast (Not in Figma): after a real login the toast "You are logged in." shows (after Register:
+"Your account is ready. You are logged in."), same look as the logout toast. It stays on screen through
+the move to Home (above the opening screen when that shows). Not shown when a saved login is found on page load.
 
 Logout toast (Not in Figma): after LOGOUT (desktop menu or mobile menu) the toast "You have been
 logged out." shows, same look as "Item added to cart" but with no button. The visitor stays on
@@ -349,7 +396,7 @@ the same page; the cart is kept.
 
 Shown when an API request fails: a page section (Home "Our Signature Cakes", Shop grid, Product
 detail), a cart request (add, edit, remove, loading the saved cart), or an error the visitor
-can't fix on Login, Register or checkout. The text comes from `lib/api/errors.ts`. shadcn
+can't fix on Login, Register or checkout. The text comes from `lib/api/errors.ts` (texts in `lib/messages.ts`). shadcn
 AlertDialog, variant `flat`: square white box, no visible title (a screen-reader-only title
 "Error"), one line of text, then CLOSE (Button `text`) and TRY AGAIN (Button `primary`, `cta`).
 
@@ -366,8 +413,8 @@ page does not move when the real cards replace them.
 
 ## Light / dark mode (not in Figma)
 
-A sun / moon icon button (20px icon, same `text` button as CART) in the navbar: after ACCOUNT on
-desktop, between CART and the menu button on mobile. Sun = light mode is on, moon = dark mode is
+A sun / moon icon button (20px icon in a 40px target) in the navbar: after the account icon on
+desktop, between the cart and the menu button on mobile. Sun = light mode is on, moon = dark mode is
 on; a click switches. Light by default; the system setting is ignored; the choice is remembered.
 
 Dark mode only swaps the color tokens (`.dark` in `globals.css`):
@@ -405,7 +452,8 @@ tokens.
   HOME (primary button), between the navbar and footer; "Product not found" uses the same page.
 - **Coming soon pages:** `/group-order`, `/faq` (title "Coming soon"), `/forgot-password`,
   `/terms`, `/privacy` (their own title) use the 404 page's look with the text "We're still baking
-  this page. Check back soon." and BACK TO HOME. They say nothing else about the page. The nav,
+  this page. Check back soon." and a BACK button that returns to the page the visitor came from
+  (Forgot Password goes back to Login, Terms to Register); with no page before it, to Home. They say nothing else about the page. The nav,
   footer, Home "Discover more", Login "Forgot Password" and the Register Terms and Privacy links
   go to them (the register links open in a new tab). The footer's Instagram and WhatsApp links
   still go to `#` until the real addresses are known.
@@ -431,7 +479,7 @@ Subtle and fast; all of them are off when the visitor prefers reduced motion (`m
   navbar along a slight arc (0.75 s, `lib/utils/flyToCart.ts`; to remove it, delete that file
   and its call, `data-fly-source` and `data-cart-target`). Not when the photo is off screen.
 - **CART count:** a red round bubble (`cart-badge` token, white number) with the total quantity
-  hangs off the top right of "CART" (no layout change); "99+" above 99. It pops (scale 1.35, 300 ms)
+  sits at the top right of the cart icon (no layout change); "99+" above 99. It pops (scale 1.35, 300 ms)
   when the number changes after the cart has loaded. The button's label reads "Cart, N items".
 - **Cart panel:** lines slide in while fading (from the right in the side panel, from below in
   the bottom sheet), 40 ms apart. The subtotal counts to its new value over 400 ms, only when it
@@ -459,16 +507,25 @@ Subtle and fast; all of them are off when the visitor prefers reduced motion (`m
   `<html data-splash="seen">` before the first paint so a seen splash never flashes). The page does
   not scroll while it shows. The hero headline waits (paused) until the screen starts to fade, so
   its fade-in is seen (`html[data-splash=active]`). A client-side move to Home (the visit began on
-  another page) shows no splash. With reduced motion: no fill, it just fades when ready. Without
+  another page) shows no splash, with one exception: it shows once more when the visitor leaves
+  Login or Register for Home without logging in (the logo). Logging in or registering successfully shows none. The Navbar sets a flag (`sessionStorage` key `union-splash-replay`) while
+  Login or Register is open and clears it on any other page except Home; the splash uses it and then
+  removes it (so the logo on Shop does not trigger it). With reduced motion: no fill, it just fades when ready. Without
   JavaScript it is hidden.
+- **Hero scroll hint (Home, 768px and up, not in Figma):** one column at the bottom right of the
+  hero: a 1px, 80px white line, small uppercase "Scroll for more" written downwards (so it stays clear of
+  the headline), and a second line. A light stretch (96px, `transform` only) runs down the first line
+  in 1.44s, then the same stretch at the same speed down the second line (1.6s later), in a loop (3.2s),
+  so the light seems to pass from one line to the next. Reduced motion: the lines are still. Hidden from screen readers; it fades out over the first 160px of
+  scrolling (CSS scroll timeline) and leaves with the hero.
 - **SHOP NOW arrow:** the SHOP NOW buttons (Home section links and the empty cart) have a small
   arrow after the text that slides 4px right on hover or keyboard focus (`ArrowSlide`); no slide
   with reduced motion.
 - **Back to top:** a 48px round army green button at the bottom right (16px from the edge, 24px
   from 1024px), shown after scrolling 600px (fades in and rises 12px). Click scrolls to the top
   smoothly (at once with reduced motion). Under the cart panel and dialogs. On the product page it
-  sits 112px (128px desktop) above the bottom so it stays above the sticky Add to Cart bar
-  (`data-sticky-bar`).
+  sits 96px (128px desktop) above the bottom, but only while the sticky Add to Cart bar
+  (`data-sticky-bar`) is stuck to the bottom of the screen; past the bar it drops to the normal place.
 - **Rounded shapes (Adit's call, 9 Dec; a change from the square Figma look):** one soft radius
   scale. Product cards, the Group Order photo, login/register cards, the quantity bar, the delivery summary and the
   product photo are 18px; photos inside the card, thumbnails, cart item photos, buttons (primary
@@ -484,6 +541,10 @@ Subtle and fast; all of them are off when the visitor prefers reduced motion (`m
   keyboard focus: light green. The picked row: bold green text on a slightly stronger light green,
   with a green tick. The Delivery date calendar popover and its day cells use the same rounded
   shapes (day cells 12px, prev/next buttons round).
+- **Shop search (not in Figma):** a pill search field (44px tall, same look as the sort menu, search icon
+  at the start, a clear X once something is typed, Escape clears) on the same row, right after the
+  sort menu and wide (up to 672px; the rest of the row stays empty); under the sort menu on a phone. It filters the loaded cakes by name as you type (every
+  word must be in the name, any case) with no request. No match: "No cakes match "..."." with CLEAR SEARCH.
 - **Shop sort menu:** the dropdown above, 40px tall, with an icon per option: Price: High to low
   (the default), Price: Low to high, Name: A to Z, Name: Z to A. Done in the browser on the loaded
   list (equal prices go A to Z); the cards fade in again after a change. The loading skeleton
@@ -521,7 +582,7 @@ from `overlayClassName` on `SheetContent` (cart backdrop) and `DialogContent` (i
 | `select.tsx`        | trigger `box` / `field-box` (+ `underline-lg` unused), content `flat` / `menu`, item `box` / `menu` (+ `highlight` unused) | Shop sort (`box`, `flat`, `box`); Delivery time (`field-box`, `menu`, `menu`)                                                                                                        |
 | `dropdown-menu.tsx` | variant `flat` on `DropdownMenuContent` and `DropdownMenuItem`                                                             | Navbar account menu: square white box, thin army green border, no shadow; LOGOUT as a tall row (48px) with an icon, light green with a green bar on hover, soft shadow               |
 | `popover.tsx`       | content `flat`                                                                                                             | Delivery calendar box: square, thin border, no shadow                                                                                                                                |
-| `sonner.tsx`        | theme from `next-themes`, design colors, position, 3 s duration                                                            | Toast: white, dark border, square, no shadow, army green action button; top center under the navbar ("Item added to cart")                                                           |
+| `sonner.tsx`        | theme from `next-themes`, design colors, position, 3 s duration                                                            | Toast: white, rounded 16px, no border, soft shadow, army green action button; top center under the navbar ("Item added to cart")                                                     |
 | `dialog.tsx`        | installed; `overlayClassName` on `DialogContent`                                                                           | Product image lightbox (full screen, dark backdrop)                                                                                                                                  |
 | `toggle.tsx`        | variant `size-option`, size `option`                                                                                       | Cake size options (via `ToggleGroup` in `toggle-group.tsx`, installed unchanged): 80px, 1px dashed; picked: a 2px solid army green ring (`::after`) fades in over it; sold out faded |
 
@@ -535,3 +596,9 @@ Not switched to a ui component, on purpose:
 
 Cake size options use `ToggleGroup` `type="single"` (Radix: arrow keys move between sizes,
 sold-out sizes are skipped). Clicking the size that is already picked keeps it picked.
+
+## Dark mode: primary buttons
+
+In dark mode `--primary` is a brighter army green (`--army-green-bright`, #5C6B2F): about 3.2:1 against the
+page and white text on it is about 5.8:1 (AA). It covers the primary buttons, the navbar bar, badges and
+the avatar. Light mode is unchanged. Green text and lines on dark still use `--army-green-light`.
