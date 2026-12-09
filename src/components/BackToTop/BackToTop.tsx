@@ -12,19 +12,21 @@ import { styles } from "./BackToTop.styles"
 const SHOW_AFTER = 600
 
 /**
- * A round "back to top" button, bottom right, shown after scrolling down. Rendered once in the
- * root layout. It scrolls smoothly (at once with reduced motion). On a page with a sticky bar
- * (`data-sticky-bar`, the product page) it sits higher, above that bar.
+ * A round "back to top" button, bottom right, shown after scrolling down; scrolls smoothly
+ * (at once with reduced motion). Rendered once in the root layout. On the product page it sits
+ * above the Add to Cart bar while that bar is stuck to the bottom.
  */
 export function BackToTop() {
   const [isVisible, setIsVisible] = useState(false)
-  // A page with a sticky bar at the bottom (product page): the button sits above it.
+  // The product page's Add to Cart bar is stuck to the bottom: the button sits above it.
   const [hasStickyBar, setHasStickyBar] = useState(false)
 
   useEffect(() => {
     function update() {
       setIsVisible(window.scrollY > SHOW_AFTER)
-      setHasStickyBar(document.querySelector("[data-sticky-bar]") !== null)
+      // Higher only while the bar is stuck to the bottom of the screen; past it, the button drops.
+      const bar = document.querySelector("[data-sticky-bar]")?.getBoundingClientRect()
+      setHasStickyBar(!!bar && bar.top < window.innerHeight && bar.bottom >= window.innerHeight - 1)
     }
     update()
     window.addEventListener("scroll", update, { passive: true })

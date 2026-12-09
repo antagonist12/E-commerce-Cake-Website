@@ -15,6 +15,7 @@ import {
   GREETING_CARD_MAX_LENGTH,
   toSavedNote,
 } from "@/lib/cart/notes.utils"
+import { ITEM_ADDED, VIEW_CART } from "@/lib/messages"
 import { formatPrice } from "@/lib/price"
 import type { Product, ProductVariant } from "@/lib/product/product.types"
 import { cn } from "@/lib/utils"
@@ -41,11 +42,11 @@ export function ProductPurchaseForm({ product, children }: ProductPurchaseFormPr
   const [cakeWording, setCakeWording] = useState<string | null>(null)
   const [greetingCard, setGreetingCard] = useState<string | null>(null)
   const [quantity, setQuantity] = useState<number | null>(1)
-  // Counts picks of another size: the price is keyed by it, so only a change rolls (not page load).
+  // Counts picks of another size: the price is keyed by it, so only a change rolls.
   const [sizeChangeCount, setSizeChangeCount] = useState(0)
   const { addItem, openCart, isPending } = useCart()
   const [isAdding, setIsAdding] = useState(false)
-  // After a successful add the button shows a check for a moment (every add restarts the time).
+  // After a successful add the button shows a check for a moment.
   const [addedCount, setAddedCount] = useState(0)
   const isJustAdded = addedCount > 0 && !isAdding
   const quantityLabelId = useId()
@@ -87,7 +88,7 @@ export function ProductPurchaseForm({ product, children }: ProductPurchaseFormPr
     if (isAddedToCart) {
       setAddedCount((count) => count + 1)
       flyToCart()
-      toast("Item added to cart", { action: { label: "View cart", onClick: openCart } })
+      toast(ITEM_ADDED, { action: { label: VIEW_CART, onClick: openCart } })
     }
   }
 
@@ -198,15 +199,24 @@ function SizeSection({ variants, selectedVariantId, onSelect }: SizeSectionProps
         {variants.map((variant) => {
           const { value, unit } = splitSizeLabel(variant.title)
 
+          const isSoldOut = !variant.availableForSale
+
           return (
             <ToggleGroupItem
               key={variant.id}
               value={variant.id}
-              disabled={!variant.availableForSale}
-              aria-label={variant.title}
+              disabled={isSoldOut}
+              aria-label={isSoldOut ? `${variant.title}, sold out` : variant.title}
+              aria-disabled={isSoldOut || undefined}
+              // The label on top must stay clear: only the size inside is faded.
+              className={isSoldOut ? "disabled:opacity-100 dark:disabled:opacity-100" : undefined}
             >
-              <span className={styles.sizeValue}>{value}</span>
-              {unit && <span className={styles.sizeUnit}>{unit}</span>}
+              <span className={isSoldOut ? styles.sizeContentSoldOut : styles.sizeContent}>
+                <span className={styles.sizeValue}>{value}</span>
+                {unit && <span className={styles.sizeUnit}>{unit}</span>}
+              </span>
+              {/* On top of the box (not inside it), so the box keeps its size. */}
+              {isSoldOut && <span className={styles.sizeSoldOut}>Sold out</span>}
             </ToggleGroupItem>
           )
         })}

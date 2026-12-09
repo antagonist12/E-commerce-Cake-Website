@@ -6,13 +6,12 @@ import { cn } from "cn"
 import { CheckIcon } from "lucide-react"
 import { Checkbox as CheckboxPrimitive } from "radix-ui"
 
-// Union Bakery change (not from shadcn): the `variant` and `size` props were added. See docs/DESIGN.md
-// "Changes to shadcn components".
+// Union Bakery change: `variant` and `size` props. See docs/DESIGN.md "Changes to shadcn components".
 const checkboxVariants = {
   default: "",
-  // Square box with a dark border; filled dark with a light tick when checked.
+  // Square box, dark border; checked: dark fill with a light tick (light fill, dark tick in dark mode).
   square:
-    "rounded-md border-foreground data-checked:border-foreground data-checked:bg-foreground data-checked:text-background",
+    "rounded-md border-foreground data-checked:border-foreground data-checked:bg-foreground data-checked:text-background dark:data-checked:bg-foreground",
 }
 
 const checkboxSizes = {
