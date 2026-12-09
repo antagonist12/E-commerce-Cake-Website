@@ -22,8 +22,9 @@ import {
 } from "@/components/ui/select"
 import type { ProductSummary } from "@/lib/product/product.types"
 import { cn } from "@/lib/utils"
-import { filterByPrice } from "./ShopScreen.utils"
+
 import { styles } from "./ShopScreen.styles"
+import { filterByPrice } from "./ShopScreen.utils"
 
 const SORT_OPTIONS = [
   { id: "price-desc", label: "Price: High to low", Icon: ArrowDownWideNarrowIcon },

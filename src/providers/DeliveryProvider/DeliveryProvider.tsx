@@ -29,9 +29,9 @@ type DeliveryProviderProps = {
 }
 
 /**
- * The delivery choices (date, time slot, phone, address) for the whole site, next to the cart. Kept here,
- * not in the cart panel, so closing the panel does not lose them; checkout reads them through
- * `useDelivery()`.
+ * The delivery choices (date, time slot, phone, address) for the whole site, next to the cart.
+ * Kept here, not in the cart panel, so closing the panel does not lose them; checkout reads them
+ * through `useDelivery()`.
  *
  * Sent to the API only at checkout (`CheckoutProvider`). Not saved between visits, except
  * through Login when a guest checks out.

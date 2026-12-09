@@ -254,7 +254,7 @@ then replaces its cart with it (no guessing ahead of the API).
    returns its new id, which is saved like any other response (no popup, no reload). The button
    reads ADDING... while it runs. Success → toast "Item added to cart" with VIEW CART (`openCart()`); the panel does not
    open by itself.
-3. Edit: `CartItem` EDIT → `EditLineView` → UPDATE → `updateLine()` → `updateCartLine` (POST
+3. Edit: `CartItem` edit button → `EditLineView` → UPDATE → `updateLine()` → `updateCartLine` (POST
    /update-cart-line; an empty note is sent as "" so the API removes it). Back to the cart list
    only after it worked. UPDATE reads SAVING... and is disabled while it runs.
 4. Remove: `CartItem` REMOVE → `removeItem()` → `removeCartLine` (POST /remove-cart-item,
@@ -341,7 +341,7 @@ Auth, Cart and Delivery because it needs all three) holds the flow:
    used to wait for that, because in the root layout it stops the product pages from being
    prebuilt.
 4. While it runs (`isCheckingOut`): PROCEED reads "Processing order..."; BACK, the date, time and
-   phone fields, the close X, EDIT and REMOVE are disabled; `CartDrawer` ignores close requests
+   phone fields, the close X, the edit and remove buttons are disabled; `CartDrawer` ignores close requests
    and blocks Esc and clicks outside. A ref also stops a fast double click from ordering twice.
 
 **Note limits**

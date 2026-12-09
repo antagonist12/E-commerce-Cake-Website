@@ -206,7 +206,7 @@ spacing follows Shop.
 ## Cart (Figma "Add to Cart" and "Edit Cart")
 
 A panel over the page, opened from CART in the navbar. Desktop: 480px wide on the right, full
-height. Mobile: comes up from the bottom and fills the screen. Paper texture background.
+height. Mobile: comes up from the bottom and fills the screen. Same colour as the page (`--page-background`).
 
 | Part         | Values                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -232,7 +232,7 @@ cake. If the products cannot be loaded, nothing shows there. It all fades in (50
 if the screen is too short. The subtotal bar and CHOOSE DELIVERY TIME are hidden.
 
 While a cart request runs: Add to Cart reads ADDING..., UPDATE reads SAVING..., and both, plus
-REMOVE, are disabled (the usual disabled look). A product without sizes shows no size in the
+the remove button, are disabled (the usual disabled look). A product without sizes shows no size in the
 cart line (only "With cake wording" etc., or nothing).
 
 Updating the cart after login, register or logout (not in Figma): while the cart is brought
@@ -283,7 +283,7 @@ logging in the panel opens again on Delivery and the order is placed by itself. 
 places the order right away.
 
 While the order is placed (not in Figma): the button reads PROCESSING ORDER... and is disabled;
-BACK, the three fields, the cart's close X, EDIT and REMOVE are disabled too (the usual disabled
+BACK, the three fields, the cart's close X, the edit and remove buttons are disabled too (the usual disabled
 look), and the panel can't be closed by Esc or a click on the backdrop. Everything comes back
 when the API answers.
 
@@ -425,19 +425,19 @@ on; a click switches. Light by default; the system setting is ignored; the choic
 
 Dark mode only swaps the color tokens (`.dark` in `globals.css`):
 
-| Token                                                                                           | Light                  | Dark                                  |
-| ----------------------------------------------------------------------------------------------- | ---------------------- | ------------------------------------- |
-| `background`                                                                                    | white + paper texture  | `#141112` + faint texture (multiply)  |
-| `foreground` and `*-foreground`                                                                 | raisin black `#211D1F` | cream `#F3EFE8`                       |
-| `card`, `popover`                                                                               | white                  | raisin black `#211D1F`                |
-| `muted-foreground`                                                                              | raisin black 70%       | cream 70%                             |
-| `border`, `input`, `card-border`                                                                | light grey             | white 15%                             |
-| `divider`, `option-border`                                                                      | raisin / charcoal mix  | white 30% / 40%                       |
-| `skeleton`                                                                                      | raisin black 15%       | white 12%                             |
-| `skeleton-shine`                                                                                | white 55%              | white 10%                             |
-| `price`                                                                                         | `#661419`              | `#E2A3A7` (lighter, readable on dark) |
-| `primary` (navbar, buttons, badges)                                                             | army green `#3F4B1F`   | unchanged                             |
-| green text / lines (`text-primary`, `border-primary`, selected size, focus ring, logo on Login) | army green             | lighter army green `#A3B46B`          |
+| Token                                                                                           | Light                       | Dark                                  |
+| ----------------------------------------------------------------------------------------------- | --------------------------- | ------------------------------------- |
+| `background`                                                                                    | white (the page: `#FCFCFA`) | `#141112`                             |
+| `foreground` and `*-foreground`                                                                 | raisin black `#211D1F`      | cream `#F3EFE8`                       |
+| `card`, `popover`                                                                               | white                       | raisin black `#211D1F`                |
+| `muted-foreground`                                                                              | raisin black 70%            | cream 70%                             |
+| `border`, `input`, `card-border`                                                                | light grey                  | white 15%                             |
+| `divider`, `option-border`                                                                      | raisin / charcoal mix       | white 30% / 40%                       |
+| `skeleton`                                                                                      | raisin black 15%            | white 12%                             |
+| `skeleton-shine`                                                                                | white 55%                   | white 10%                             |
+| `price`                                                                                         | `#661419`                   | `#E2A3A7` (lighter, readable on dark) |
+| `primary` (navbar, buttons, badges)                                                             | army green `#3F4B1F`        | unchanged                             |
+| green text / lines (`text-primary`, `border-primary`, selected size, focus ring, logo on Login) | army green                  | lighter army green `#A3B46B`          |
 
 The footer stays raisin black (a bit lighter than the dark page). Photos, the hero and the
 banners do not change. Popups, menus, the calendar, the cart panel and the toast follow the
@@ -446,8 +446,8 @@ tokens.
 ## Accessibility and small states (not in Figma, Phase 7)
 
 - **Text contrast (WCAG AA):** the 50% / 60% grey texts (price notes, product notes, note hints,
-  counters) are now 70% black (5.6:1 on the paper texture; 50% was 3.1:1). Placeholders
-  ("Enter email", "Pick a date", "Pick a time") are 65% (4.8:1). Icons stay at 50%.
+  counters) are now 70% black (6.1:1 on `#FCFCFA`; 50% was 3.2:1). Placeholders
+  ("Enter email", "Pick a date", "Pick a time") are 65% (5.1:1). Icons stay at 50%.
 - **Focus ring:** keyboard focus shows a 2px ring in army green (lighter green in dark mode),
   white on the navbar, mobile menu and footer.
 - **Skip to content:** first Tab on every page; a small page-colored box top left with bold
@@ -580,7 +580,7 @@ from `overlayClassName` on `SheetContent` (cart backdrop) and `DialogContent` (i
 | File                | Added                                                                                                                      | Used for                                                                                                                                                                             |
 | ------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `button.tsx`        | variant `primary`                                                                                                          | Army green, square, bold uppercase: Add to Cart, Shop Now, Discover More, cart and auth buttons                                                                                      |
-|                     | variant `text`                                                                                                             | Bold uppercase text, no box: CART, BACK, EDIT, REMOVE, Shop now (desktop), close and menu icons                                                                                      |
+|                     | variant `text`                                                                                                             | Bold uppercase text, no box: CART, BACK, Shop now (desktop). Icon-only, no box: close, menu, and in the cart line the pencil (edit) and the red trash (remove)                       |
 |                     | variant `quantity`                                                                                                         | Round green outline +/- (product page, Edit Cart), faded at 1 (−)                                                                                                                    |
 |                     | variant `field`                                                                                                            | Delivery date: looks like an underlined field, grey while empty (`data-empty`)                                                                                                       |
 |                     | sizes `cta-sm` `cta` `cta-lg`                                                                                              | 40px / 12px text, 40px / 14px, 48px / 14px                                                                                                                                           |

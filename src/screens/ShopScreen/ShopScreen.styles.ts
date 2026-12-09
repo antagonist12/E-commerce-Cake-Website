@@ -29,7 +29,8 @@ export const styles = defineStyles({
   // Same size as the menu (`box` select trigger), so the page does not move when it appears.
   sortSkeleton: "h-11 w-full rounded-full sm:w-56",
   // Same sizes as the real fields, in the same order (sort, price range, search).
-  priceSkeleton: "h-11 w-full rounded-full sm:w-72",
+  // 2 x 128px boxes and the 8px dash, with the 8px gaps: 280px.
+  priceSkeleton: "h-11 w-full rounded-full sm:w-70",
   searchSkeleton: "h-11 w-full rounded-full sm:max-w-xs sm:min-w-44 sm:flex-1",
 
   // Product grid: 1 column on a phone, 2 from 640px, 3 on md, 4 on desktop

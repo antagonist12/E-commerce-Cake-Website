@@ -10,6 +10,14 @@ export function saveLastPage(path: string) {
   }
 }
 
+export function clearLastPage() {
+  try {
+    window.sessionStorage.removeItem(LAST_PAGE_KEY)
+  } catch {
+    // Fine.
+  }
+}
+
 export function getLastPage(): string | null {
   try {
     return window.sessionStorage.getItem(LAST_PAGE_KEY)
