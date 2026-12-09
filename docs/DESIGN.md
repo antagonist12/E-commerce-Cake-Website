@@ -550,9 +550,14 @@ Subtle and fast; all of them are off when the visitor prefers reduced motion (`m
   with a green tick. The Delivery date calendar popover and its day cells use the same rounded
   shapes (day cells 12px, prev/next buttons round).
 - **Shop search (not in Figma):** a pill search field (44px tall, same look as the sort menu, search icon
-  at the start, a clear X once something is typed, Escape clears) on the same row, right after the
-  sort menu and wide (up to 672px; the rest of the row stays empty); under the sort menu on a phone. It filters the loaded cakes by name as you type (every
-  word must be in the name, any case) with no request. No match: "No cakes match "..."." with CLEAR SEARCH.
+  at the start, a clear X once something is typed, Escape clears) on the same row, last after the
+  sort menu and the price range (up to 320px wide; on a narrow tablet it drops to a second row); under them on a phone. It filters the loaded cakes by name as you type (every
+  word must be in the name, any case) with no request. No match: "No cakes match your filters." with CLEAR FILTERS (it resets the search and both prices).
+- **Shop price range (not in Figma, Adit's idea):** two number boxes "Min price" – "Max price" (pill, 44px
+  tall, 128px wide each) between the sort menu and the search. Digits only (also when pasted), up to 9. The
+  number is the one the cards show (thousands: 640 = IDR 640,000). Both ends are included; an empty box
+  does not limit that side. Done in the browser on the loaded list, with no request, together with the
+  search and the sort. The loading skeleton has a grey block of the same size, in the same order.
 - **Shop sort menu:** the dropdown above, 40px tall, with an icon per option: Price: High to low
   (the default), Price: Low to high, Name: A to Z, Name: Z to A. Done in the browser on the loaded
   list (equal prices go A to Z); the cards fade in again after a change. The loading skeleton

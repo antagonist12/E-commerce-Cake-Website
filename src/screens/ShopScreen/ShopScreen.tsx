@@ -81,6 +81,7 @@ function ProductGridSkeleton() {
       toolbar={
         <>
           <Skeleton aria-hidden className={styles.sortSkeleton} />
+          <Skeleton aria-hidden className={styles.priceSkeleton} />
           <Skeleton aria-hidden className={styles.searchSkeleton} />
         </>
       }

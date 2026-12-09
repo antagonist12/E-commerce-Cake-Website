@@ -23,7 +23,7 @@ A cake shop storefront for Union Bakery
 - Responsive from small phones (375px) to wide desktop
 - Light / dark mode
 - Motion beyond Figma, all off with reduced motion: opening screen, scroll reveal and slow photo zoom on Home, a product that flies into the cart, shimmering skeletons, an image lightbox that grows out of the thumbnail
-- Shop: search and sort (price, name)
+- Shop: search, price range (min and max) and sort (price, name)
 - Navbar: cart count bubble, account menu (initials, Edit profile, Logout), mobile menu; back-to-top button
 - Error handling: validation errors inline, server / rate-limit / network errors as a popup
 - Cart per customer: put aside on logout, brought back on login; the cart you hold when you log in always wins
