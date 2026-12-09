@@ -1,21 +1,16 @@
 import type { CartLine } from "@/lib/cart/cart.types"
 
 /**
- * The small line under the product name, e.g. "20 cm with cake wording". A product without sizes
- * has no size, so only the extras are shown (or nothing).
+ * The custom texts on a line, in order: cake wording, then greeting card. Only those filled in.
  *
  * @example
- * describeLine({ variantTitle: "20 cm", cakeWording: "Happy Birthday!", ... })
- * // "20 cm with cake wording"
- * describeLine({ variantTitle: undefined, greetingCard: "Best wishes", ... })
- * // "With greeting card"
+ * getLineExtras({ cakeWording: "Happy Birthday!", greetingCard: undefined, ... })
+ * // [{ key: "wording", label: "Wording", text: "Happy Birthday!" }]
  */
-export function describeLine(line: CartLine) {
-  const extras = [line.cakeWording && "cake wording", line.greetingCard && "greeting card"].filter(
-    Boolean
-  )
-  const extrasText = extras.join(" and ")
-
-  if (!line.variantTitle) return extrasText ? `With ${extrasText}` : ""
-  return extrasText ? `${line.variantTitle} with ${extrasText}` : line.variantTitle
+export function getLineExtras(line: CartLine) {
+  const extras = [
+    { key: "wording", label: "Wording", text: line.cakeWording },
+    { key: "card", label: "Card", text: line.greetingCard },
+  ]
+  return extras.filter((extra): extra is typeof extra & { text: string } => Boolean(extra.text))
 }

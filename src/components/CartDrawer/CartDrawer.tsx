@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useRef, useState, type ReactNode } from "react"
 
 import { ApiErrorDialog } from "@/components/ApiErrorDialog/ApiErrorDialog"
 import { Sheet, SheetContent } from "@/components/ui/sheet"
@@ -16,13 +16,18 @@ import { CartView } from "./components/CartView/CartView"
 import { DeliveryView } from "./components/DeliveryView/DeliveryView"
 import { EditLineView } from "./components/EditLineView/EditLineView"
 
+type CartDrawerProps = {
+  /** Under SHOP NOW in the empty cart: a server-rendered list from the layout. */
+  emptySuggestions?: ReactNode
+}
+
 type DrawerView = { name: "cart" } | { name: "edit"; lineId: string } | { name: "delivery" }
 
 /**
- * The cart panel shell (views in `./components/`). Locked on Delivery while checkout runs. Also
- * shows cart error popups when the panel is closed (e.g. Add to Cart).
+ * The cart panel shell (views in `./components/`). Locked on Delivery while checkout runs.
+ * Also shows cart error popups while the panel is closed.
  */
-export function CartDrawer() {
+export function CartDrawer({ emptySuggestions }: CartDrawerProps) {
   const isDesktop = useIsDesktop()
   const {
     items,
@@ -49,8 +54,7 @@ export function CartDrawer() {
     else if (isCheckingOut) setView({ name: "delivery" })
   }
   const isBusy = isPending || isCheckingOut
-  // Here, not in CartView: that one is replaced while the Edit view shows, and the count must
-  // carry on across it (and counts up or down only when the subtotal changes).
+  // Here, not in CartView (replaced while Edit shows), so the count carries on across it.
   const shownSubtotal = useCountUp(subtotal)
   const openerRef = useRef<HTMLElement | null>(null)
 
@@ -111,7 +115,19 @@ export function CartDrawer() {
         isSyncing={isSyncing}
         onEdit={(lineId) => setView({ name: "edit", lineId })}
         onRemove={removeItem}
+        onChangeQuantity={(lineId, quantity) => {
+          const line = items.find((item) => item.id === lineId)
+          // The API takes the notes with every update, so the line's own are sent back.
+          if (line) {
+            void updateLine(lineId, {
+              quantity,
+              cakeWording: line.cakeWording,
+              greetingCard: line.greetingCard,
+            })
+          }
+        }}
         onChooseDelivery={() => setView({ name: "delivery" })}
+        emptySuggestions={emptySuggestions}
       />
     )
   }

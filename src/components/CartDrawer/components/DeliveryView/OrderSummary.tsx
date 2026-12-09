@@ -5,7 +5,7 @@ import { useCart } from "@/providers/CartProvider/CartProvider"
 import { getLineTotal } from "@/providers/CartProvider/CartProvider.utils"
 import { useDelivery } from "@/providers/DeliveryProvider/DeliveryProvider"
 
-import { describeLine } from "../CartItem/CartItem.utils"
+import { LineExtras } from "../CartItem/LineExtras"
 import { styles } from "./OrderSummary.styles"
 
 type OrderSummaryProps = {
@@ -14,9 +14,8 @@ type OrderSummaryProps = {
 }
 
 /**
- * What is about to be ordered, above the delivery fields: each line with its quantity and price,
- * the subtotal, and (once picked) when it arrives. Read only (BACK goes to the cart to edit).
- * The delivery fee is not shown: the API does not send one.
+ * What is about to be ordered: each line with quantity and price, the subtotal and (once
+ * picked) the delivery time. Read only (BACK goes to the cart). No delivery fee: the API sends none.
  */
 export function OrderSummary({ date }: OrderSummaryProps) {
   const { items, subtotal, currencyCode } = useCart()
@@ -31,7 +30,7 @@ export function OrderSummary({ date }: OrderSummaryProps) {
 
       <ul className={styles.lines}>
         {items.map((line) => {
-          const details = describeLine(line)
+          const details = line.variantTitle
           return (
             <li key={line.id} className={styles.line}>
               <div className={styles.lineText}>
@@ -39,6 +38,7 @@ export function OrderSummary({ date }: OrderSummaryProps) {
                   <span className={styles.lineQuantity}>{line.quantity}x</span> {line.productName}
                 </p>
                 {details && <p className={styles.lineDetails}>{details}</p>}
+                <LineExtras line={line} />
               </div>
               <span className={styles.linePrice}>
                 {formatPrice(getLineTotal(line), line.currencyCode)}

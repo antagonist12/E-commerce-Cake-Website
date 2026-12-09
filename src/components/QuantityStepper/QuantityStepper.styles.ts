@@ -7,10 +7,13 @@ export const styles = defineStyles({
   row: "flex items-center gap-4",
   // The circles are Button variant "quantity", size "icon-round".
   icon: "size-5 stroke-[1.5]",
-  // The number, now typeable: same look as before (Rozha One 20, centered), no box. The width
-  // follows the number of digits (set in the component); a focus ring only for keyboard users.
+  // The number can be typed, so it sits in a thin box (Rozha One 20, centered). The width follows
+  // the digits (set in the component); keyboard users get a focus ring.
   value:
-    "rounded-none border-0 bg-transparent p-0 text-center font-display text-xl outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
+    "h-10 rounded-xl border border-foreground/40 bg-transparent px-2 text-center font-display text-xl outline-none focus-visible:border-foreground focus-visible:ring-2 focus-visible:ring-ring/50",
+  // Smaller, for a cart line.
+  valueCompact: "h-8 rounded-lg px-1 text-base",
+  rowCompact: "gap-2",
   // Not in Figma: same red small text as the other field errors.
   error: "text-xs text-destructive",
 })
