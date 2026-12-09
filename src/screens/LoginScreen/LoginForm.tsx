@@ -22,8 +22,8 @@ import { styles } from "./LoginScreen.styles"
 const LOGIN_API_FIELDS: Record<string, keyof LoginValues> = { email: "email", password: "password" }
 
 /**
- * A fresh form on every visit: Cache Components hides a page you leave (`<Activity>`) instead of
- * unmounting it, so the cleanup below changes the key.
+ * A fresh form on every visit: Cache Components hides a page you leave (`<Activity>`) instead
+ * of unmounting it, so the cleanup below changes the key.
  */
 export function LoginForm() {
   const [formKey, setFormKey] = useState(0)
@@ -37,8 +37,8 @@ export function LoginForm() {
 }
 
 /**
- * LOGIN is always clickable: it shows every error and focuses the first wrong field. Behaviour:
- * DESIGN.md "Login and Register".
+ * LOGIN is always clickable: it shows every error and focuses the first wrong field.
+ * See DESIGN.md "Login and Register".
  */
 function LoginFormFields() {
   const { login } = useAuth()

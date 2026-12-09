@@ -90,7 +90,7 @@ export function CartProvider({ children }: CartProviderProps) {
     }
   }
 
-  // ── Who owns the cart: it follows every login change (`syncCartWithCustomer`) ──────────
+  // Who owns the cart: follows every login change (`syncCartWithCustomer`)
   const customerKey = customer?.id ?? GUEST_KEY
   const [syncedFor, setSyncedFor] = useState<string | undefined>(undefined)
   // Stops Strict Mode's second effect run from starting the same sync twice.

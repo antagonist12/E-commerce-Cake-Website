@@ -5,8 +5,7 @@ import * as React from "react"
 import { cn } from "cn"
 import { Popover as PopoverPrimitive } from "radix-ui"
 
-// Union Bakery change (not from shadcn): the `variant` prop was added to PopoverContent. See docs/DESIGN.md
-// "Changes to shadcn components".
+// Union Bakery change: a `variant` prop on PopoverContent. See docs/DESIGN.md "Changes to shadcn components".
 const popoverContentVariants = {
   default: "",
   // Square white box with a thin border and no shadow, as wide as its content (Delivery date).

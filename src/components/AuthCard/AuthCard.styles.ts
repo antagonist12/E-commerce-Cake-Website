@@ -1,8 +1,6 @@
 import { defineStyles } from "@/lib/utils/defineStyles"
 
-/*
- * Figma "Login/Register" and "Register". Keys without a suffix are mobile (base); "Desktop" keys hold `lg:` overrides.
- */
+/* Figma "Login/Register" and "Register". No suffix = mobile; "Desktop" keys hold `lg:` overrides. */
 export const styles = defineStyles({
   // Mobile: white box, 16px padding.
   root: "rounded-2xl bg-card p-4 text-card-foreground",

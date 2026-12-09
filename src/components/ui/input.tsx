@@ -2,8 +2,7 @@ import * as React from "react"
 
 import { cn } from "cn"
 
-// Union Bakery change (not from shadcn): the `variant` prop was added. See docs/DESIGN.md
-// "Changes to shadcn components".
+// Union Bakery change: a `variant` prop. See docs/DESIGN.md "Changes to shadcn components".
 const UNDERLINE =
   "rounded-xl border border-option-border bg-transparent px-4 transition-colors placeholder:text-foreground/65 hover:border-primary focus-visible:border-primary focus-visible:ring-0 aria-invalid:border-destructive aria-invalid:ring-0 dark:bg-transparent"
 

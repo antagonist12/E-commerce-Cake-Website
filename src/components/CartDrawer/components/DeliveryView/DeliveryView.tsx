@@ -68,8 +68,8 @@ export function DeliveryView({ onBack }: DeliveryViewProps) {
   const phoneDescription = `${phoneHintId} ${phoneRuleId}`
 
   /**
-   * Stores digits only; the dashes are display only. Backspace on a dash would change nothing
-   * (the caret gets stuck), so the digit before it is removed instead.
+   * Stores digits only (dashes are display). Backspace on a dash would do nothing (caret stuck),
+   * so the digit before it is removed.
    */
   function handlePhoneChange(event: ChangeEvent<HTMLInputElement>) {
     const { value, selectionStart } = event.target

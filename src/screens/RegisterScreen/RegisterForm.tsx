@@ -32,8 +32,8 @@ const REGISTER_API_FIELDS: Record<string, keyof RegisterValues> = {
 }
 
 /**
- * A fresh form on every visit: Cache Components hides a page you leave (`<Activity>`) instead of
- * unmounting it, so the cleanup below changes the key.
+ * A fresh form on every visit: Cache Components hides a page you leave instead of unmounting
+ * it, so the cleanup below changes the key.
  */
 export function RegisterForm() {
   const [formKey, setFormKey] = useState(0)
@@ -48,7 +48,7 @@ export function RegisterForm() {
 
 /**
  * Errors show once a field is left; REGISTER stays disabled until all are fine. The API logs the
- * new customer in, then `useLeaveWhenLoggedIn` moves on. See DESIGN.md "Login and Register".
+ * customer in, then `useLeaveWhenLoggedIn` moves on. See DESIGN.md "Login and Register".
  */
 function RegisterFormFields() {
   const { register } = useAuth()

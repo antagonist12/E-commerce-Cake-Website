@@ -30,7 +30,7 @@ type ProductDetailScreenProps = {
   params: Promise<{ handle: string }>
 }
 
-/** Server component; only the interactive part (size, notes, quantity) is ProductPurchaseForm. */
+/** Server component; only the interactive part is ProductPurchaseForm. */
 export function ProductDetailScreen({ params }: ProductDetailScreenProps) {
   return (
     <Suspense fallback={<ProductDetailSkeleton />}>
