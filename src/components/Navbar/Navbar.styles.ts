@@ -34,37 +34,32 @@ export const styles = defineStyles({
   desktopOnly: "hidden lg:block",
   mobileOnly: "flex lg:hidden",
 
-  // ── Desktop links (SHOP, GROUP ORDER, FAQ • CART, ACCOUNT) ─────────────────────────────
+  // Desktop links and icon buttons: icons sit in a 40px round target, negative margin keeps spacing
+  iconItem: "-mx-2 flex",
+  iconButton:
+    "size-10 rounded-full transition-colors hover:bg-primary-foreground/10 hover:opacity-100",
+  icon: "size-5",
+  accountLink:
+    "inline-flex size-10 items-center justify-center rounded-full transition-colors hover:bg-primary-foreground/10",
   desktopLink: "text-xs font-bold uppercase transition-opacity hover:opacity-80",
   separator: "text-xs font-bold",
 
-  // ── Cart count (not in Figma) ─────────────────────────────────────────────────────────
-  // Hangs off the top right corner of the word, so the menu does not move when it shows.
+  // Cart count (not in Figma): top right of the icon, so the menu does not move
   cartButton: "relative",
   cartBadge:
-    "pointer-events-none absolute -top-3 -right-[18px] flex h-4 min-w-4 items-center justify-center rounded-full bg-cart-badge px-1 text-[10px] leading-none font-bold text-white",
+    "pointer-events-none absolute top-0.5 right-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-cart-badge px-1 text-[10px] leading-none font-bold text-white",
   cartBadgePop: "motion-safe:animate-pop",
 
-  // ── Account (not in Figma) ────────────────────────────────────────────────────────────
+  // Account (not in Figma)
   accountPlaceholder: "invisible",
-  accountTrigger: "gap-1 text-xs",
-  accountChevron: "size-3.5",
-  // A long name is cut after 160px; the full name is in the title attribute.
-  accountName: "max-w-40 truncate",
+  // Army green circle with the initials; the white ring keeps it visible on the green bar.
+  avatar:
+    "flex size-8 items-center justify-center rounded-full border-2 border-primary-foreground bg-primary text-xs font-bold text-primary-foreground uppercase",
+  // The full name at the top of the menu (not a link), cut with "..."; full name in title.
+  menuName: "max-w-56 truncate px-3.5 pt-2 pb-1 text-sm font-bold text-foreground",
+  menuDivider: "mx-1 my-1 h-px bg-border",
 
-  // ── Mobile menu (hamburger + side panel) ──────────────────────────────────────────────
-  mobileMenuIcon: "size-6",
-  // No open-menu frame in Figma: a green panel to match the navbar.
-  mobileMenuPanel:
-    "w-full border-none bg-primary px-4 pt-20 text-primary-foreground [--ring:var(--primary-foreground)] sm:max-w-sm",
-  mobileMenuTitle: "sr-only",
-  mobileMenuLinks: "flex flex-col gap-6",
-  mobileMenuLink: "text-base font-bold uppercase transition-opacity hover:opacity-80",
-  mobileAccount: "mt-6 flex flex-col items-start gap-3 border-t border-primary-foreground/20 pt-6",
-  mobileAccountName: "text-base font-bold uppercase",
-  mobileLogout: "text-sm",
-
-  // ── Logo-only header (Login, Register) ────────────────────────────────────────────────
+  // Logo-only header (Login, Register)
   logoHeader: "flex justify-center px-4 pt-6",
   logoHeaderDesktop: "lg:pt-5",
   // The white logo file as a mask over the primary color (lighter in dark mode).
@@ -72,7 +67,7 @@ export const styles = defineStyles({
     "block aspect-[136/48] h-9 bg-primary mask-[url(/images/logo-union-bakery-white.svg)] mask-contain mask-center mask-no-repeat transition-opacity hover:opacity-80 dark:bg-(--army-green-light)",
   logoMarkDesktop: "lg:h-12",
 
-  // ── Light/dark switch (not in Figma) ─────────────────────────────────────────────────
+  // Light/dark switch (not in Figma)
   themeItem: "flex",
   themeIcon: "size-5",
 })

@@ -1,47 +1,66 @@
 "use client"
 
-import { useEffect, useLayoutEffect, useState } from "react"
+import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from "react"
 
 import { cn } from "@/lib/utils"
 
 import { styles } from "./SplashScreen.styles"
+import { SPLASH_REPLAY_KEY, SPLASH_SEEN_KEY, setSplashReplay } from "./splashReplay"
 
-const SEEN_KEY = "union-splash-seen"
 const LOGO_SRC = "/images/logo-union-bakery-white.svg"
-/** The fill takes at least this long (ms) so it can be seen, even when everything is ready. */
+/** The fill takes at least this long (ms), so it can be seen. */
 const MIN_MS = 1200
 /** Never wait longer than this (ms) for the page to be ready. */
 const MAX_MS = 3000
 const FINISH_MS = 300
 const FADE_MS = 500
 
+/** Runs before first paint. `active`: splash showing; `seen`: not shown. */
+const MARK_SEEN_SCRIPT = `try{var s=sessionStorage;document.documentElement.dataset.splash=s.getItem("${SPLASH_SEEN_KEY}")&&!s.getItem("${SPLASH_REPLAY_KEY}")?"seen":"active"}catch(e){document.documentElement.dataset.splash="active"}`
+
+const subscribeNever = () => () => {}
+
 /**
- * Runs before the first paint (in the server HTML), so a seen splash never flashes. `active`: the
- * splash is showing (the hero headline waits); `seen`: it is not shown (this session, or done).
+ * Only in the server HTML and its hydration (so both match): React warns about a <script>
+ * rendered in the browser, and it would not run. The effects below cover client-side moves.
  */
-const MARK_SEEN_SCRIPT = `try{document.documentElement.dataset.splash=sessionStorage.getItem("${SEEN_KEY}")?"seen":"active"}catch(e){document.documentElement.dataset.splash="active"}`
+function MarkSeenScript() {
+  const isBrowser = useSyncExternalStore(
+    subscribeNever,
+    () => true,
+    () => false
+  )
+  if (isBrowser) return null
+  return <script dangerouslySetInnerHTML={{ __html: MARK_SEEN_SCRIPT }} />
+}
 
 type Phase = "filling" | "finishing" | "leaving" | "gone"
 
 /**
- * The opening screen: black, the logo fills in white while the page loads (fonts and images),
- * then the screen fades out and the Home page shows. Once per browser session (sessionStorage),
- * and only where it is rendered (the Home page). With reduced motion there is no fill: the
- * screen just fades away when the page is ready. Without JavaScript it is hidden (see <noscript>).
+ * The opening screen: the logo fills in white while the page loads, then fades out.
+ * Once per session on Home, and again after leaving Login or Register without logging in.
+ * Reduced motion: just a fade. No JS: hidden.
  */
 export function SplashScreen() {
   const [phase, setPhase] = useState<Phase>("filling")
 
-  // Seen already (a client-side visit, or the script has not run): leave before the first paint.
+  // Seen already, or a client-side visit: leave before the first paint.
   useLayoutEffect(() => {
     let seen = false
+    let replay = false
     try {
-      seen = window.sessionStorage.getItem(SEEN_KEY) !== null
+      seen = window.sessionStorage.getItem(SPLASH_SEEN_KEY) !== null
+      replay = window.sessionStorage.getItem(SPLASH_REPLAY_KEY) !== null
     } catch {
       // Storage blocked: show it every time.
     }
-    // No mark on <html>: the script did not run, so the visit began on another page and this
-    // is a client-side move to Home: no splash.
+    // Back from Login or Register: show again (also client-side). The flag is cleared when the
+    // screen is done, so a double effect run in dev is harmless.
+    if (replay) {
+      document.documentElement.dataset.splash = "active"
+      return
+    }
+    // No mark on <html>: the visit began on another page, so no splash.
     const noMark = document.documentElement.dataset.splash === undefined
     // The server cannot know this, so the state can only be set here (before the first paint).
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -77,7 +96,8 @@ export function SplashScreen() {
       window.setTimeout(() => {
         if (cancelled) return
         try {
-          window.sessionStorage.setItem(SEEN_KEY, "1")
+          window.sessionStorage.setItem(SPLASH_SEEN_KEY, "1")
+          setSplashReplay(false)
         } catch {
           // Storage blocked: fine.
         }
@@ -105,7 +125,7 @@ export function SplashScreen() {
     }
   }, [phase])
 
-  // The hero headline starts when the screen starts to fade (or at once if it is not shown).
+  // The hero headline starts when the screen starts to fade.
   useEffect(() => {
     if (phase === "leaving" || phase === "gone") document.documentElement.dataset.splash = "seen"
   }, [phase])
@@ -114,7 +134,7 @@ export function SplashScreen() {
 
   return (
     <>
-      <script dangerouslySetInnerHTML={{ __html: MARK_SEEN_SCRIPT }} />
+      <MarkSeenScript />
       <noscript>
         <style>{`.splash-root{display:none!important}`}</style>
       </noscript>

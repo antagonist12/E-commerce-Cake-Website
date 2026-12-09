@@ -1,6 +1,6 @@
 /**
- * Site-wide content used by the Navbar (incl. its mobile menu) and Footer.
- * Page-specific content lives in that page's screen file instead.
+ * Site-wide content for the Navbar (and its mobile menu) and Footer.
+ * Page-specific content lives in that page's screen file.
  */
 
 export type NavLink = {
@@ -26,13 +26,13 @@ export const NAV_LINKS: NavLink[] = [
 ]
 
 /** Navbar link right of the cart (Figma: ACCOUNT). */
-/** Goes to Login (Register is linked from there). Later, a signed-in customer may go elsewhere. */
+/** Goes to Login (Register is linked from there). */
 export const ACCOUNT_LINK: NavLink = { label: "Account", href: "/login" }
 
-/**
- * Footer content, copied from Figma. Labels are written exactly as designed
- * (most are uppercase, "WhatsApp" is not), so no CSS text-transform is applied.
- */
+/** In the signed-in account menu. A "Coming soon" page for now. */
+export const PROFILE_LINK: NavLink = { label: "Edit profile", href: "/profile" }
+
+/** Footer content, copied from Figma. Labels are written as designed, so no text-transform. */
 export const FOOTER_COLUMNS: FooterColumn[] = [
   {
     heading: "Union Bakery",
@@ -66,4 +66,5 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
   },
 ]
 
-export const COPYRIGHT_TEXT = "© 2024 The Union Group. All rights reserved.  Site by Antikode."
+export const getCopyrightText = (year: number) =>
+  `© ${year} The Union Group. All rights reserved. Site by Antikode.`

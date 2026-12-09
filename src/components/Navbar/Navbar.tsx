@@ -1,28 +1,30 @@
 "use client"
 
-import { Suspense, useState } from "react"
+import { Suspense, useEffect, useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 
-import { ChevronDownIcon, LogOutIcon, MenuIcon } from "lucide-react"
-import { toast } from "sonner"
+import { LogOutIcon, ShoppingBagIcon, UserIcon } from "lucide-react"
 
+import { setSplashReplay } from "@/components/SplashScreen/splashReplay"
 import { ThemeToggle } from "@/components/ThemeToggle/ThemeToggle"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
-import { ACCOUNT_LINK, NAV_LINKS } from "@/config/site"
-import type { Customer } from "@/lib/auth/auth.types"
+import { ACCOUNT_LINK, NAV_LINKS, PROFILE_LINK } from "@/config/site"
 import { cn } from "@/lib/utils"
 import { useAuth } from "@/providers/AuthProvider/AuthProvider"
 import { useCart } from "@/providers/CartProvider/CartProvider"
 
+import { MobileMenu } from "./MobileMenu"
+import { getDisplayName, getInitials, useLogOutWithMessage } from "./Navbar.account"
 import { styles } from "./Navbar.styles"
 import { useIsScrolledPast } from "./Navbar.utils"
 
@@ -39,8 +41,7 @@ const MAX_BADGE_COUNT = 99
 
 /** Site-wide top bar; behaviour in DESIGN.md "Home page" (Navbar behavior). */
 export function Navbar() {
-  // Dynamic routes (e.g. /products/[handle]) need a Suspense fallback for usePathname; the solid
-  // navbar is what they show anyway.
+  // Dynamic routes (/products/[handle]) need a Suspense fallback for usePathname.
   return (
     <Suspense fallback={<NavbarBar startsTransparent={false} />}>
       <NavbarForCurrentPage />
@@ -50,6 +51,13 @@ export function Navbar() {
 
 function NavbarForCurrentPage() {
   const pathname = usePathname()
+
+  // Back to Home from Login or Register shows the opening screen again; any other page cancels it.
+  useEffect(() => {
+    if (LOGO_ONLY_PATHS.includes(pathname)) setSplashReplay(true)
+    else if (pathname !== "/") setSplashReplay(false)
+  }, [pathname])
+
   if (LOGO_ONLY_PATHS.includes(pathname)) return <LogoHeader />
   return <NavbarBar startsTransparent={TRANSPARENT_NAVBAR_PATHS.includes(pathname)} />
 }
@@ -93,16 +101,16 @@ function NavbarBar({ startsTransparent }: NavbarBarProps) {
             •
           </li>
 
-          <li>
+          <li className={styles.iconItem}>
             <CartButton onOpen={openCart} />
           </li>
 
-          <li className={styles.desktopOnly}>
+          <li className={cn(styles.iconItem, styles.desktopOnly)}>
             <AccountMenu />
           </li>
 
-          <li className={styles.themeItem}>
-            <ThemeToggle iconClassName={styles.themeIcon} />
+          <li className={styles.iconItem}>
+            <ThemeToggle iconClassName={styles.themeIcon} buttonClassName={styles.iconButton} />
           </li>
 
           <li className={styles.mobileOnly}>
@@ -114,12 +122,12 @@ function NavbarBar({ startsTransparent }: NavbarBarProps) {
   )
 }
 
-/** CART with a red bubble: the total quantity in the cart. It pops when the number changes. */
+/** A bag icon with a red bubble: the total quantity. It pops when the number changes. */
 function CartButton({ onOpen }: { onOpen: () => void }) {
   const { items, isSyncing } = useCart()
   const count = items.reduce((total, line) => total + line.quantity, 0)
 
-  // Pop only for a change after the cart is loaded (not when it first appears, not on a new page).
+  // Pop only for a change after the cart is loaded.
   const [previousCount, setPreviousCount] = useState(count)
   const [popKey, setPopKey] = useState(0)
   if (count !== previousCount) {
@@ -127,16 +135,19 @@ function CartButton({ onOpen }: { onOpen: () => void }) {
     if (!isSyncing) setPopKey((key) => key + 1)
   }
 
+  const label = count > 0 ? `Cart, ${count} ${count === 1 ? "item" : "items"}` : "Cart"
+
   return (
     <Button
       variant="text"
-      size="inline"
+      size="icon"
       onClick={onOpen}
       data-cart-target
-      aria-label={count > 0 ? `Cart, ${count} ${count === 1 ? "item" : "items"}` : undefined}
-      className={styles.cartButton}
+      aria-label={label}
+      title={label}
+      className={cn(styles.iconButton, styles.cartButton)}
     >
-      Cart
+      <ShoppingBagIcon aria-hidden className={styles.icon} />
       {count > 0 && (
         <span
           key={popKey}
@@ -151,24 +162,25 @@ function CartButton({ onOpen }: { onOpen: () => void }) {
   )
 }
 
-/** ACCOUNT link, or the customer's name with a LOGOUT menu. */
+/** A person icon linking to Login, or the customer's initials with the account menu. */
 function AccountMenu() {
   const { customer, isLoading } = useAuth()
   const logOut = useLogOutWithMessage()
 
   // Invisible but taking its space, so the bar does not jump while the login is checked.
   if (isLoading) {
-    return (
-      <span aria-hidden className={cn(styles.desktopLink, styles.accountPlaceholder)}>
-        {ACCOUNT_LINK.label}
-      </span>
-    )
+    return <span aria-hidden className={cn(styles.accountLink, styles.accountPlaceholder)} />
   }
 
   if (!customer) {
     return (
-      <Link href={ACCOUNT_LINK.href} className={styles.desktopLink}>
-        {ACCOUNT_LINK.label}
+      <Link
+        href={ACCOUNT_LINK.href}
+        aria-label={ACCOUNT_LINK.label}
+        title={ACCOUNT_LINK.label}
+        className={styles.accountLink}
+      >
+        <UserIcon aria-hidden className={styles.icon} />
       </Link>
     )
   }
@@ -176,85 +188,35 @@ function AccountMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="text" size="inline" className={styles.accountTrigger}>
-          <span title={getDisplayName(customer)} className={styles.accountName}>
-            {getDisplayName(customer)}
+        <Button
+          variant="text"
+          size="icon"
+          aria-label={`Account menu, ${getDisplayName(customer)}`}
+          title={getDisplayName(customer)}
+          className={styles.iconButton}
+        >
+          <span aria-hidden className={styles.avatar}>
+            {getInitials(customer)}
           </span>
-          <ChevronDownIcon aria-hidden className={styles.accountChevron} />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent variant="flat" align="end" sideOffset={12}>
+      <DropdownMenuContent variant="flat" align="end" sideOffset={8}>
+        <DropdownMenuLabel title={getDisplayName(customer)} className={styles.menuName}>
+          {getDisplayName(customer)}
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator className={styles.menuDivider} />
+        <DropdownMenuItem variant="flat" asChild>
+          <Link href={PROFILE_LINK.href}>
+            <UserIcon aria-hidden />
+            {PROFILE_LINK.label}
+          </Link>
+        </DropdownMenuItem>
         <DropdownMenuItem variant="flat" onSelect={logOut}>
           <LogOutIcon aria-hidden />
           Logout
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
-  )
-}
-
-/** The toast is here, not in `AuthProvider.logout()`, so an automatic logout shows no message. */
-function useLogOutWithMessage() {
-  const { logout } = useAuth()
-
-  return () => {
-    logout()
-    toast("You have been logged out.")
-  }
-}
-
-function getDisplayName(customer: Customer) {
-  const fullName = `${customer.firstName} ${customer.lastName}`.trim()
-  return customer.displayName.trim() || fullName || ACCOUNT_LINK.label
-}
-
-function MobileMenu() {
-  const { customer, isLoading } = useAuth()
-  const logOut = useLogOutWithMessage()
-  const links = isLoading || customer ? NAV_LINKS : [...NAV_LINKS, ACCOUNT_LINK]
-
-  return (
-    <Sheet>
-      <SheetTrigger asChild>
-        <Button variant="text" size="icon-xs" aria-label="Open menu">
-          <MenuIcon className={styles.mobileMenuIcon} />
-        </Button>
-      </SheetTrigger>
-
-      <SheetContent side="right" className={styles.mobileMenuPanel}>
-        <SheetTitle className={styles.mobileMenuTitle}>Menu</SheetTitle>
-
-        <nav aria-label="Mobile">
-          <ul className={styles.mobileMenuLinks}>
-            {links.map((link) => (
-              <li key={link.label}>
-                <SheetClose asChild>
-                  <Link href={link.href} className={styles.mobileMenuLink}>
-                    {link.label}
-                  </Link>
-                </SheetClose>
-              </li>
-            ))}
-          </ul>
-
-          {customer && (
-            <div className={styles.mobileAccount}>
-              <p className={styles.mobileAccountName}>{getDisplayName(customer)}</p>
-              <SheetClose asChild>
-                <Button
-                  variant="text"
-                  size="inline"
-                  onClick={logOut}
-                  className={styles.mobileLogout}
-                >
-                  Logout
-                </Button>
-              </SheetClose>
-            </div>
-          )}
-        </nav>
-      </SheetContent>
-    </Sheet>
   )
 }
 
