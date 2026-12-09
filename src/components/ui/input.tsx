@@ -5,11 +5,11 @@ import { cn } from "cn"
 // Union Bakery change (not from shadcn): the `variant` prop was added. See docs/DESIGN.md
 // "Changes to shadcn components".
 const UNDERLINE =
-  "rounded-none border-0 border-b border-divider bg-transparent px-0 placeholder:text-foreground/65 focus-visible:border-foreground focus-visible:ring-0 aria-invalid:border-destructive aria-invalid:ring-0 dark:bg-transparent"
+  "rounded-xl border border-option-border bg-transparent px-4 transition-colors placeholder:text-foreground/65 hover:border-primary focus-visible:border-primary focus-visible:ring-0 aria-invalid:border-destructive aria-invalid:ring-0 dark:bg-transparent"
 
 const inputVariants = {
   default: "",
-  // No box, only a line under the text (Login, Register): 40px tall, 14px text.
+  // A rounded box (Login, Register): 40px tall, 14px text.
   underline: `${UNDERLINE} h-10 text-sm md:text-sm`,
   // Same, bigger (Delivery phone): 48px tall, 18px text.
   "underline-lg": `${UNDERLINE} h-12 text-lg md:text-lg`,

@@ -244,6 +244,12 @@ and extras and its price, then the subtotal; once a date and time are picked it 
 <date>, <time>". The delivery fee is not shown (the API sends none). The time and phone fields fade
 in and rise a little when they appear. The date rules are unchanged: only past days are blocked.
 
+Delivery time and calendar (restyled): Delivery time is a dropdown. The closed field is a full
+width bordered box (48px) with a green clock icon; the list is green bordered with a soft shadow
+and the same rows as the dropdown look above. The calendar popover has a thin army green border, Rozha One month
+title, uppercase weekday letters, square day cells (green border on hover, today has a green
+border, the picked day is filled green) and square bordered prev/next buttons.
+
 | Part   | Values                                                                                        |
 | ------ | --------------------------------------------------------------------------------------------- |
 | Fields | Label 14 semibold uppercase at 70%; value 18; no box, only a `divider` line under the value   |
@@ -445,10 +451,6 @@ Subtle and fast; all of them are off when the visitor prefers reduced motion (`m
   animations show it without the drift).
   The section uses `overflow-clip`: `overflow-hidden` would make it a scroll container and stop
   the scroll-driven animations inside.
-- **Shop sort menu:** a small square dropdown (40px tall, 1px border) at the right above the
-  cards: Price: High to low (the default), Price: Low to high, Name: A to Z, Name: Z to A; the
-  picked row is dark red. Done in the browser on the loaded list (equal prices go A to Z); the
-  cards fade in again after a change. The loading skeleton shows a grey block of the same size.
 - **Opening screen (SplashScreen, not in Figma, Adit's idea):** a black full screen with the
   Union Bakery logo (faint at 20%); a white copy fills it from left to right (1.2s, to 85%) while
   the page loads. When fonts and images are loaded (at least 1.2s, at most 3s) the last 15% fills
@@ -467,6 +469,26 @@ Subtle and fast; all of them are off when the visitor prefers reduced motion (`m
   smoothly (at once with reduced motion). Under the cart panel and dialogs. On the product page it
   sits 112px (128px desktop) above the bottom so it stays above the sticky Add to Cart bar
   (`data-sticky-bar`).
+- **Rounded shapes (Adit's call, 9 Dec; a change from the square Figma look):** one soft radius
+  scale. Product cards, the Group Order photo, login/register cards, the quantity bar, the delivery summary and the
+  product photo are 18px; photos inside the card, thumbnails, cart item photos, buttons (primary
+  and the date field), inputs, the notes textarea and cake size boxes are 14px; badges ("Best
+  Seller", "Seasonal") are pills, placed inside the photo's corner; checkboxes are 6px. Inputs
+  (Login, Register, Delivery phone) and the Delivery date field are now rounded bordered boxes
+  instead of an underline; the border turns green on hover and focus. The lightbox photo and the
+  hero stay square.
+- **Dropdown look (Shop sort, Delivery time, account menu):** one soft style. The closed field is
+  a rounded box (the sort one is a pill) with a green chevron; when open its border turns green,
+  it gets a soft shadow and the chevron turns upside down. The list is a rounded card (16px) with
+  6px padding and a soft shadow; rows are 44px, rounded (12px), with no divider lines. Hover or
+  keyboard focus: light green. The picked row: bold green text on a slightly stronger light green,
+  with a green tick. The Delivery date calendar popover and its day cells use the same rounded
+  shapes (day cells 12px, prev/next buttons round).
+- **Shop sort menu:** the dropdown above, 40px tall, with an icon per option: Price: High to low
+  (the default), Price: Low to high, Name: A to Z, Name: Z to A. Done in the browser on the loaded
+  list (equal prices go A to Z); the cards fade in again after a change. The loading skeleton
+  shows a grey block of the same size.
+- **Cursor:** every enabled button shows the pointer (hand), set once in `globals.css`.
 - **Image lightbox:** opening grows the photo out of the page thumbnail into place (and the
   buttons fade in); closing shrinks it back (only for the first photo, which is the thumbnail).
   The photo is only scaled evenly and cropped to the thumbnail's shape, never stretched
@@ -481,27 +503,27 @@ Design variants added to the shadcn files. Each change is marked in its file wit
 "Union Bakery change (not from shadcn)" comment. Nothing else in these files was changed, apart
 from `overlayClassName` on `SheetContent` (cart backdrop) and `DialogContent` (image lightbox).
 
-| File                | Added                                                                  | Used for                                                                                                                                        |
-| ------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `button.tsx`        | variant `primary`                                                      | Army green, square, bold uppercase: Add to Cart, Shop Now, Discover More, cart and auth buttons                                                 |
-|                     | variant `text`                                                         | Bold uppercase text, no box: CART, BACK, EDIT, REMOVE, Shop now (desktop), close and menu icons                                                 |
-|                     | variant `quantity`                                                     | Round green outline +/- (product page, Edit Cart), faded at 1 (−)                                                                               |
-|                     | variant `field`                                                        | Delivery date: looks like an underlined field, grey while empty (`data-empty`)                                                                  |
-|                     | sizes `cta-sm` `cta` `cta-lg`                                          | 40px / 12px text, 40px / 14px, 48px / 14px                                                                                                      |
-|                     | sizes `inline` `inline-sm`                                             | No height or padding, 12px / 14px text (for `text`)                                                                                             |
-|                     | sizes `icon-round` `field`                                             | 32px circle (for `quantity`); 48px tall, no side padding (for `field`)                                                                          |
-| `skeleton.tsx`      | default color `bg-skeleton` (was `bg-muted`), shimmer band             | Darker grey placeholders that show on the cream page                                                                                            |
-| `alert-dialog.tsx`  | variant `flat` on `AlertDialogContent` and `AlertDialogFooter`         | Square white popup, centered text, buttons side by side with no grey strip: API error popup (`ApiErrorDialog`)                                  |
-| `input.tsx`         | variant `underline`, `underline-lg`                                    | No box, line under the text; 40px/14px (Login, Register), 48px/18px (Delivery phone)                                                            |
-| `label.tsx`         | variant `field`, `field-sm`                                            | Semibold uppercase grey label, 14px (Delivery) or 10px (Login, Register)                                                                        |
-| `checkbox.tsx`      | variant `square`, size `lg`                                            | Square dark box filled when ticked; 24px with thicker border (notes), 16px (Register)                                                           |
-| `textarea.tsx`      | variant `note`                                                         | Note box: dark border, room for the counter, red border over the limit                                                                          |
-| `select.tsx`        | trigger `underline-lg`, `box`, content `flat`, item `highlight`, `box` | Delivery time: underlined field, flat white list, picked slot dark red with the tick on the left                                                |
-| `dropdown-menu.tsx` | variant `flat` on `DropdownMenuContent` and `DropdownMenuItem`         | Navbar account menu: square white box, thin dark border, no shadow; bold uppercase LOGOUT with a light green focus row                          |
-| `popover.tsx`       | content `flat`                                                         | Delivery calendar box: square, thin border, no shadow                                                                                           |
-| `sonner.tsx`        | theme from `next-themes`, design colors, position, 3 s duration        | Toast: white, dark border, square, no shadow, army green action button; top center under the navbar ("Item added to cart")                      |
-| `dialog.tsx`        | installed; `overlayClassName` on `DialogContent`                       | Product image lightbox (full screen, dark backdrop)                                                                                             |
-| `toggle.tsx`        | variant `size-option`, size `option`                                   | Cake size options (via `ToggleGroup` in `toggle-group.tsx`, installed unchanged): 80px, 1px dashed; picked 2px solid army green; sold out faded |
+| File                | Added                                                                                                                      | Used for                                                                                                                                                                             |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `button.tsx`        | variant `primary`                                                                                                          | Army green, square, bold uppercase: Add to Cart, Shop Now, Discover More, cart and auth buttons                                                                                      |
+|                     | variant `text`                                                                                                             | Bold uppercase text, no box: CART, BACK, EDIT, REMOVE, Shop now (desktop), close and menu icons                                                                                      |
+|                     | variant `quantity`                                                                                                         | Round green outline +/- (product page, Edit Cart), faded at 1 (−)                                                                                                                    |
+|                     | variant `field`                                                                                                            | Delivery date: looks like an underlined field, grey while empty (`data-empty`)                                                                                                       |
+|                     | sizes `cta-sm` `cta` `cta-lg`                                                                                              | 40px / 12px text, 40px / 14px, 48px / 14px                                                                                                                                           |
+|                     | sizes `inline` `inline-sm`                                                                                                 | No height or padding, 12px / 14px text (for `text`)                                                                                                                                  |
+|                     | sizes `icon-round` `field`                                                                                                 | 32px circle (for `quantity`); 48px tall, no side padding (for `field`)                                                                                                               |
+| `skeleton.tsx`      | default color `bg-skeleton` (was `bg-muted`), shimmer band                                                                 | Darker grey placeholders that show on the cream page, with a light band sweeping across                                                                                              |
+| `alert-dialog.tsx`  | variant `flat` on `AlertDialogContent` and `AlertDialogFooter`                                                             | Square white popup, centered text, buttons side by side with no grey strip: API error popup (`ApiErrorDialog`)                                                                       |
+| `input.tsx`         | variant `underline`, `underline-lg`                                                                                        | No box, line under the text; 40px/14px (Login, Register), 48px/18px (Delivery phone)                                                                                                 |
+| `label.tsx`         | variant `field`, `field-sm`                                                                                                | Semibold uppercase grey label, 14px (Delivery) or 10px (Login, Register)                                                                                                             |
+| `checkbox.tsx`      | variant `square`, size `lg`                                                                                                | Square dark box filled when ticked; 24px with thicker border (notes), 16px (Register)                                                                                                |
+| `textarea.tsx`      | variant `note`                                                                                                             | Note box: dark border, room for the counter, red border over the limit                                                                                                               |
+| `select.tsx`        | trigger `box` / `field-box` (+ `underline-lg` unused), content `flat` / `menu`, item `box` / `menu` (+ `highlight` unused) | Shop sort (`box`, `flat`, `box`); Delivery time (`field-box`, `menu`, `menu`)                                                                                                        |
+| `dropdown-menu.tsx` | variant `flat` on `DropdownMenuContent` and `DropdownMenuItem`                                                             | Navbar account menu: square white box, thin army green border, no shadow; LOGOUT as a tall row (48px) with an icon, light green with a green bar on hover, soft shadow               |
+| `popover.tsx`       | content `flat`                                                                                                             | Delivery calendar box: square, thin border, no shadow                                                                                                                                |
+| `sonner.tsx`        | theme from `next-themes`, design colors, position, 3 s duration                                                            | Toast: white, dark border, square, no shadow, army green action button; top center under the navbar ("Item added to cart")                                                           |
+| `dialog.tsx`        | installed; `overlayClassName` on `DialogContent`                                                                           | Product image lightbox (full screen, dark backdrop)                                                                                                                                  |
+| `toggle.tsx`        | variant `size-option`, size `option`                                                                                       | Cake size options (via `ToggleGroup` in `toggle-group.tsx`, installed unchanged): 80px, 1px dashed; picked: a 2px solid army green ring (`::after`) fades in over it; sold out faded |
 
 `Button` adds shadcn's focus ring and a 1px press nudge to every button, and `primary` also
 shrinks slightly while pressed; that is the only change in how they look or behave.

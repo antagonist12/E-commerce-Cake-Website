@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button"
 const alertDialogContentVariants = {
   default: "",
   // Square white box with no ring, more padding, text centered (API error dialog).
-  flat: "rounded-none bg-background p-6 text-center text-foreground ring-0 data-[size=default]:sm:max-w-md",
+  flat: "rounded-2xl bg-background p-6 text-center text-foreground ring-0 data-[size=default]:sm:max-w-md",
 }
 
 const alertDialogFooterVariants = {

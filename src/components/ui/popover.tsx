@@ -10,7 +10,7 @@ import { Popover as PopoverPrimitive } from "radix-ui"
 const popoverContentVariants = {
   default: "",
   // Square white box with a thin border and no shadow, as wide as its content (Delivery date).
-  flat: "w-auto rounded-none bg-background p-0 shadow-none ring-1 ring-foreground/30",
+  flat: "w-auto rounded-2xl bg-background p-0 shadow-card-hover ring-1 ring-primary/30",
 }
 
 function Popover({ ...props }: React.ComponentProps<typeof PopoverPrimitive.Root>) {

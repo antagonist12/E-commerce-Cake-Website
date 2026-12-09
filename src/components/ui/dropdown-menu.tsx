@@ -9,14 +9,14 @@ import { CheckIcon, ChevronRightIcon } from "lucide-react"
 // DropdownMenuItem (navbar account menu). See docs/DESIGN.md "Changes to shadcn components".
 const dropdownMenuContentVariants = {
   default: "",
-  // Square white box with a thin dark border and no shadow, as wide as its content.
-  flat: "w-auto min-w-36 rounded-none bg-background p-1 text-foreground shadow-none ring-1 ring-foreground/30",
+  // Square white list with a thin army green border and a soft shadow; rows touch the edges.
+  flat: "w-auto min-w-44 rounded-2xl bg-background p-1.5 text-foreground shadow-card-hover ring-1 ring-primary/30",
 }
 const dropdownMenuItemVariants = {
   default: "",
   destructive: "",
-  // Bold uppercase text like the navbar links; a light army green row when hovered or focused.
-  flat: "cursor-pointer rounded-none px-3 py-2 text-xs font-bold uppercase focus:bg-primary/10 focus:text-foreground",
+  // A tall row with an icon and semibold text; light green with a green bar on the left when hovered or focused.
+  flat: "h-11 cursor-pointer gap-3 rounded-xl px-3.5 text-sm font-semibold transition-colors duration-150 focus:bg-primary/10 focus:text-primary focus:**:text-primary [&_svg:not([class*='size-'])]:size-4",
 }
 
 function DropdownMenu({ ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {

@@ -5,7 +5,7 @@ import { defineStyles } from "@/lib/utils/defineStyles"
  */
 export const styles = defineStyles({
   // Mobile: white box, 16px padding.
-  root: "bg-card p-4 text-card-foreground",
+  root: "rounded-2xl bg-card p-4 text-card-foreground",
   // Desktop: 32px padding.
   rootDesktop: "lg:p-8",
   // Figma: Montserrat Bold 20/28, uppercase.

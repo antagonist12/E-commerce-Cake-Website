@@ -2,7 +2,7 @@
 
 import { useId, useState, type ChangeEvent } from "react"
 
-import { CalendarIcon } from "lucide-react"
+import { CalendarIcon, ClockIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Calendar } from "@/components/ui/calendar"
@@ -162,15 +162,18 @@ export function DeliveryView({ onBack }: DeliveryViewProps) {
             >
               <SelectTrigger
                 id={timeId}
-                variant="underline-lg"
+                variant="field-box"
                 aria-invalid={fieldErrors.deliveryTime !== undefined}
                 aria-describedby={fieldErrors.deliveryTime ? timeErrorId : undefined}
               >
-                <SelectValue placeholder="Pick a time" />
+                <span className={styles.timeValue}>
+                  <ClockIcon aria-hidden className={styles.timeIcon} />
+                  <SelectValue placeholder="Pick a time" />
+                </span>
               </SelectTrigger>
-              <SelectContent position="popper" variant="flat">
+              <SelectContent position="popper" variant="menu">
                 {DELIVERY_TIME_SLOTS.map((slot) => (
-                  <SelectItem key={slot.id} value={slot.id} variant="highlight">
+                  <SelectItem key={slot.id} value={slot.id} variant="menu">
                     {slot.label}
                   </SelectItem>
                 ))}

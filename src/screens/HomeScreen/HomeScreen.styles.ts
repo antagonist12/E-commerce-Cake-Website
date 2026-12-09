@@ -84,7 +84,7 @@ export const styles = defineStyles({
   groupOrderTitleDesktop: "lg:text-4xl lg:leading-[1.15]",
   groupOrderDescription: "text-sm text-muted-foreground",
   groupOrderCta: "w-fit",
-  groupOrderImageWrapper: "relative aspect-[5/4] w-full",
+  groupOrderImageWrapper: "relative aspect-[5/4] w-full overflow-hidden rounded-2xl",
   groupOrderImageWrapperDesktop: "lg:w-[668px] lg:shrink",
   groupOrderImage: "object-cover",
 })
