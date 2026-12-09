@@ -3,8 +3,8 @@ import { cva } from "class-variance-authority"
 import { defineStyles } from "@/lib/utils/defineStyles"
 
 /*
- * Default: Figma Home card; `compactOnMobile`: Figma Shop mobile card below `lg`. The border is
- * not in Figma (DESIGN.md "Home page"); h-full lines up the bottom borders in a row.
+ * Default: Figma Home card. `compactOnMobile`: the Shop card, smaller from 640px to `lg`.
+ * The border is not in Figma; h-full lines up bottom borders in a row (DESIGN.md "Home page").
  */
 export const styles = defineStyles({
   root: cva(
@@ -12,7 +12,7 @@ export const styles = defineStyles({
     {
       variants: {
         compactOnMobile: {
-          true: "gap-2 p-2 lg:gap-4 lg:p-3",
+          true: "gap-4 p-3 sm:gap-2 sm:p-2 lg:gap-4 lg:p-3",
           false: "gap-4 p-3",
         },
       },
@@ -32,7 +32,7 @@ export const styles = defineStyles({
   name: cva("font-semibold uppercase", {
     variants: {
       compactOnMobile: {
-        true: "text-sm leading-4 lg:text-base lg:leading-6",
+        true: "text-base sm:text-sm sm:leading-4 lg:text-base lg:leading-6",
         false: "text-base",
       },
     },
@@ -40,14 +40,14 @@ export const styles = defineStyles({
   price: cva("font-display text-price", {
     variants: {
       compactOnMobile: {
-        true: "text-base leading-4 lg:text-xl lg:leading-7",
+        true: "text-xl sm:text-base sm:leading-4 lg:text-xl lg:leading-7",
         false: "text-xl",
       },
     },
   }),
   note: "mt-0.5 font-note text-xs text-foreground/70 italic lg:text-base lg:leading-6",
 
-  // ── Loading skeleton (ProductCardSkeleton) ────────────────────────────────────────────
+  // Loading skeleton
   skeletonRoot: "relative",
   skeletonBlock: "absolute inset-0 rounded-2xl",
 })

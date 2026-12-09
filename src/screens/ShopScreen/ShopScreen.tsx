@@ -21,7 +21,7 @@ const SKELETON_CARD_COUNT = 12
 const CARD_IMAGE_SIZES =
   "(min-width: 1440px) 322px, (min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
 
-/** Only the grid waits for the API (in `<Suspense>`); the title shows at once. */
+/** Only the grid waits for the API; the title shows at once. */
 export function ShopScreen() {
   return (
     <div className={cn(styles.root, styles.rootDesktop)}>
@@ -77,7 +77,14 @@ function ProductGrid({ products }: ProductGridProps) {
 
 function ProductGridSkeleton() {
   return (
-    <ShopGridFrame toolbar={<Skeleton aria-hidden className={styles.sortSkeleton} />}>
+    <ShopGridFrame
+      toolbar={
+        <>
+          <Skeleton aria-hidden className={styles.sortSkeleton} />
+          <Skeleton aria-hidden className={styles.searchSkeleton} />
+        </>
+      }
+    >
       <ul className={cn(styles.grid, styles.gridDesktop)}>
         {Array.from({ length: SKELETON_CARD_COUNT }, (_, index) => (
           <li key={index}>

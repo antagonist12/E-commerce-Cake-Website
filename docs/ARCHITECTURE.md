@@ -22,7 +22,7 @@ antikode-cake-shop/
    │   ├─ page.tsx              /                  → <HomeScreen />
    │   ├─ shop/page.tsx         /shop              → <ShopScreen />
    │   ├─ products/[handle]/    /products/:handle  → <ProductDetailScreen params />; not-found.tsx → <NotFoundScreen /> ("Product not found")
-   │   ├─ group-order/ faq/ forgot-password/ terms/ privacy/   each a page.tsx → <ComingSoonScreen /> (not built yet)
+   │   ├─ group-order/ faq/ forgot-password/ profile/ terms/ privacy/   each a page.tsx → <ComingSoonScreen /> (not built yet)
    │   ├─ login/page.tsx        /login             → <LoginScreen />
    │   └─ register/page.tsx     /register          → <RegisterScreen />
    │
@@ -34,7 +34,7 @@ antikode-cake-shop/
    │   │   ├─ ProductPurchaseForm.tsx   (client) size, notes, quantity, Add to Cart / Out of Stock
    │   │   └─ ProductDetailScreen.utils.ts   splitSizeLabel, hasSizeChoice
    │   ├─ NotFoundScreen/       title + message + one button; used by the global 404 and "Product not found"
-   │   ├─ SplashScreen/         opening black screen with the logo filling in white (client), used by HomeScreen, once per session
+   │   ├─ SplashScreen/         opening black screen with the logo filling in white (client), used by HomeScreen, once per session (and again when leaving Login/Register without logging in, `splashReplay.ts`)
    │   ├─ BackToTop/            floating "back to top" button (client), rendered in the root layout
    │   ├─ ArrowSlide/           the arrow on SHOP NOW buttons (slides on hover)
    │   ├─ ComingSoonScreen/     "Coming soon" page (NotFoundScreen with fixed text); Group Order, FAQ, Forgot Password, Terms, Privacy
@@ -55,7 +55,7 @@ antikode-cake-shop/
    │   ├─ AuthSwitchLink/       Login ↔ Register link that keeps ?redirect=
    │   └─ CartDrawer/           cart panel
    │       ├─ CartDrawer.tsx      Sheet + picks which view to show + the cart error popup
-   │       └─ components/         CartView, CartItem, EditLineView, DeliveryView
+   │       └─ components/         CartView (+ EmptyCartSuggestions, a server component given by the layout), CartItem, EditLineView, DeliveryView
    │
    ├─ providers/              SHARED STATE (React Context + hook)
    │   ├─ CartProvider/         cart from the API (lines, subtotal, busy, error), cartId in localStorage, drawer open/closed → useCart()
@@ -357,7 +357,7 @@ currency would get its code in front ("USD 85"). The fixed delivery texts on Pro
 
 **API errors (one source)**
 `apiFetch` throws `ApiError(status, message, code, fieldErrors)`. `getApiErrorDetails(error)` in
-`lib/api/errors.ts` is the only place that turns it into text, and says how to show it:
+`lib/api/errors.ts` is the only place that turns it into text, and says how to show it (the texts are in `lib/messages.ts`, with the other shared messages):
 
 | Code / status         | Text                                                            | `display` |
 | --------------------- | --------------------------------------------------------------- | --------- |
