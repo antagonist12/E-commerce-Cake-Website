@@ -8,8 +8,8 @@ export const styles = defineStyles({
 
   // ── Header ────────────────────────────────────────────────────────────────────────────
   header: "flex flex-col gap-1",
-  title: "text-[22px] leading-7 font-bold uppercase",
-  titleDesktop: "lg:text-3xl lg:leading-10",
+  title: "font-display text-[28px] leading-[1.15] font-normal",
+  titleDesktop: "lg:text-4xl lg:leading-[1.15]",
   priceNote: "font-note text-sm text-foreground/70 italic",
   priceNoteDesktop: "lg:text-lg lg:leading-6",
 

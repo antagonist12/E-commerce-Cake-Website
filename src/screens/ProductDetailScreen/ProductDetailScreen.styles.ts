@@ -18,10 +18,11 @@ export const styles = defineStyles({
   // ── Page layout ───────────────────────────────────────────────────────────────────────
   root: "mx-auto flex w-full max-w-page flex-col",
   rootDesktop: "lg:grid lg:grid-cols-[708fr_628fr] lg:gap-16 lg:pr-10",
-  // self-start: keeps the photo square instead of stretching to the info column's height.
-  imageWrapper: "relative aspect-square w-full self-start",
-  // Same top space as `detailsDesktop`, so the photo lines up with the first item on the right.
-  imageWrapperDesktop: "lg:mt-16",
+  // The photo column (square photo, thumbnails under it): see ProductImageLightbox.styles.ts.
+  // Only the loading skeleton uses these; same top space as `detailsDesktop`.
+  gallery: "flex w-full flex-col self-start",
+  galleryDesktop: "lg:mt-16",
+  imageWrapper: "relative aspect-square w-full",
   details: "flex flex-col px-4 pt-6",
   detailsDesktop: "lg:px-0 lg:pt-16",
 

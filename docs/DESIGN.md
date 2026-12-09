@@ -8,8 +8,24 @@ tokens in `src/app/globals.css`; this file is the reference for the rest.
 | Font                       | Use                                                | Tailwind class        |
 | -------------------------- | -------------------------------------------------- | --------------------- |
 | Montserrat 400/500/600/700 | All text                                           | `font-sans` (default) |
-| Rozha One 400              | Prices, cake size numbers                          | `font-display`        |
+| Rozha One 400              | Prices, cake size numbers, page titles (below)     | `font-display`        |
 | EB Garamond 400 italic     | Small notes (prices note, "Only available in ...") | `font-note italic`    |
+
+**Page titles in Rozha One (design decision by Laras, not in Figma):** the Home hero headline,
+the three Home section titles (Our Signature Cakes, Union made is well made, Group Order) and the
+Shop title. Sentence or title case (not uppercase), weight 400 (Rozha has one weight, so never
+`font-bold`: the browser would fake it), letter-spacing 0.
+
+| Where                   | Mobile | From 768px                                            | Line height |
+| ----------------------- | ------ | ----------------------------------------------------- | ----------- |
+| Hero headline           | 32px   | `clamp(32px, 4.4vw, 56px)`: 34px at 768, 56px desktop | 1.1         |
+| Section titles, Shop h1 | 28px   | 36px from 1024px                                      | 1.15        |
+
+The hero headline moved from the right (Figma) to the bottom left, 40px from the edge, because one
+sentence per line needs about 1060px at 56px. On tablet and desktop each sentence stays on one
+line; on mobile they wrap (3 lines at 375px). Product names, Cart title, forms and small labels stay
+Montserrat bold uppercase. To go back: remove `font-display font-normal` from those title styles
+(`HomeScreen.styles.ts`, `ShopScreen.styles.ts`) and put `font-bold uppercase` and the old sizes back.
 
 ## Colors
 
@@ -57,16 +73,20 @@ The 20% is baked into `public/images/paper-texture.jpg` and set on `body` throug
 
 ## Home page (desktop, Figma frame "Home" 1440 x 3111)
 
-| Section                 | Size / position                                                         | Notes                                                                                                                                                 |
-| ----------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Navbar                  | 72px tall, padding 12px 40px, gap 24px                                  | Transparent over the hero on Home. Logo 136 x 48 (white SVG)                                                                                          |
-| Hero                    | 1440 x 780                                                              | Headline Montserrat 700 30/40 uppercase, white, at left 841 / top 556, width 413. Two blurred black ellipses (blur 300) behind navbar and headline    |
-| Our Signature Cakes     | starts 80px below hero, padding 0 40px, gap 24px                        | Title 30/40 bold uppercase, "SHOP NOW" 14/20 bold green. 4 cards (Figma has 3; design decision), gap 24px, 16px to name/price                         |
-| Product card            | name Montserrat 600 16/24 uppercase, price Rozha One 20                 | Badge top 16px, sticks out 8px on the right, 12/12 medium, padding 6px 8px. Badge text: PRE-ORDER (API `isPO`, not in Figma), BEST SELLER or SEASONAL |
-| Union made is well made | 1440 x 660 image                                                        | Text at left 40, 48px from bottom, width 628, gap 8px. Title 24/32 bold, body 14/20, both white                                                       |
-| Group Order             | text block 438px wide at left 80, centered; image 668 x 534 at right 40 | Green wordmark 162 x 32, gap 16px, title 30/32 bold, body 14/20 at 70%, button 40px tall, padding 0 16px                                              |
-| Footer                  | padding 60px 40px, 4 equal columns, gap 24px                            | Heading 12/16 at 60%, links 14/20 bold, gap 8px. Copyright bar 48px, 12/16                                                                            |
-| Spacing                 | 80px between every section and before the footer                        |                                                                                                                                                       |
+| Section                 | Size / position                                                         | Notes                                                                                                                                                                                                                        |
+| ----------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Navbar                  | 72px tall, padding 12px 40px, gap 24px                                  | Transparent over the hero on Home. Logo 136 x 48 (white SVG)                                                                                                                                                                 |
+| Hero                    | 1440 x 780                                                              | Headline: Figma has Montserrat 700 30/40 uppercase at the right; now Rozha One, bottom left (see "Fonts"). A blurred black ellipse (blur 300) behind the navbar on desktop; the headline sits on the bottom gradient instead |
+| Our Signature Cakes     | starts 80px below hero, padding 0 40px, gap 24px                        | Title 30/40 bold uppercase, "SHOP NOW" 14/20 bold green. 4 cards (Figma has 3; design decision), gap 24px, 16px to name/price                                                                                                |
+| Product card            | name Montserrat 600 16/24 uppercase, price Rozha One 20                 | Badge top 16px, sticks out 8px on the right, 12/12 medium, padding 6px 8px. Badge text: PRE-ORDER (API `isPO`, not in Figma), BEST SELLER or SEASONAL                                                                        |
+| Union made is well made | 1440 x 660 image                                                        | Text at left 40, 48px from bottom, width 628, gap 8px. Title 24/32 bold, body 14/20, both white                                                                                                                              |
+| Group Order             | text block 438px wide at left 80, centered; image 668 x 534 at right 40 | Green wordmark 162 x 32, gap 16px, title 30/32 bold, body 14/20 at 70%, button 40px tall, padding 0 16px                                                                                                                     |
+| Footer                  | padding 60px 40px, 4 equal columns, gap 24px                            | Heading 12/16 at 60%, links 14/20 bold, gap 8px. Copyright bar 48px, 12/16                                                                                                                                                   |
+| Spacing                 | 80px between every section and before the footer                        |                                                                                                                                                                                                                              |
+
+Hero readability (not in Figma): the dark gradient at the bottom is taller and stronger (60% of
+the hero, 70% black at the edge), the headline has a soft text shadow, and below 1024px a
+50% black gradient at the top keeps the white logo, CART and menu icon readable over the light photo.
 
 Values marked in the code with "Figma:" were read from the Figma properties panel. Font sizes
 for the card, footer and Group Order text were measured from a 2x export, because the
@@ -80,23 +100,25 @@ Tablet (`md`, 768–1023px, not in Figma; design decision): Home "Our Signature 
 grid (gap 24px, no sideways scroll, SHOP NOW button still below); Shop shows 3 cards per row
 (gap 20px / 32px). Mobile keeps the sideways list (Home) and 2 columns (Shop); desktop keeps 4.
 
-| Section         | Mobile values                                                                                     |
-| --------------- | ------------------------------------------------------------------------------------------------- |
-| Navbar          | 64px tall, padding 14px 16px. Logo, CART and a hamburger menu only (other links in the menu)      |
-| Hero            | 360 x 640, same photo as desktop (object-cover, centered). Headline left 16, 20/28 bold, 300 wide |
-| Signature Cakes | Title 22/28. Cards 288px wide, gap 8px, scroll sideways. Full-width SHOP NOW button, 40px tall    |
-| Union made      | 360 x 480, text 16px from the sides, title 20px                                                   |
-| Group Order     | Text on top, photo below (full width, 5:4), gap 32px                                              |
-| Footer          | One column, padding 48px 16px                                                                     |
-| Spacing         | 40px between sections                                                                             |
+| Section         | Mobile values                                                                                            |
+| --------------- | -------------------------------------------------------------------------------------------------------- |
+| Navbar          | 64px tall, padding 14px 16px. Logo, CART and a hamburger menu only (other links in the menu)             |
+| Hero            | 360 x 640, same photo as desktop (object-cover, centered). Headline left 16, Rozha One 32/35, full width |
+| Signature Cakes | Title 22/28. Cards 288px wide, gap 8px, scroll sideways. Full-width SHOP NOW button, 40px tall           |
+| Union made      | 360 x 480, text 16px from the sides, title 20px                                                          |
+| Group Order     | Text on top, photo below (full width, 5:4), gap 32px                                                     |
+| Footer          | One column, padding 48px 16px                                                                            |
+| Spacing         | 40px between sections                                                                                    |
 
 Navbar behavior (design decision, not in Figma): always on top of the screen. On Home it starts
 transparent and turns army green once the page is scrolled more than 50px.
 
-Product card border (design decision, not in Figma, applies on Home and Shop): 1px `card-border`
-outline (charcoal at 15%) so the clickable area is visible. Padding 12px inside the border
-(8px on Shop mobile, where the cards are smaller). The border turns `primary` on hover (200ms
-transition) and keyboard focus shows a 2px `ring` outline. Square corners. The badge sits flush
+Product card edge (design decision, not in Figma, applies on Home and Shop): a soft shadow
+(`shadow-card`) on a `card` colored box instead of a border, so the clickable area is visible.
+Padding 12px (8px on Shop mobile, where the cards are smaller). On hover the shadow deepens and
+the card rises 2px (200ms); keyboard focus shows a 2px `ring` outline. The card keeps a 1px
+transparent border, so putting the old `card-border` line back is one class (`border-card-border`).
+In dark mode the shadow gets a faint light hairline, as a shadow alone does not show. Square corners. The badge sits flush
 in the image's top-right corner with no folded corner (in Figma it sticks out past the image,
 which would cross the border).
 
@@ -151,6 +173,12 @@ dashed line under it; the notes follow the solid line straight away.
 
 Out of stock: a sold-out size is faded (40%) and cannot be picked. When every size is sold out
 the button reads OUT OF STOCK and is disabled (the usual disabled button look).
+
+More than one photo (not in Figma): a row of square thumbnails (64px, 80px on desktop) sits under the
+big photo. The picked one is full opacity with a 2px army green outline; the others are at 60%
+and come to full on hover. A click swaps the big photo (it fades in) and the lightbox then opens
+on that photo; closing the lightbox on another photo makes that one the page photo. One photo
+only: no row.
 
 Image lightbox (not in Figma): the photo is a button ("View full image", cursor zoom-in, no
 icon). It opens every product image full screen on a 90% black backdrop, with a fade and a
@@ -358,7 +386,7 @@ tokens.
   uppercase 12px text.
 - **Empty product lists:** Home ("Our Signature Cakes") and Shop show "No cakes available right
   now. Please check back soon." (14, 70%) where the cards would be.
-- **404 page:** "PAGE NOT FOUND" (same style as the Shop title), one line of text and BACK TO
+- **404 page:** "Page not found" (same style as the Shop title), one line of text and BACK TO
   HOME (primary button), between the navbar and footer; "Product not found" uses the same page.
 - **Tab icon:** a white serif "U" on a rounded army green square (`app/icon.svg`).
 

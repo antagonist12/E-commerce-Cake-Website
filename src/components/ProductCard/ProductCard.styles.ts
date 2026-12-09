@@ -8,7 +8,7 @@ import { defineStyles } from "@/lib/utils/defineStyles"
  */
 export const styles = defineStyles({
   root: cva(
-    "group flex h-full flex-col rounded-none border border-card-border transition-colors duration-200 hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+    "group flex h-full flex-col rounded-none border border-transparent bg-card shadow-card transition-[box-shadow,translate] duration-200 hover:shadow-card-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:hover:-translate-y-0.5",
     {
       variants: {
         compactOnMobile: {
@@ -49,6 +49,5 @@ export const styles = defineStyles({
 
   // ── Loading skeleton (ProductCardSkeleton) ────────────────────────────────────────────
   skeletonRoot: "relative",
-  // -inset-px also covers the 1px border.
-  skeletonBlock: "absolute -inset-px rounded-none",
+  skeletonBlock: "absolute inset-0 rounded-none",
 })
