@@ -2,6 +2,7 @@ import { format, isValid, parse, startOfDay } from "date-fns"
 
 const PHONE_MIN_DIGITS = 9
 const PHONE_MAX_DIGITS = 13
+export const ADDRESS_MAX_LENGTH = 200
 
 /** The first day that can be picked (today, 00:00); earlier days are disabled in the calendar. */
 export function getEarliestDeliveryDate(now: Date) {
@@ -49,12 +50,22 @@ export function getPhoneError(phone: string): string | null {
   return null
 }
 
-/** Date (not passed), time slot and a valid phone are all filled in. */
+/**
+ * The address field's error, or null when filled in (spaces alone do not count).
+ *
+ * @example getAddressError("  ") // "Enter your delivery address"
+ */
+export function getAddressError(address: string): string | null {
+  return address.trim() === "" ? "Enter your delivery address" : null
+}
+
+/** Date (not passed), time slot, a valid phone and an address are all filled in. */
 export function isDeliveryComplete(
   delivery: {
     date: Date | undefined
     timeSlotId: string | null
     phone: string
+    address: string
   },
   now: Date
 ) {
@@ -62,7 +73,8 @@ export function isDeliveryComplete(
     delivery.date !== undefined &&
     !isPastDate(delivery.date, now) &&
     delivery.timeSlotId !== null &&
-    getPhoneError(delivery.phone) === null
+    getPhoneError(delivery.phone) === null &&
+    getAddressError(delivery.address) === null
   )
 }
 

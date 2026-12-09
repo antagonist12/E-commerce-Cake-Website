@@ -17,9 +17,12 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { SheetTitle } from "@/components/ui/sheet"
+import { Textarea } from "@/components/ui/textarea"
 import {
+  ADDRESS_MAX_LENGTH,
   formatDeliveryDate,
   formatPhone,
+  getAddressError,
   getPhoneError,
   isDeliveryComplete,
   isPastDate,
@@ -43,11 +46,22 @@ type DeliveryViewProps = {
  * `useDelivery()`, so they survive BACK and closing.
  */
 export function DeliveryView({ onBack }: DeliveryViewProps) {
-  const { date: savedDate, timeSlotId, phone, setDate, setTimeSlotId, setPhone } = useDelivery()
+  const {
+    date: savedDate,
+    timeSlotId,
+    phone,
+    address,
+    setDate,
+    setTimeSlotId,
+    setPhone,
+    setAddress,
+  } = useDelivery()
   const { isCheckingOut, fieldErrors, proceedToCheckout, clearFieldError } = useCheckout()
   const [isCalendarOpen, setIsCalendarOpen] = useState(false)
   // Not while typing: the phone error waits until the field is left once.
   const [hasLeftPhone, setHasLeftPhone] = useState(false)
+  // Same for the address.
+  const [hasLeftAddress, setHasLeftAddress] = useState(false)
   const [today] = useState(() => new Date())
   // A saved date that has passed counts as not picked.
   const date = savedDate && !isPastDate(savedDate, today) ? savedDate : undefined
@@ -61,10 +75,14 @@ export function DeliveryView({ onBack }: DeliveryViewProps) {
   const phoneHintId = `${id}-phone-hint`
   const phoneRuleId = `${id}-phone-rule`
   const phoneErrorId = `${id}-phone-error`
+  const addressId = `${id}-address`
+  const addressCounterId = `${id}-address-counter`
+  const addressErrorId = `${id}-address-error`
 
   const localPhoneError = hasLeftPhone ? getPhoneError(phone) : null
   const phoneError = localPhoneError ?? fieldErrors.phone
-  const canProceed = isDeliveryComplete({ date, timeSlotId, phone }, today)
+  const addressError = hasLeftAddress ? getAddressError(address) : null
+  const canProceed = isDeliveryComplete({ date, timeSlotId, phone, address }, today)
   const phoneDescription = `${phoneHintId} ${phoneRuleId}`
 
   /**
@@ -219,6 +237,41 @@ export function DeliveryView({ onBack }: DeliveryViewProps) {
             {phoneError && (
               <p id={phoneErrorId} className={styles.error}>
                 {phoneError}
+              </p>
+            )}
+          </div>
+        )}
+
+        {date && timeSlotId && (
+          <div className={cn(styles.field, styles.fieldEnter)}>
+            <Label htmlFor={addressId} variant="field">
+              Delivery address
+            </Label>
+            <div className={styles.addressWrapper}>
+              <Textarea
+                id={addressId}
+                variant="note"
+                rows={3}
+                maxLength={ADDRESS_MAX_LENGTH}
+                autoComplete="street-address"
+                placeholder="Street, number, district, city"
+                value={address}
+                disabled={isCheckingOut}
+                aria-invalid={Boolean(addressError)}
+                aria-describedby={
+                  addressError ? `${addressCounterId} ${addressErrorId}` : addressCounterId
+                }
+                onChange={(event) => setAddress(event.target.value)}
+                onBlur={() => setHasLeftAddress(true)}
+                className={styles.addressBox}
+              />
+              <span id={addressCounterId} className={styles.addressCounter}>
+                {address.length}/{ADDRESS_MAX_LENGTH}
+              </span>
+            </div>
+            {addressError && (
+              <p id={addressErrorId} className={styles.error}>
+                {addressError}
               </p>
             )}
           </div>

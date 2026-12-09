@@ -34,9 +34,6 @@ antikode-cake-shop/
    │   │   ├─ ProductPurchaseForm.tsx   (client) size, notes, quantity, Add to Cart / Out of Stock
    │   │   └─ ProductDetailScreen.utils.ts   splitSizeLabel, hasSizeChoice
    │   ├─ NotFoundScreen/       title + message + one button; used by the global 404 and "Product not found"
-   │   ├─ SplashScreen/         opening black screen with the logo filling in white (client), used by HomeScreen, once per session (and again when leaving Login/Register without logging in, `splashReplay.ts`)
-   │   ├─ BackToTop/            floating "back to top" button (client), rendered in the root layout
-   │   ├─ ArrowSlide/           the arrow on SHOP NOW buttons (slides on hover)
    │   ├─ ComingSoonScreen/     "Coming soon" page (NotFoundScreen with fixed text); Group Order, FAQ, Forgot Password, Terms, Privacy
    │   ├─ LoginScreen/          LoginScreen (server) + LoginForm (client, calls useAuth().login)
    │   └─ RegisterScreen/       RegisterScreen (server) + RegisterForm (client, calls useAuth().register)
@@ -53,13 +50,17 @@ antikode-cake-shop/
    │   ├─ TextField/            input + label + error (Login + Register)
    │   ├─ AuthCard/             white card (Login + Register)
    │   ├─ AuthSwitchLink/       Login ↔ Register link that keeps ?redirect=
+   │   ├─ SplashScreen/         opening black screen with the logo filling in white (client), used by HomeScreen, once per session (and again when leaving Login/Register without logging in, `splashReplay.ts`)
+   │   ├─ BackToTop/            floating "back to top" button (client), rendered in the root layout
+   │   ├─ LastPageTracker/      remembers the last non-Coming-soon page (sessionStorage) for the Coming soon BACK button; rendered in the root layout
+   │   ├─ ArrowSlide/           the arrow on SHOP NOW buttons (slides on hover)
    │   └─ CartDrawer/           cart panel
    │       ├─ CartDrawer.tsx      Sheet + picks which view to show + the cart error popup
    │       └─ components/         CartView (+ EmptyCartSuggestions, a server component given by the layout), CartItem, EditLineView, DeliveryView
    │
    ├─ providers/              SHARED STATE (React Context + hook)
    │   ├─ CartProvider/         cart from the API (lines, subtotal, busy, error), cartId in localStorage, drawer open/closed → useCart()
-   │   ├─ DeliveryProvider/     delivery date, time slot, phone → useDelivery()
+   │   ├─ DeliveryProvider/     delivery date, time slot, phone, address → useDelivery()
    │   ├─ AuthProvider/         who is logged in (token cookie, customer) → useAuth(), useLeaveWhenLoggedIn()
    │   ├─ CheckoutProvider/     placeOrder flow, checkout busy/errors, "checkout pending" note in sessionStorage → useCheckout()
    │   └─ ThemeProvider/        next-themes: "dark" class on <html>, light by default, saved choice → useTheme()
@@ -83,7 +84,7 @@ antikode-cake-shop/
    │   │       └─ checkout.response.ts  raw checkout response shape
    │   ├─ product/              product.types.ts (ProductSummary, Product, ProductVariant, ProductImage)
    │   ├─ cart/                 cart.types.ts (Cart, CartLine, NewCartLine, CartLineChanges), notes.utils.ts (note limits, getNoteStatus, toSavedNote)
-   │   ├─ delivery/             delivery.types.ts (DeliveryTimeSlot), delivery.utils.ts (dates, phone check, API date/time texts)
+   │   ├─ delivery/             delivery.types.ts (DeliveryTimeSlot), delivery.utils.ts (dates, phone and address checks, API date/time texts)
    │   ├─ auth/                 auth.types.ts (AuthSession, Customer, NewCustomer), validation.utils.ts (form rules, toFormFieldErrors)
    │   ├─ price.ts              formatPrice(1100, currencyCode) → "1.100" (other currencies get their code in front), DEFAULT_CURRENCY_CODE "IDR"
    │   ├─ mock/                 dummy data not yet from the API (delivery slots) + demo-labels.ts (demo badges/notes per handle)
@@ -302,7 +303,7 @@ expiresAt }` → cookie written → `getCustomer` → customer stored. Register:
 6. Checkout after login: see "Checkout" below.
 
 **Checkout (browser → Natron cart + checkout API)**
-`CartView` CHOOSE DELIVERY TIME → `DeliveryView` → `useDelivery()` stores date, time slot and phone
+`CartView` CHOOSE DELIVERY TIME → `DeliveryView` → `useDelivery()` stores date, time slot, phone and address
 (digits only, `toPhoneDigits`; the field shows it with dashes, `formatPhone`)
 (slots from `lib/mock/delivery.ts`, rules in `lib/delivery/delivery.utils.ts`) → PROCEED TO
 CHECKOUT → `useCheckout().proceedToCheckout()`. `CheckoutProvider` (client, root layout, inside
@@ -311,7 +312,8 @@ Auth, Cart and Delivery because it needs all three) holds the flow:
 1. Logged in → `placeOrder(details)`:
    1. `updateCartBuyerIdentity(cartId, token)` links the cart to the customer, only when the
       cart's `buyer` is missing or has another e-mail (the cart's buyer has no customer id).
-   2. `checkout({ cartId, phone, deliveryDate, deliveryTime }, token)` → POST /checkout.
+   2. `checkout({ cartId, phone, deliveryDate, deliveryTime }, token)` → POST /checkout. The
+      address is not part of it: the API has no address field.
       `deliveryDate` is "YYYY-MM-DD" from the local date (`toApiDeliveryDate`, date-fns `format`,
       not `toISOString`, which would move a late-night day back in UTC); `deliveryTime` is the
       date plus slot label, "8 Dec 2026, 11AM - 2PM" (`toApiDeliveryTime`); phone is sent as
@@ -326,7 +328,7 @@ Auth, Cart and Delivery because it needs all three) holds the flow:
       be pressed again. Texts come from `getApiErrorDetails` (a code 3 about no delivery field
       shows the general "Something went wrong. Please try again.").
 2. Logged out → the details go to sessionStorage key `pendingCheckout` (`{ deliveryDate:
-"YYYY-MM-DD", timeSlotId, phone (digits) }`; the key being there is the "checkout pending" flag), the
+"YYYY-MM-DD", timeSlotId, phone (digits), address }`; the key being there is the "checkout pending" flag), the
    panel closes, `router.push("/login?redirect=<current path>")`. `AuthSwitchLink` keeps
    `?redirect=` on Register, so both work.
 3. After login / register: once `isLoggedIn`, the login check is done and the saved cart has

@@ -9,6 +9,7 @@ export type PendingCheckout = {
   timeSlotId: string
   /** Digits only. */
   phone: string
+  address: string
 }
 
 export function savePendingCheckout(pending: PendingCheckout) {
@@ -31,7 +32,12 @@ export function takePendingCheckout(): PendingCheckout | null {
       typeof pending.deliveryDate === "string" &&
       typeof pending.timeSlotId === "string" &&
       typeof pending.phone === "string"
-    return isComplete ? (pending as PendingCheckout) : null
+    if (!isComplete) return null
+    // A note saved before the address existed has none: the visitor types it again.
+    return {
+      ...(pending as PendingCheckout),
+      address: typeof pending.address === "string" ? pending.address : "",
+    }
   } catch {
     return null
   }

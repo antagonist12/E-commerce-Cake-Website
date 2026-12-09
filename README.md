@@ -13,7 +13,7 @@ A cake shop storefront for Union Bakery
 - [x] Product detail with cake sizes and optional notes (cake wording, greeting card)
 - [x] Add to Cart disabled when the product is out of stock
 - [x] Cart: add, remove, update quantity and notes
-- [x] Delivery date, time slot and phone number
+- [x] Delivery date, time slot, phone number and address
 - [x] Login required before checkout; after logging in, checkout continues by itself
 - [x] Checkout success shown as a toast (no separate checkout page)
 
@@ -88,6 +88,7 @@ More detail:
 - **Cart per customer** is kept in this browser (localStorage). The cart you hold when you log in always wins: a guest cart with items is linked to the account and the saved cart is dropped (never merged, so nothing unseen gets ordered); with no guest items the saved cart comes back.
 - **Errors:** validation errors show inline under the field; server, rate-limit and network errors show as a popup.
 - **Phone number:** digits only, 9 to 13 digits, dashes added automatically (`0812-3456-7890`).
+- **Delivery address:** required, up to 200 characters; checked in the form but not sent (see known issues).
 - **Quantity** can be typed; minimum 1.
 - **Design beyond Figma:** the shapes are rounded (Figma is square) and the motion, search and menus above are additions; each is described in [docs/DESIGN.md](docs/DESIGN.md).
 - **Light mode** by default; the system setting is ignored and the navbar switch decides.
@@ -98,5 +99,6 @@ More detail:
 - A customer's cart only comes back in the same browser: the API has no "get cart by customer" endpoint.
 - The live API does not send `isPO` / `isPackaging` yet. The Pre-Order badge and the packaging filter on Home are ready for when it does.
 - Group Order, FAQ, Forgot Password, Terms of Service, Privacy Policy and Edit Profile are "Coming soon" pages (no designs in Figma).
+- The checkout API has no address field, so the delivery address is only checked in the form, not sent with the order.
 - There is no logout or delete-cart endpoint: logout removes the cookie, and a placed order clears the local cart id.
 - The API rate limits are strict (about 3 requests per few seconds); a burst of actions can get a "Too many requests" popup.

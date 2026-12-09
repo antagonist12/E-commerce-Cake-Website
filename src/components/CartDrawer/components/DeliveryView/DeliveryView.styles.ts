@@ -25,6 +25,12 @@ export const styles = defineStyles({
   fieldIcon: "size-5 shrink-0 text-foreground",
   calendar: "p-3 [--cell-size:--spacing(8)]",
   hint: "mt-0.5 text-xs leading-5 text-foreground/80",
+  // The textarea is Textarea "note" (room for the counter); no resize handle, like the fields above.
+  addressWrapper: "relative",
+  addressBox: "min-h-24 resize-none",
+  // Same corner counter as NoteField.
+  addressCounter:
+    "pointer-events-none absolute right-3 bottom-2 text-xs text-foreground/70 tabular-nums",
   // Same look as the note error (NoteField).
   error: "mt-1 text-xs text-destructive",
 })

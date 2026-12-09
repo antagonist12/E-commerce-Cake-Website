@@ -12,10 +12,13 @@ type DeliveryContextValue = {
    * (`formatPhone`); checked with `getPhoneError`. Sent to the API and kept for Login as is.
    */
   phone: string
+  /** Where to deliver. Only checked in the form: the checkout API has no address field. */
+  address: string
   setDate: (date: Date | undefined) => void
   setTimeSlotId: (id: string) => void
   setPhone: (phone: string) => void
-  /** Empties all three fields (after a successful checkout). */
+  setAddress: (address: string) => void
+  /** Empties all four fields (after a successful checkout). */
   reset: () => void
 }
 
@@ -26,7 +29,7 @@ type DeliveryProviderProps = {
 }
 
 /**
- * The delivery choices (date, time slot, phone) for the whole site, next to the cart. Kept here,
+ * The delivery choices (date, time slot, phone, address) for the whole site, next to the cart. Kept here,
  * not in the cart panel, so closing the panel does not lose them; checkout reads them through
  * `useDelivery()`.
  *
@@ -37,18 +40,22 @@ export function DeliveryProvider({ children }: DeliveryProviderProps) {
   const [date, setDate] = useState<Date | undefined>(undefined)
   const [timeSlotId, setTimeSlotId] = useState<string | null>(null)
   const [phone, setPhone] = useState("")
+  const [address, setAddress] = useState("")
 
   const value: DeliveryContextValue = {
     date,
     timeSlotId,
     phone,
+    address,
     setDate,
     setTimeSlotId,
     setPhone,
+    setAddress,
     reset: () => {
       setDate(undefined)
       setTimeSlotId(null)
       setPhone("")
+      setAddress("")
     },
   }
 

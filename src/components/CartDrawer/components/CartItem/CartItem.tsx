@@ -1,13 +1,14 @@
 import { useEffect, useEffectEvent, useState } from "react"
 import Image from "next/image"
 
-import { Trash2Icon } from "lucide-react"
+import { PencilIcon, Trash2Icon } from "lucide-react"
 
 import { QuantityStepper } from "@/components/QuantityStepper/QuantityStepper"
 import { isValidQuantity } from "@/components/QuantityStepper/QuantityStepper.utils"
 import { Button } from "@/components/ui/button"
 import type { CartLine } from "@/lib/cart/cart.types"
 import { formatPrice } from "@/lib/price"
+import { cn } from "@/lib/utils"
 import { getLineTotal } from "@/providers/CartProvider/CartProvider.utils"
 
 import { styles } from "./CartItem.styles"
@@ -106,12 +107,14 @@ export function CartItem({
           <div className={styles.actions}>
             <Button
               variant="text"
-              size="inline-sm"
+              size="icon-sm"
+              aria-label={`Edit ${line.productName}`}
+              title="Edit"
               disabled={isEditDisabled}
               onClick={onEdit}
-              className={styles.actionButton}
+              className={styles.iconButton}
             >
-              Edit
+              <PencilIcon aria-hidden className={styles.icon} />
             </Button>
             <Button
               variant="text"
@@ -123,9 +126,9 @@ export function CartItem({
                 setIsRemoveClicked(true)
                 onRemove()
               }}
-              className={styles.removeButton}
+              className={styles.iconButton}
             >
-              <Trash2Icon aria-hidden className={styles.removeIcon} />
+              <Trash2Icon aria-hidden className={cn(styles.icon, styles.removeIcon)} />
             </Button>
           </div>
         </div>

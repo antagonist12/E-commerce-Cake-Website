@@ -6,6 +6,7 @@ import { BackToTop } from "@/components/BackToTop/BackToTop"
 import { CartDrawer } from "@/components/CartDrawer/CartDrawer"
 import { EmptyCartSuggestions } from "@/components/CartDrawer/components/CartView/EmptyCartSuggestions"
 import { Footer } from "@/components/Footer/Footer"
+import { LastPageTracker } from "@/components/LastPageTracker/LastPageTracker"
 import { Navbar } from "@/components/Navbar/Navbar"
 import { Toaster } from "@/components/ui/sonner"
 import { AuthProvider } from "@/providers/AuthProvider/AuthProvider"
@@ -54,8 +55,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
       className={`${montserrat.variable} ${rozhaOne.variable} ${ebGaramond.variable} h-full antialiased`}
     >
-      {/* A class, not CSS in globals.css: the build dropped it there. */}
-      <body className="flex min-h-full flex-col bg-blend-multiply">
+      <body className="flex min-h-full flex-col">
         <ThemeProvider>
           <AuthProvider>
             <CartProvider>
@@ -65,6 +65,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                     Skip to content
                   </a>
                   <Navbar />
+                  {/* usePathname waits for the route params of dynamic pages. */}
+                  <Suspense fallback={null}>
+                    <LastPageTracker />
+                  </Suspense>
                   {/* tabIndex -1: the skip link can focus it. */}
                   <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
                     {children}

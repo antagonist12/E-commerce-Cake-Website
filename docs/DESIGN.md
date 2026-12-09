@@ -46,9 +46,10 @@ Montserrat bold uppercase. To go back: remove `font-display font-normal` from th
 | white at 55%                |           | `skeleton-shine`                   | The light band that sweeps over a skeleton (shimmer, not in Figma)                                  |
 | red (`oklch(0.55 0.22 27)`) |           | `cart-badge`                       | The count bubble on CART in the navbar (not in Figma), white number                                 |
 
-**Page background:** Figma layer "BG" is a paper texture image at 20% opacity over white.
-The 20% is baked into `public/images/paper-texture.jpg` and set on `body` through the
-`--page-texture` token.
+**Page background:** Figma layer "BG" is a paper texture at 20% opacity over white. The page uses
+one flat colour instead, `#FCFCFA` (the texture's measured average, within 3/255 of any pixel),
+set on `body` through the `--page-background` token; in dark mode the token is the dark background.
+Cards and panels stay white (`--background`, `--card`).
 
 ## Typography (size / line height in px)
 
@@ -207,14 +208,14 @@ spacing follows Shop.
 A panel over the page, opened from CART in the navbar. Desktop: 480px wide on the right, full
 height. Mobile: comes up from the bottom and fills the screen. Paper texture background.
 
-| Part         | Values                                                                                                                                                                                                                                                                                                                                                                |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Header       | CART 24/32 bold uppercase, close icon 24px; price note EB Garamond italic 14 at 50%                                                                                                                                                                                                                                                                                   |
-| Item         | Photo 96 x 96, gap 16; name 16 semibold uppercase; price Rozha One 18 in `price`                                                                                                                                                                                                                                                                                      |
-| Item details | Size (16 at 70%), then `Wording: "..."` and `Card: "..."` (only when filled; 12 at 70%, two lines then "...", full text in the tooltip; also in the Order Summary); a small quantity stepper (− / number / +, answers at once, saved 0.5s after the last press, total and subtotal follow); EDIT 14 medium and a trash icon (aria-label "Remove <name>", 40px target) |
-| Between      | Dashed `option-border` line                                                                                                                                                                                                                                                                                                                                           |
-| Subtotal bar | White, dark line on top; SUBTOTAL 14 at 70%; total Rozha One 24; full-width 48px button                                                                                                                                                                                                                                                                               |
-| Edit view    | BACK (green), product name, cake wording + greeting card, quantity +/-, UPDATE at the bottom                                                                                                                                                                                                                                                                          |
+| Part         | Values                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Header       | CART 24/32 bold uppercase, close icon 24px; price note EB Garamond italic 14 at 50%                                                                                                                                                                                                                                                                                                                                                    |
+| Item         | Photo 96 x 96, gap 16; name 16 semibold uppercase; price Rozha One 18 in `price`                                                                                                                                                                                                                                                                                                                                                       |
+| Item details | Size (16 at 70%), then `Wording: "..."` and `Card: "..."` (only when filled; 12 at 70%, two lines then "...", full text in the tooltip; also in the Order Summary); a small quantity stepper (− / number / +, answers at once, saved 0.5s after the last press, total and subtotal follow); a pencil icon (aria-label "Edit <name>", title "Edit") and a red trash icon (not in Figma; aria-label "Remove <name>"), each a 40px target |
+| Between      | Dashed `option-border` line                                                                                                                                                                                                                                                                                                                                                                                                            |
+| Subtotal bar | White, dark line on top; SUBTOTAL 14 at 70%; total Rozha One 24; full-width 48px button                                                                                                                                                                                                                                                                                                                                                |
+| Edit view    | BACK (green), product name, cake wording + greeting card, quantity +/-, UPDATE at the bottom                                                                                                                                                                                                                                                                                                                                           |
 
 Empty cart (not in Figma): centered in the panel. A line drawing of a two-tier cake with a candle (144px,
 1.5px lines in `primary` green, light green in dark mode, square ends, no fill) on a soft green disc
@@ -276,8 +277,8 @@ border, the picked day is filled green) and square bordered prev/next buttons.
 | Button | PROCEED TO CHECKOUT, full width 48px; right under the fields on desktop, at the bottom mobile |
 
 Fields show one by one, as in the desktop frames: time after a date is picked, phone after a
-time is picked. PROCEED TO CHECKOUT stays disabled until all three are filled and the phone
-number is valid. Logged out, it closes the panel and goes to Login (the next Figma frame); after
+time is picked, the address with the phone. PROCEED TO CHECKOUT stays disabled until all four are
+filled and the phone number is valid. Logged out, it closes the panel and goes to Login (the next Figma frame); after
 logging in the panel opens again on Delivery and the order is placed by itself. Logged in, it
 places the order right away.
 
@@ -302,6 +303,11 @@ digits (e.g. 0812-3456-7890)". Phone error ("Enter your phone number", "Enter at
 digits") in red under the hints, shown after leaving the field, same look as the note error. The
 dashes are display only: Backspace on a dash removes the digit before it. A saved date that
 has passed (e.g. picked yesterday) counts as not picked.
+Delivery address (not in Figma, Adit's idea): a textarea under the phone field, label "Delivery
+address", 3 rows, placeholder "Street, number, district, city", up to 200 characters with a
+counter. Required: spaces alone do not count; the error "Enter your delivery address" shows after
+leaving the field, same look as the phone error. It is kept like the phone across the login
+redirect. The checkout API has no address field, so it is checked in the form but not sent.
 
 ## Login and Register (Figma "Login/Register" and "Register")
 
@@ -452,8 +458,10 @@ tokens.
   HOME (primary button), between the navbar and footer; "Product not found" uses the same page.
 - **Coming soon pages:** `/group-order`, `/faq` (title "Coming soon"), `/forgot-password`,
   `/terms`, `/privacy` (their own title) use the 404 page's look with the text "We're still baking
-  this page. Check back soon." and a BACK button that returns to the page the visitor came from
-  (Forgot Password goes back to Login, Terms to Register); with no page before it, to Home. They say nothing else about the page. The nav,
+  this page. Check back soon." and a BACK button that returns to the last page that is not a Coming
+  soon page (kept in `sessionStorage` by `LastPageTracker`, so Group Order then FAQ then BACK still
+  lands on the real page before them; Forgot Password goes back to Login); with no such page, to
+  Home. They say nothing else about the page. The nav,
   footer, Home "Discover more", Login "Forgot Password" and the Register Terms and Privacy links
   go to them (the register links open in a new tab). The footer's Instagram and WhatsApp links
   still go to `#` until the real addresses are known.

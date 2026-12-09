@@ -10,7 +10,7 @@ export const styles = defineStyles({
 
   // Panel
   panel:
-    "gap-0 bg-background bg-(image:--page-texture) p-0 text-foreground bg-blend-multiply data-[side=bottom]:h-dvh data-[side=bottom]:border-t-0",
+    "gap-0 bg-(--page-background) p-0 text-foreground data-[side=bottom]:h-dvh data-[side=bottom]:border-t-0",
   // 480px wide (Figma 382px), see DESIGN.md "Cart".
   panelDesktop:
     "data-[side=right]:w-[480px] data-[side=right]:border-l-0 data-[side=right]:sm:max-w-none",

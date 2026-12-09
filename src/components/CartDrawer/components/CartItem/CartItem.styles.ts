@@ -17,9 +17,9 @@ export const styles = defineStyles({
   extra: "line-clamp-2 text-xs break-words text-foreground/70",
   bottomRow: "mt-auto flex items-center justify-between pt-3",
   actions: "flex items-center gap-1",
-  // EDIT: 14px medium uppercase, a 40px tall target (Button variant "text").
-  actionButton: "h-10 px-2 text-sm font-medium hover:opacity-70",
-  // Trash icon, a 40px target.
-  removeButton: "size-10 hover:opacity-70",
-  removeIcon: "size-5",
+  // Edit (pencil) and remove (trash): icons in 40px targets (Button variant "text").
+  iconButton: "size-10 hover:opacity-70",
+  icon: "size-5",
+  // Not in Figma: the trash is red, so it reads as the destructive one.
+  removeIcon: "text-(--cart-badge)",
 })

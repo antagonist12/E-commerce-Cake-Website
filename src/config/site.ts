@@ -32,6 +32,16 @@ export const ACCOUNT_LINK: NavLink = { label: "Account", href: "/login" }
 /** In the signed-in account menu. A "Coming soon" page for now. */
 export const PROFILE_LINK: NavLink = { label: "Edit profile", href: "/profile" }
 
+/** Pages that only show "Coming soon". Their BACK button skips them (see LastPageTracker). */
+export const COMING_SOON_PATHS = [
+  "/group-order",
+  "/faq",
+  "/forgot-password",
+  "/terms",
+  "/privacy",
+  PROFILE_LINK.href,
+]
+
 /** Footer content, copied from Figma. Labels are written as designed, so no text-transform. */
 export const FOOTER_COLUMNS: FooterColumn[] = [
   {

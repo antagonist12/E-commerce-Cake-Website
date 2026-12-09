@@ -54,8 +54,8 @@
   --footer-muted: color-mix(in oklab, var(--white) 60%, transparent); /* column headings, labels */
   --footer-border: color-mix(in oklab, var(--white) 20%, transparent); /* divider above copyright */
 
-  /* Figma layer "BG"; its 20% opacity is baked into the image */
-  --page-texture: url("/images/paper-texture.jpg");
+  /* Page color on <body> only: the average of the old paper texture. Cards and sheets use white. */
+  --page-background: #fcfcfa;
 }
 
 @theme inline {
@@ -212,7 +212,7 @@
 
 /* shadcn tokens: brand colors mapped in, the rest are shadcn defaults. */
 :root {
-  --background: var(--white); /* the paper texture is drawn on <body> (--page-texture) */
+  --background: var(--white);
   --foreground: var(--raisin-black);
   --card: var(--white);
   --card-foreground: var(--raisin-black);
@@ -261,6 +261,7 @@
   --footer-border: color-mix(in oklab, var(--white) 15%, transparent);
 
   --background: var(--raisin-black-deep);
+  --page-background: var(--background);
   --foreground: var(--cream);
   --card: var(--raisin-black);
   --card-foreground: var(--cream);
@@ -436,11 +437,8 @@
     cursor: pointer;
   }
   body {
-    @apply bg-background text-foreground;
-    background-image: var(--page-texture);
-    background-position: top center;
-    background-size: 100% auto;
-    /* The multiply blend is a class on <body> (layout.tsx): the build dropped it here. */
+    @apply text-foreground;
+    background-color: var(--page-background);
   }
   html {
     @apply font-sans;

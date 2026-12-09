@@ -41,6 +41,7 @@ type DeliveryDetails = {
   date: Date | undefined
   timeSlotId: string | null
   phone: string
+  address: string
 }
 
 type CheckoutContextValue = {
@@ -102,6 +103,7 @@ export function CheckoutProvider({ children }: CheckoutProviderProps) {
         deliveryDate: toApiDeliveryDate(details.date),
         timeSlotId: details.timeSlotId,
         phone: details.phone,
+        address: details.address,
       })
     }
     closeCart()
@@ -127,6 +129,7 @@ export function CheckoutProvider({ children }: CheckoutProviderProps) {
         customer !== null && buyer !== null && isCartOf({ buyer }, customer.email)
       if (!isAlreadyTheirs) await updateCartBuyerIdentity(cartId, accessToken)
       const slotLabel = DELIVERY_TIME_SLOTS.find((slot) => slot.id === timeSlotId)?.label
+      // The API has no address field: it is checked in the form but not sent.
       const { message } = await checkout(
         {
           cartId,
@@ -186,10 +189,12 @@ export function CheckoutProvider({ children }: CheckoutProviderProps) {
       date: parseApiDeliveryDate(pending.deliveryDate) ?? undefined,
       timeSlotId: pending.timeSlotId,
       phone: toPhoneDigits(pending.phone),
+      address: pending.address,
     }
     delivery.setDate(restored.date)
     delivery.setTimeSlotId(pending.timeSlotId)
     delivery.setPhone(restored.phone)
+    delivery.setAddress(restored.address)
     openCart()
 
     // Not when the day has passed or the cart is gone: the visitor carries on by hand.
@@ -212,6 +217,7 @@ export function CheckoutProvider({ children }: CheckoutProviderProps) {
         date: delivery.date,
         timeSlotId: delivery.timeSlotId,
         phone: delivery.phone,
+        address: delivery.address,
       }
       if (isLoggedIn) void placeOrder(details)
       else continueAfterLogin(details)

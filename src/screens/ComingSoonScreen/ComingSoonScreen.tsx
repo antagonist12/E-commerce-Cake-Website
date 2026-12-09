@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation"
 
+import { getLastPage } from "@/components/LastPageTracker/lastPage"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
@@ -14,15 +15,14 @@ type ComingSoonScreenProps = {
 }
 
 /**
- * Stands in for pages not built yet. Same look as the 404 page; BACK returns to the previous
- * page (Home if none). It only says the page is not ready.
+ * Stands in for pages not built yet. Same look as the 404 page; BACK returns to the last page
+ * that is not a Coming soon page (Home if none). It only says the page is not ready.
  */
 export function ComingSoonScreen({ title = "Coming soon" }: ComingSoonScreenProps) {
   const router = useRouter()
 
   function goBack() {
-    if (window.history.length > 1) router.back()
-    else router.push("/")
+    router.push(getLastPage() ?? "/")
   }
 
   return (
