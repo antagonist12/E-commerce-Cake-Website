@@ -81,7 +81,7 @@ More detail:
 
 ## Decisions and assumptions
 
-- **Prices** are shown in thousands of rupiah, as in Figma (`850` = IDR 850,000).
+- **Prices** are shown in thousands of rupiah, as in Figma (`850` = IDR 850,000). The Shop price range uses the same unit: type `640` to mean IDR 640,000.
 - **Products cache:** fresh for 30 s, then refreshed in the background; kept up to 10 minutes. Errors are never cached, so TRY AGAIN always asks the API again.
 - **No checkout page:** a successful order shows a toast, closes the cart and clears it.
 - **Login token** is kept in a cookie written by the browser, expiring when the API says (about six weeks).
