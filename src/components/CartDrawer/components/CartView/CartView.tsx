@@ -1,4 +1,6 @@
-import { Loader2Icon, ShoppingBagIcon, XIcon } from "lucide-react"
+import Link from "next/link"
+
+import { Loader2Icon, XIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { SheetClose, SheetTitle } from "@/components/ui/sheet"
@@ -114,13 +116,44 @@ function CartUpdating() {
   )
 }
 
-/** Not in Figma: shown when the cart has no lines. No button; the X at the top closes the panel. */
+/** A two-tier cake with a candle in plain 1.5px lines: square ends and corners, no fill. */
+function CakeIllustration() {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 96 96"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="butt"
+      strokeLinejoin="miter"
+      className={styles.emptyIllustration}
+    >
+      {/* Flame, candle, upper tier, lower tier, plate */}
+      <path d="M48 10 L51.5 16 L48 20 L44.5 16 Z" />
+      <path d="M48 20 V36" />
+      <rect x="26" y="36" width="44" height="20" />
+      <rect x="14" y="56" width="68" height="26" />
+      {/* Icing lines */}
+      <path d="M26 44 H70 M14 66 H82" />
+      <path d="M6 82 H90 L84 88 H12 Z" />
+    </svg>
+  )
+}
+
+/** Not in Figma: shown when the cart has no lines: a picture, two lines of text and SHOP NOW. */
 function EmptyCart() {
   return (
-    <div className={styles.empty}>
-      <ShoppingBagIcon aria-hidden className={styles.emptyIcon} />
+    <div className={cn(styles.empty, styles.emptyEnter)}>
+      <CakeIllustration />
       <p className={styles.emptyTitle}>Your cart is empty</p>
-      <p className={styles.emptyText}>Cakes you add will show up here.</p>
+      <p className={styles.emptyText}>Pick something sweet from our shop.</p>
+      {/* Closes the panel as it goes to the Shop. */}
+      <SheetClose asChild>
+        <Button asChild variant="primary" size="cta" className={styles.emptyButton}>
+          <Link href="/shop">Shop now</Link>
+        </Button>
+      </SheetClose>
     </div>
   )
 }

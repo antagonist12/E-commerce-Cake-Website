@@ -132,8 +132,8 @@ function LoginFormFields() {
             {formError}
           </p>
         )}
-        {/* Placeholder link: Figma has no Forgot Password page. */}
-        <Link href="#" className={styles.forgotLink}>
+        {/* A "Coming soon" page: the API has no password reset yet. */}
+        <Link href="/forgot-password" className={styles.forgotLink}>
           Forgot Password
         </Link>
       </div>

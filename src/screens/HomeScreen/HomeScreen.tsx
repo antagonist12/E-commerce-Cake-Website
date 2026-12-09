@@ -218,9 +218,9 @@ function GroupOrderSection() {
           </div>
         </div>
 
-        {/* Placeholder link: no Group Order page planned. */}
+        {/* The Group Order page is a "Coming soon" page for now. */}
         <Button asChild variant="primary" size="cta" className={styles.groupOrderCta}>
-          <Link href="#">Discover more</Link>
+          <Link href="/group-order">Discover more</Link>
         </Button>
       </div>
 

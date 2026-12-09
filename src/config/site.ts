@@ -21,8 +21,8 @@ export type FooterColumn = {
 /** Navbar links left of the separator dot (Figma: SHOP, GROUP ORDER, FAQ). */
 export const NAV_LINKS: NavLink[] = [
   { label: "Shop", href: "/shop" },
-  { label: "Group Order", href: "#" }, // placeholder: no page planned
-  { label: "FAQ", href: "#" }, // placeholder: no page planned
+  { label: "Group Order", href: "/group-order" }, // "Coming soon" page
+  { label: "FAQ", href: "/faq" }, // "Coming soon" page
 ]
 
 /** Navbar link right of the cart (Figma: ACCOUNT). */
@@ -38,8 +38,8 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
     heading: "Union Bakery",
     links: [
       { label: "SHOP", href: "/shop" },
-      { label: "GROUP ORDER", href: "#" },
-      { label: "FAQ", href: "#" },
+      { label: "GROUP ORDER", href: "/group-order" },
+      { label: "FAQ", href: "/faq" },
     ],
   },
   {
@@ -60,8 +60,8 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
   {
     heading: "Links",
     links: [
-      { label: "TERMS OF SERVICE", href: "#" },
-      { label: "PRIVACY POLICY", href: "#" },
+      { label: "TERMS OF SERVICE", href: "/terms" },
+      { label: "PRIVACY POLICY", href: "/privacy" },
     ],
   },
 ]

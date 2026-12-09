@@ -14,7 +14,10 @@ export function flyToCart() {
 
   const source = document.querySelector<HTMLElement>("[data-fly-source]")
   const target = document.querySelector<HTMLElement>("[data-cart-target]")
-  const image = source?.querySelector<HTMLImageElement>("img")
+  // The photo in view when there are several (the page photos sit side by side).
+  const image =
+    source?.querySelector<HTMLImageElement>("img[data-active-photo]") ??
+    source?.querySelector<HTMLImageElement>("img")
   if (!source || !target || !image) return
 
   const from = source.getBoundingClientRect()

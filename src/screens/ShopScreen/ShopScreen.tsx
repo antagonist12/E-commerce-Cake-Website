@@ -1,8 +1,9 @@
-import { Suspense, type ReactNode } from "react"
+import { Suspense } from "react"
 import { connection } from "next/server"
 
 import { ApiErrorDialog } from "@/components/ApiErrorDialog/ApiErrorDialog"
-import { ProductCard, ProductCardSkeleton } from "@/components/ProductCard/ProductCard"
+import { ProductCardSkeleton } from "@/components/ProductCard/ProductCard"
+import { Skeleton } from "@/components/ui/skeleton"
 import { debugApi } from "@/lib/api/debug" // Debug: fakes a slow/failing API, see debug.ts
 import { getApiErrorDetails } from "@/lib/api/errors"
 import { getProducts } from "@/lib/api/products/products"
@@ -10,6 +11,7 @@ import { withDemoBadge, withDemoNote } from "@/lib/mock/demo-labels"
 import type { ProductSummary } from "@/lib/product/product.types"
 import { cn } from "@/lib/utils"
 
+import { ShopGridFrame, ShopProductGrid } from "./ShopProductGrid"
 import { styles } from "./ShopScreen.styles"
 
 /** Fills whole rows at 2, 3 and 4 columns. */
@@ -70,47 +72,19 @@ function ProductGrid({ products }: ProductGridProps) {
     return <p className={styles.empty}>No cakes available right now. Please check back soon.</p>
   }
 
-  return (
-    <ProductGridFrame>
-      {products.map((product, index) => (
-        <li key={product.handle}>
-          <ProductCard
-            product={product}
-            compactOnMobile
-            imageSizes={CARD_IMAGE_SIZES}
-            enterIndex={index}
-          />
-        </li>
-      ))}
-    </ProductGridFrame>
-  )
+  return <ShopProductGrid products={products} imageSizes={CARD_IMAGE_SIZES} />
 }
 
 function ProductGridSkeleton() {
   return (
-    <ProductGridFrame>
-      {Array.from({ length: SKELETON_CARD_COUNT }, (_, index) => (
-        <li key={index}>
-          <ProductCardSkeleton compactOnMobile />
-        </li>
-      ))}
-    </ProductGridFrame>
-  )
-}
-
-type ProductGridFrameProps = {
-  children: ReactNode
-}
-
-/** Shared by the grid and its skeleton. */
-function ProductGridFrame({ children }: ProductGridFrameProps) {
-  return (
-    <section aria-labelledby="shop-products-title">
-      {/* Screen readers only: keeps the heading order h1 → h2 → h3. */}
-      <h2 id="shop-products-title" className="sr-only">
-        All cakes
-      </h2>
-      <ul className={cn(styles.grid, styles.gridDesktop)}>{children}</ul>
-    </section>
+    <ShopGridFrame toolbar={<Skeleton aria-hidden className={styles.sortSkeleton} />}>
+      <ul className={cn(styles.grid, styles.gridDesktop)}>
+        {Array.from({ length: SKELETON_CARD_COUNT }, (_, index) => (
+          <li key={index}>
+            <ProductCardSkeleton compactOnMobile />
+          </li>
+        ))}
+      </ul>
+    </ShopGridFrame>
   )
 }

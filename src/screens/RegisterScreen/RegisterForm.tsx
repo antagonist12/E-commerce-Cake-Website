@@ -196,13 +196,13 @@ function RegisterFormFields() {
       )}
 
       <p className={styles.terms}>
-        {/* Placeholder links: no Terms or Privacy page planned. */}
+        {/* "Coming soon" pages, in a new tab so what was typed here is not lost. */}
         By signing up, you agree to our{" "}
-        <Link href="#" className={styles.termsLink}>
+        <Link href="/terms" target="_blank" rel="noopener" className={styles.termsLink}>
           Terms of Service
         </Link>{" "}
         and{" "}
-        <Link href="#" className={styles.termsLink}>
+        <Link href="/privacy" target="_blank" rel="noopener" className={styles.termsLink}>
           Privacy Policy
         </Link>
       </p>

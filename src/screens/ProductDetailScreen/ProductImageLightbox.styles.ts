@@ -7,6 +7,11 @@ export const styles = defineStyles({
   // space is the same as the info column's, so the photo lines up with its first item.
   gallery: "flex w-full flex-col gap-3 self-start lg:mt-16",
   mainFrame: "relative aspect-square w-full",
+  // The row of photos you swipe: one at a time (snap), no scrollbar, and a sideways swipe at the
+  // end does not drag the page back. Vertical swipes still scroll the page.
+  track:
+    "flex size-full snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto overscroll-x-contain",
+  slide: "relative size-full shrink-0 snap-center snap-always",
   // One row; a long list scrolls sideways.
   thumbs: "flex [scrollbar-width:none] gap-2 overflow-x-auto px-px pb-1",
   thumbItem: "shrink-0",
@@ -18,8 +23,6 @@ export const styles = defineStyles({
   trigger:
     "absolute inset-0 cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
   triggerImage: "object-cover",
-  // A swapped photo fades in (not the first one on page load).
-  triggerImageSwap: "motion-safe:animate-in motion-safe:duration-300 motion-safe:fade-in",
 
   overlay:
     "bg-black/90 supports-backdrop-filter:backdrop-blur-none motion-safe:duration-300 motion-reduce:animate-none",
