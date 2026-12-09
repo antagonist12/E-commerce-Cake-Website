@@ -26,12 +26,12 @@ type DeliveryProviderProps = {
 }
 
 /**
- * Holds the delivery choices (date, time slot, phone number) for the whole site, next to the
- * cart. Kept here and not inside the cart panel, so closing the panel does not lose them and
- * checkout can read them later through `useDelivery()`.
+ * The delivery choices (date, time slot, phone) for the whole site, next to the cart. Kept here,
+ * not in the cart panel, so closing the panel does not lose them; checkout reads them through
+ * `useDelivery()`.
  *
- * Sent to the API only at checkout (`CheckoutProvider`). Not saved between visits, except for
- * the short trip through Login when a visitor who is not logged in checks out.
+ * Sent to the API only at checkout (`CheckoutProvider`). Not saved between visits, except
+ * through Login when a guest checks out.
  */
 export function DeliveryProvider({ children }: DeliveryProviderProps) {
   const [date, setDate] = useState<Date | undefined>(undefined)

@@ -4,8 +4,8 @@ import { connection } from "next/server"
 import { ApiError } from "./client"
 
 /**
- * DEBUG_API in `.env.local`: "slow" (3 s wait), "429" or "500". Does nothing outside
- * `npm run dev`. Called outside the cached functions, so nothing here is cached.
+ * DEBUG_API in `.env.local`: "slow" (3 s wait), "429" or "500". Only in `npm run dev`. Called
+ * outside the cached functions, so nothing here is cached.
  */
 export async function debugApi() {
   if (process.env.NODE_ENV !== "development") return

@@ -10,12 +10,11 @@ type AuthSwitchLinkProps = Omit<ComponentProps<typeof Link>, "href"> & {
 }
 
 /**
- * A link between Login and Register that keeps the current `?redirect=`, so the visitor still
- * ends up where they were going after logging in on the other page.
+ * A link between Login and Register that keeps `?redirect=`, so the visitor still ends up where
+ * they were going.
  *
- * Reading the URL's `?redirect=` needs `useSearchParams`, and Login/Register are prebuilt pages,
- * so Next needs a Suspense boundary around it. Until the browser has the URL, the plain link
- * (without `?redirect=`) is shown; it looks exactly the same.
+ * Reading it needs `useSearchParams`, and these pages are prebuilt, so it sits in Suspense.
+ * Until the URL is read, the plain link (no `?redirect=`) shows; it looks the same.
  */
 export function AuthSwitchLink({ href, ...linkProps }: AuthSwitchLinkProps) {
   return (

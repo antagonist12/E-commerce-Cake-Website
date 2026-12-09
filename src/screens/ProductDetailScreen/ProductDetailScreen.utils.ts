@@ -15,8 +15,8 @@ export function splitSizeLabel(title: string): { value: string; unit?: string } 
 
 /**
  * Whether the product has sizes to choose from. A product without sizes comes from the API with
- * one variant titled "Default Title" (a Shopify convention); then the Cake Size block is hidden
- * and Add to Cart uses that one variant.
+ * one variant titled "Default Title" (a Shopify convention): the Cake Size block is hidden and
+ * Add to Cart uses that variant.
  *
  * @example
  * hasSizeChoice([{ title: "Default Title", ... }]) // false

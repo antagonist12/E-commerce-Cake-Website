@@ -6,9 +6,9 @@ import { ProductDetailScreen } from "@/screens/ProductDetailScreen/ProductDetail
 /**
  * Browser tab title: "<Product name> | Union Bakery".
  *
- * Calls the same `getProduct` as the page. Next shares identical `fetch` calls during one page
- * render, so this does not send a second API request. If the API fails here, the page itself
- * shows the error popup; the title just falls back to a general one.
+ * Uses the same `getProduct` as the page; Next shares identical `fetch` calls in one render, so
+ * there is no second API request. If the API fails, the page shows the error popup and the
+ * title falls back to a general one.
  */
 export async function generateMetadata({
   params,
@@ -24,12 +24,11 @@ export async function generateMetadata({
 }
 
 /**
- * Product detail page, e.g. /products/red-velvet-cake.
- * `handle` is the product slug (as in Shopify).
+ * Product detail page, e.g. /products/red-velvet-cake (`handle` is the product slug).
  *
- * In Next 16 `params` is a Promise. It is passed on as it is and awaited inside the screen's
- * `<Suspense>`: awaiting it here, outside Suspense, would make the whole page wait (and
- * `next build` stops with "uncached or runtime data accessed outside of <Suspense>").
+ * In Next 16 `params` is a Promise. It is awaited inside the screen's `<Suspense>`: awaiting it
+ * here would make the whole page wait (and `next build` fails with "uncached or runtime data
+ * accessed outside of <Suspense>").
  */
 export default function ProductDetailPage({ params }: PageProps<"/products/[handle]">) {
   return <ProductDetailScreen params={params} />
