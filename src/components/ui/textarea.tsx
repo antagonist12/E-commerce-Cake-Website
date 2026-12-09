@@ -2,12 +2,10 @@ import * as React from "react"
 
 import { cn } from "cn"
 
-// Union Bakery change (not from shadcn): the `variant` prop was added. See docs/DESIGN.md
-// "Changes to shadcn components".
+// Union Bakery change: a `variant` prop. See docs/DESIGN.md "Changes to shadcn components".
 const textareaVariants = {
   default: "",
-  // Note box (cake wording, greeting card): square, dark border, room at the bottom for the
-  // character counter, red border when over the limit.
+  // Note box (cake wording, greeting card): square, dark border, room for the counter, red when over the limit.
   note: "rounded-xl border-foreground bg-background px-3 pt-2.5 pb-7 text-sm aria-invalid:border-destructive md:text-sm",
 }
 

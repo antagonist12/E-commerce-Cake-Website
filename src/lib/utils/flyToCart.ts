@@ -1,14 +1,13 @@
 /*
- * Add to Cart: a copy of the product photo flies up to CART in the navbar. Self-contained: the
- * photo is marked `data-fly-source`, the navbar button `data-cart-target`, and
- * ProductPurchaseForm calls `flyToCart()` once the add worked. To take it out, remove those two
- * attributes and that call, and delete this file.
+ * Add to Cart: a copy of the photo flies up to the cart icon. Self-contained: `data-fly-source`
+ * on the photo, `data-cart-target` on the navbar button, and ProductPurchaseForm calls
+ * `flyToCart()` after a successful add. To remove: drop those and delete this file.
  */
 
 const FLY_DURATION_MS = 750
 const FLY_SIZE_AT_END = 24
 
-/** Does nothing with reduced motion, or when the photo or the CART button can't be found. */
+/** Does nothing with reduced motion, or when the photo or the cart button is not found. */
 export function flyToCart() {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
 
@@ -25,7 +24,7 @@ export function flyToCart() {
   // Only when the photo is on screen (otherwise there is nothing to lift off from).
   if (from.bottom < 0 || from.top > window.innerHeight || to.width === 0) return
 
-  // Two layers so x and y can ease differently: that bends the path into an arc.
+  // Two layers, so x and y ease differently and the path arcs.
   const layer = document.createElement("div")
   const photo = image.cloneNode() as HTMLImageElement
   layer.setAttribute("aria-hidden", "true")

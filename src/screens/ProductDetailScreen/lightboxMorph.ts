@@ -1,7 +1,6 @@
 /*
- * The photo "grows" out of the page thumbnail into the lightbox and shrinks back (shared-element
- * transition, no library). Everything here is only used by ProductImageLightbox; to take the
- * effect out, remove its calls there and delete this file.
+ * The photo "grows" out of the page thumbnail into the lightbox and back (no library).
+ * Only ProductImageLightbox uses it: drop its calls and delete this file to remove the effect.
  */
 
 const MORPH_DURATION_MS = 360
@@ -12,9 +11,8 @@ export function prefersReducedMotion() {
 }
 
 /**
- * Keyframes that make `frame` (the photo's box, as it is on screen) look like `thumb` (the page
- * thumbnail): scaled evenly until it covers the thumbnail, centered on it, and cropped to its
- * shape (like `object-cover`). No stretching: only an even scale and a crop.
+ * Keyframes that make `frame` look like `thumb`: an even scale until it covers the thumbnail,
+ * centered and cropped to its shape (like `object-cover`). No stretching.
  */
 export function getMorphKeyframes(thumb: DOMRect, frame: DOMRect): [Keyframe, Keyframe] {
   const scale = Math.max(thumb.width / frame.width, thumb.height / frame.height)
@@ -32,7 +30,7 @@ export function getMorphKeyframes(thumb: DOMRect, frame: DOMRect): [Keyframe, Ke
   ]
 }
 
-/** Thumbnail → full size. Runs before the first paint, so the photo never flashes full size. */
+/** Thumbnail to full size. Runs before the first paint, so the photo never flashes full size. */
 export function morphIn(frame: HTMLElement, thumb: DOMRect) {
   const [from, to] = getMorphKeyframes(thumb, frame.getBoundingClientRect())
   frame.animate([from, to], { duration: MORPH_DURATION_MS, easing: MORPH_EASING })

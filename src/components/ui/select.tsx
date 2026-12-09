@@ -6,9 +6,8 @@ import { cn } from "cn"
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react"
 import { Select as SelectPrimitive } from "radix-ui"
 
-// Union Bakery change (not from shadcn): the `variant` prop was added to SelectTrigger,
-// SelectContent and SelectItem (variants "underline-lg", "box", "field-box", "flat", "menu" and "highlight"). See
-// docs/DESIGN.md "Changes to shadcn components".
+// Union Bakery change: a `variant` prop on SelectTrigger, SelectContent, SelectItem.
+// See docs/DESIGN.md "Changes to shadcn components".
 const selectTriggerVariants = {
   default: "",
   // Underlined field, 48px tall, 18px text, dark chevron (Delivery time).
@@ -16,7 +15,7 @@ const selectTriggerVariants = {
     "w-full cursor-pointer rounded-none border-0 border-b border-divider px-0 text-lg text-foreground focus-visible:border-foreground focus-visible:ring-0 data-placeholder:text-foreground/65 data-[size=default]:h-12 [&>svg]:size-5 [&>svg]:text-foreground",
   // Small square box with a 1px border, 40px tall, 14px medium text (the Shop's sort menu).
   box: "h-11 min-w-56 cursor-pointer rounded-full border-option-border bg-transparent pr-3 pl-4 text-sm font-semibold text-foreground transition-all duration-200 hover:border-primary hover:shadow-card focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-[size=default]:h-11 [&>svg]:text-primary data-[state=open]:border-primary data-[state=open]:shadow-card [&>svg:last-child]:transition-transform data-[state=open]:[&>svg:last-child]:rotate-180",
-  // Full-width bordered field, 48px tall, with an icon at the start; the border turns green on hover and when open (Delivery time).
+  // Full-width bordered field, 48px, icon at the start; green border on hover and when open.
   "field-box":
     "w-full cursor-pointer justify-between rounded-2xl border-option-border bg-transparent px-4 text-base font-semibold text-foreground hover:border-primary focus-visible:border-primary focus-visible:ring-0 data-[state=open]:border-primary data-placeholder:font-normal data-placeholder:text-foreground/65 data-[size=default]:h-12 [&>svg]:size-5 [&>svg]:text-primary data-[state=open]:border-primary data-[state=open]:shadow-card [&>svg:last-child]:transition-transform data-[state=open]:[&>svg:last-child]:rotate-180",
 }
@@ -31,9 +30,7 @@ const selectContentVariants = {
 
 const selectItemVariants = {
   default: "",
-  // Tall rows, divided by thin lines; hover is light green, the picked one is filled army green with a white tick.
-  // Tall rows divided by thin lines. Hover or keyboard focus: light green with a green bar on the left.
-  // The picked row: bold green text on light green, with the same bar and a green tick.
+  // Tall rows; hover/focus: light green with a green bar on the left; picked: bold green with a tick.
   menu: "h-11 cursor-pointer gap-3 rounded-xl px-3.5 text-sm font-semibold transition-colors duration-150 focus:bg-primary/10 focus:text-foreground data-[state=checked]:bg-primary/15 data-[state=checked]:text-primary data-[state=checked]:focus:text-primary [&>span:first-child]:right-3.5 [&>span:first-child]:text-primary",
   // Bigger uppercase rows; the picked one is dark red (price) with a white tick on the left.
   highlight:

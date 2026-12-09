@@ -5,8 +5,8 @@ import { cn } from "cn"
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui"
 import { CheckIcon, ChevronRightIcon } from "lucide-react"
 
-// Union Bakery change (not from shadcn): variant "flat" was added to DropdownMenuContent and
-// DropdownMenuItem (navbar account menu). See docs/DESIGN.md "Changes to shadcn components".
+// Union Bakery change: variant "flat" on DropdownMenuContent and DropdownMenuItem (account menu).
+// See docs/DESIGN.md "Changes to shadcn components".
 const dropdownMenuContentVariants = {
   default: "",
   // Square white list with a thin army green border and a soft shadow; rows touch the edges.
@@ -15,7 +15,7 @@ const dropdownMenuContentVariants = {
 const dropdownMenuItemVariants = {
   default: "",
   destructive: "",
-  // A tall row with an icon and semibold text; light green with a green bar on the left when hovered or focused.
+  // Tall row with an icon and semibold text; light green with a left bar on hover or focus.
   flat: "h-11 cursor-pointer gap-3 rounded-xl px-3.5 text-sm font-semibold transition-colors duration-150 focus:bg-primary/10 focus:text-primary focus:**:text-primary [&_svg:not([class*='size-'])]:size-4",
 }
 

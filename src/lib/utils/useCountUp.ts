@@ -3,9 +3,8 @@ import { useEffect, useRef, useState } from "react"
 const DEFAULT_DURATION_MS = 400
 
 /**
- * The number to show: `value` itself at first, and after that it counts from what was shown to
- * the new `value` (ease-out). With reduced motion it jumps at once. The last step is always the
- * exact `value`.
+ * The number to show: `value` at first, then a count (ease-out) from what was shown to the new
+ * `value`. Reduced motion: jumps. The last step is always the exact `value`.
  */
 export function useCountUp(value: number, duration = DEFAULT_DURATION_MS) {
   const [shown, setShown] = useState(value)

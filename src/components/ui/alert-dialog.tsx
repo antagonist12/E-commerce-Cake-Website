@@ -6,8 +6,8 @@ import { AlertDialog as AlertDialogPrimitive } from "radix-ui"
 
 import { Button } from "@/components/ui/button"
 
-// Union Bakery change (not from shadcn): the `variant` prop was added to AlertDialogContent and
-// AlertDialogFooter. See docs/DESIGN.md "Changes to shadcn components".
+// Union Bakery change: a `variant` prop on AlertDialogContent and AlertDialogFooter.
+// See docs/DESIGN.md "Changes to shadcn components".
 const alertDialogContentVariants = {
   default: "",
   // Square white box with no ring, more padding, text centered (API error dialog).

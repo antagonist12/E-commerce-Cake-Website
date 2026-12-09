@@ -1,13 +1,11 @@
 import { defineStyles } from "@/lib/utils/defineStyles"
 
 /*
- * "Not found" pages (unknown URL, unknown product). Not in Figma: spacing and title follow the
- * Shop page.
- * Keys without a suffix are mobile (base). Keys ending in "Desktop" hold the `lg:` overrides.
+ * "Not found" pages (unknown URL or product). Not in Figma: spacing and title follow Shop.
+ * No suffix = mobile; "Desktop" keys hold the `lg:` overrides.
  */
 export const styles = defineStyles({
-  // Centered column. Same space before the footer as Shop; a little more on top, since the page
-  // is short.
+  // Centered column. Same space before the footer as Shop, a little more on top (short page).
   root: "mx-auto flex w-full max-w-page flex-col items-center gap-4 px-4 pt-16 pb-12 text-center",
   rootDesktop: "lg:px-10 lg:pt-24 lg:pb-20",
   // Same as the Shop title: Rozha One, 28 mobile, 36 from 1024px.

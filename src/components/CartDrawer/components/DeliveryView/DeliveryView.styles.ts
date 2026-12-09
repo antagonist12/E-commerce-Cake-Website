@@ -1,10 +1,9 @@
 import { defineStyles } from "@/lib/utils/defineStyles"
 
 /*
- * Figma "Choose Delivery Date".
- * Keys without a suffix are mobile (base). Keys ending in "Desktop" hold the `lg:` overrides.
- * The fields use the ui variants: Label "field", Button "field", Select "underline-lg" /
- * "flat" / "highlight", Popover "flat", Input "underline-lg".
+ * Figma "Choose Delivery Date". No suffix = mobile; "Desktop" keys hold `lg:` overrides.
+ * The fields use ui variants (Label "field", Button "field", Select "underline-lg"/"flat"/
+ * "highlight", Popover "flat", Input "underline-lg").
  */
 export const styles = defineStyles({
   // Same as the cart title (Figma: Montserrat bold 24/32, uppercase).
@@ -18,7 +17,7 @@ export const styles = defineStyles({
   button: "w-full",
 
   field: "flex flex-col gap-1.5",
-  // A field that shows up after the one above it is filled: it fades in and rises a little.
+  // A field that appears once the one above is filled: fades in and rises a little.
   fieldEnter:
     "motion-safe:animate-in motion-safe:duration-300 motion-safe:fade-in motion-safe:slide-in-from-bottom-2",
   timeValue: "flex items-center gap-3",

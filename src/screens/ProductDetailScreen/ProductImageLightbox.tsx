@@ -42,10 +42,8 @@ type ProductImageLightboxProps = {
 }
 
 /**
- * The product photos on the page: a row you swipe (snap, one photo at a time; a trackpad or the
- * thumbnails work too), each photo a button that opens every image full screen. A row of
- * thumbnails sits under it when there is more than one image. In the lightbox the arrows are
- * always there (disabled at the ends or with one image); ← → keys work too.
+ * The photos on the page: a swipeable row; each photo opens the full-screen lightbox, with
+ * thumbnails under it (two or more). In the lightbox the arrows and ← → change image.
  */
 export function ProductImageLightbox({ images, productName, sizes }: ProductImageLightboxProps) {
   const [isOpen, setIsOpen] = useState(false)
@@ -56,7 +54,7 @@ export function ProductImageLightbox({ images, productName, sizes }: ProductImag
   const canGoBack = index > 0
   const canGoForward = index < count - 1
   const trackRef = useRef<HTMLDivElement>(null)
-  // One button per photo on the page; the photo grows out of the one in view (lightboxMorph.ts).
+  // One button per photo; the photo grows out of the one in view (lightboxMorph.ts).
   const photoButtons = useRef<(HTMLButtonElement | null)[]>([])
   const frameRef = useRef<HTMLDivElement>(null)
   const enterFrom = useRef<DOMRect | null>(null)
@@ -100,10 +98,7 @@ export function ProductImageLightbox({ images, productName, sizes }: ProductImag
     setIsOpen(true)
   }
 
-  /**
-   * Back into the page photo first, then close. If another image was opened meanwhile, the page
-   * shows that one and the lightbox just fades.
-   */
+  /** Back into the page photo first, then close (it just fades if another image was opened). */
   async function requestClose() {
     const frame = frameRef.current
     const thumb = photoButtons.current[activeIndex]
@@ -193,7 +188,7 @@ export function ProductImageLightbox({ images, productName, sizes }: ProductImag
           overlayClassName={styles.overlay}
           className={styles.content}
           onKeyDown={handleKeyDown}
-          // There is no Radix trigger (the photos are plain buttons): focus goes back to the one in view.
+          // No Radix trigger here: focus goes back to the photo in view.
           onCloseAutoFocus={(event) => {
             event.preventDefault()
             photoButtons.current[activeIndex]?.focus()
@@ -260,8 +255,8 @@ type Point = { x: number; y: number }
 const NO_ZOOM: Zoom = { scale: 1, x: 0, y: 0 }
 
 /**
- * One image with zoom. Mouse: a click toggles 2x and the image pans with the pointer. Touch:
- * pinch to zoom, drag to pan, double-tap toggles 2x. The empty space around it closes the dialog.
+ * One zoomable image. Mouse: click toggles 2x, image follows the pointer. Touch: pinch, drag,
+ * double-tap toggles 2x. The space around it closes the dialog.
  */
 function ZoomableImage({
   image,
@@ -277,17 +272,17 @@ function ZoomableImage({
 }) {
   const [zoom, setZoom] = useState<Zoom>(NO_ZOOM)
   const [isTouching, setIsTouching] = useState(false)
-  // Touch bookkeeping, kept in refs: it changes on every move and needs no re-render.
+  // Touch bookkeeping in refs (changes on every move, needs no re-render).
   const pointers = useRef(new Map<number, Point>())
   const gestureStart = useRef<{ zoom: Zoom; points: Point[] } | null>(null)
   const lastTap = useRef<{ time: number; point: Point } | null>(null)
   const tapStart = useRef<{ time: number; point: Point; moved: boolean } | null>(null)
-  // Not every browser says the pointer type on `click`, so it is noted on pointerdown.
+  // Not every browser reports the pointer type on `click`, so it is noted on pointerdown.
   const lastPointerType = useRef("mouse")
 
   const isZoomed = zoom.scale > 1
 
-  // Before the first paint, so the photo starts as the thumbnail instead of flashing full size.
+  // Before the first paint, so the photo starts as the thumbnail.
   useLayoutEffect(() => {
     const from = takeEnterFrom()
     if (from && frameRef.current) morphIn(frameRef.current, from)
@@ -337,7 +332,7 @@ function ZoomableImage({
   function handlePointerMove(event: PointerEvent) {
     const point = { x: event.clientX, y: event.clientY }
 
-    // Mouse: while zoomed, the image follows the pointer (edge of the frame = edge of the image).
+    // Mouse: while zoomed, the image follows the pointer.
     if (event.pointerType === "mouse") {
       if (isZoomed) setZoom(zoomAt(fromCenter(point), zoom.scale))
       return
@@ -433,7 +428,7 @@ function ZoomableImage({
   )
 }
 
-/** As large as fits (leaving room for the close button and arrows), in the photo's own ratio. */
+/** As large as fits (room for the close button and arrows), in the photo's own ratio. */
 function getFrameStyle(image: ProductImage) {
   const ratio = image.width && image.height ? image.width / image.height : 1
   return {

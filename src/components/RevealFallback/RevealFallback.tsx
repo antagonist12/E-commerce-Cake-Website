@@ -5,10 +5,9 @@ import { useEffect } from "react"
 const REVEAL_SELECTOR = ".reveal, .reveal-md, .reveal-sm"
 
 /**
- * Scroll reveal for browsers without CSS scroll-driven animations (see globals.css "Scroll
- * reveal"). Elements below the fold get `data-reveal="hidden"` and `"shown"` once they come into
- * view. Elements already in view are left alone, and nothing is ever hidden without JS, with
- * reduced motion, or in a browser that does the reveal itself. Renders nothing.
+ * Scroll reveal for browsers without CSS scroll-driven animations (globals.css "Scroll reveal").
+ * Elements below the fold get `data-reveal="hidden"`, then "shown" on entering view. Nothing hides
+ * without JS, with reduced motion, or where the browser does the reveal itself. Renders nothing.
  */
 export function RevealFallback() {
   useEffect(() => {

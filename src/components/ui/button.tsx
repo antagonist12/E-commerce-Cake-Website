@@ -4,8 +4,8 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 import { Slot } from "radix-ui"
 
-// Union Bakery change (not from shadcn): variants primary/text/quantity/field and sizes cta-sm/cta/cta-lg/
-// inline/inline-sm/icon-round/field were added. See docs/DESIGN.md "Changes to shadcn components".
+// Union Bakery change: variants primary/text/quantity/field, sizes cta-sm/cta/cta-lg/inline/
+// inline-sm/icon-round/field. See docs/DESIGN.md "Changes to shadcn components".
 
 const buttonVariants = cva(
   "group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
@@ -22,17 +22,15 @@ const buttonVariants = cva(
         destructive:
           "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
         link: "text-primary underline-offset-4 hover:underline",
-        // ── Union Bakery variants (added for the design, not from shadcn) ──
-        // Army green, rounded, bold uppercase: Add to Cart, Shop Now, Checkout, Login, ...
-        // A light press effect on the main CTAs.
+        // Union Bakery variants. Army green, rounded, bold uppercase (Add to Cart, Login...); light press effect.
         primary:
           "rounded-xl border-0 bg-primary font-bold text-primary-foreground uppercase duration-200 hover:bg-primary/90 motion-safe:active:scale-[0.98]",
-        // Bold uppercase text with no box; takes the text color around it: CART, BACK, EDIT, ...
+        // Bold uppercase text, no box; takes the surrounding text color (CART, BACK, EDIT...).
         text: "rounded-none border-0 font-bold uppercase duration-200 hover:opacity-80",
         // Round outline +/- buttons for quantity; faded when it can't go lower.
         quantity:
           "rounded-full border-primary bg-transparent text-primary hover:opacity-80 disabled:border-foreground/30 disabled:text-foreground/30 disabled:opacity-100",
-        // Looks like a rounded form field (Delivery date). Grey while data-empty="true".
+        // Looks like a rounded form field (Delivery date); grey while data-empty="true".
         field:
           "w-full justify-between rounded-xl border border-option-border bg-transparent px-4 text-left text-base font-semibold text-foreground transition-colors hover:border-primary focus-visible:border-primary focus-visible:ring-0 data-[empty=true]:font-normal data-[empty=true]:text-foreground/65 data-[state=open]:border-primary",
       },
@@ -48,8 +46,7 @@ const buttonVariants = cva(
         "icon-sm":
           "size-7 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg",
         "icon-lg": "size-9",
-        // ── Union Bakery sizes (added for the design, not from shadcn) ──
-        // Figma buttons: 40px tall with 12px or 14px text, or 48px tall with 14px text.
+        // Union Bakery sizes. Figma: 40px (12 or 14px text) or 48px (14px text).
         "cta-sm": "h-10 px-4 text-xs",
         cta: "h-10 px-4 text-sm",
         "cta-lg": "h-12 px-6 text-sm",
