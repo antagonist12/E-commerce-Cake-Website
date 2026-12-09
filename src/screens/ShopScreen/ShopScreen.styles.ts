@@ -13,6 +13,12 @@ export const styles = defineStyles({
   priceNote: "font-note text-sm text-foreground/70 italic",
   priceNoteDesktop: "lg:text-lg lg:leading-6",
 
+  // ── Sort menu (not in Figma): a small square box at the right, above the cards ─────────
+  gridSection: "flex flex-col gap-4",
+  toolbar: "flex justify-end",
+  // Same size as the menu (`box` select trigger), so the page does not move when it appears.
+  sortSkeleton: "h-10 w-48 rounded-none",
+
   // ── Product grid ──────────────────────────────────────────────────────────────────────
   // 2 columns on mobile, 3 on tablet (md), 4 on desktop.
   grid: "grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-3 md:gap-x-5 md:gap-y-8",

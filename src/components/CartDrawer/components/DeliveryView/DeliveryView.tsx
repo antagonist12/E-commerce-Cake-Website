@@ -32,6 +32,7 @@ import { useDelivery } from "@/providers/DeliveryProvider/DeliveryProvider"
 
 import { styles as drawerStyles } from "../../CartDrawer.styles"
 import { styles } from "./DeliveryView.styles"
+import { OrderSummary } from "./OrderSummary"
 
 type DeliveryViewProps = {
   onBack: () => void
@@ -96,11 +97,13 @@ export function DeliveryView({ onBack }: DeliveryViewProps) {
         >
           Back
         </Button>
-        {/* No title in Figma; screen readers still need one. */}
-        <SheetTitle className={styles.srOnly}>Delivery</SheetTitle>
+        {/* No title in Figma; a visible one tells where you are (same look as "Cart"). */}
+        <SheetTitle className={styles.title}>Delivery Details</SheetTitle>
       </div>
 
       <div className={cn(styles.body, styles.bodyDesktop)}>
+        <OrderSummary date={date} />
+
         <div className={styles.field}>
           <Label htmlFor={dateId} variant="field">
             Delivery Date
@@ -145,7 +148,7 @@ export function DeliveryView({ onBack }: DeliveryViewProps) {
         </div>
 
         {date && (
-          <div className={styles.field}>
+          <div className={cn(styles.field, styles.fieldEnter)}>
             <Label htmlFor={timeId} variant="field">
               Delivery Time
             </Label>
@@ -182,7 +185,7 @@ export function DeliveryView({ onBack }: DeliveryViewProps) {
         )}
 
         {date && timeSlotId && (
-          <div className={styles.field}>
+          <div className={cn(styles.field, styles.fieldEnter)}>
             <Label htmlFor={phoneId} variant="field">
               Phone Number
             </Label>

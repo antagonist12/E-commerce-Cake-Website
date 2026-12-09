@@ -1,6 +1,7 @@
 "use client"
 
 import {
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -19,7 +20,6 @@ import {
   DialogContent,
   DialogDescription,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog"
 import type { ProductImage } from "@/lib/product/product.types"
 import { cn } from "@/lib/utils"
@@ -34,7 +34,7 @@ const DOUBLE_TAP_MS = 300
 const DOUBLE_TAP_DISTANCE = 30
 
 type ProductImageLightboxProps = {
-  /** Never empty (the mapper adds a placeholder). The first one is shown on the page. */
+  /** Never empty (the mapper adds a placeholder). */
   images: ProductImage[]
   productName: string
   /** next/image `sizes` for the photo on the page. */
@@ -42,36 +42,62 @@ type ProductImageLightboxProps = {
 }
 
 /**
- * The product photo as a button that opens every product image full screen, with a row of
- * thumbnails under it when there is more than one image. Arrows are always there in the
- * lightbox (disabled at the ends or with one image); ← → keys work too. Opening grows the photo out
- * of the page photo and closing shrinks it back (lightboxMorph.ts).
+ * The product photos on the page: a row you swipe (snap, one photo at a time; a trackpad or the
+ * thumbnails work too), each photo a button that opens every image full screen. A row of
+ * thumbnails sits under it when there is more than one image. In the lightbox the arrows are
+ * always there (disabled at the ends or with one image); ← → keys work too.
  */
 export function ProductImageLightbox({ images, productName, sizes }: ProductImageLightboxProps) {
   const [isOpen, setIsOpen] = useState(false)
   const [index, setIndex] = useState(0)
-  // The photo shown on the page: picked with the thumbnails (and the last one looked at in the lightbox).
+  // The photo in view on the page (swiped to, or picked with the thumbnails).
   const [activeIndex, setActiveIndex] = useState(0)
-  // Counts picks of another photo: the page photo is keyed by it, so it fades in on a change only.
-  const [swapCount, setSwapCount] = useState(0)
-  const cover = images[activeIndex]
   const count = images.length
   const canGoBack = index > 0
   const canGoForward = index < count - 1
-  // The page photo the lightbox photo grows out of and shrinks back into (lightboxMorph.ts).
-  const triggerRef = useRef<HTMLButtonElement>(null)
+  const trackRef = useRef<HTMLDivElement>(null)
+  // One button per photo on the page; the photo grows out of the one in view (lightboxMorph.ts).
+  const photoButtons = useRef<(HTMLButtonElement | null)[]>([])
   const frameRef = useRef<HTMLDivElement>(null)
   const enterFrom = useRef<DOMRect | null>(null)
   const isClosing = useRef(false)
+
+  // Which photo is in view: the one that is mostly inside the row.
+  useEffect(() => {
+    const track = trackRef.current
+    if (!track || count < 2) return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting)
+            setActiveIndex(Number((entry.target as HTMLElement).dataset.index))
+        }
+      },
+      { root: track, threshold: 0.6 }
+    )
+    for (const slide of track.children) observer.observe(slide)
+    return () => observer.disconnect()
+  }, [count])
 
   function showImage(next: number) {
     setIndex(Math.min(Math.max(next, 0), count - 1))
   }
 
-  function pickImage(next: number) {
-    if (next === activeIndex) return
+  /** Slides the row to photo `next` (at once with reduced motion or when `instant`). */
+  function pickImage(next: number, instant = false) {
+    const track = trackRef.current
+    if (!track) return
+    const behavior = instant || prefersReducedMotion() ? "auto" : "smooth"
+    track.scrollTo({ left: next * track.clientWidth, behavior })
     setActiveIndex(next)
-    setSwapCount((count) => count + 1)
+  }
+
+  function openAt(photoIndex: number) {
+    const button = photoButtons.current[photoIndex]
+    enterFrom.current = button && !prefersReducedMotion() ? button.getBoundingClientRect() : null
+    setIndex(photoIndex)
+    setIsOpen(true)
   }
 
   /**
@@ -80,12 +106,12 @@ export function ProductImageLightbox({ images, productName, sizes }: ProductImag
    */
   async function requestClose() {
     const frame = frameRef.current
-    const trigger = triggerRef.current
+    const thumb = photoButtons.current[activeIndex]
     if (isClosing.current) return
-    if (index !== activeIndex) pickImage(index)
-    if (frame && trigger && index === activeIndex && !prefersReducedMotion()) {
+    if (index !== activeIndex) pickImage(index, true)
+    if (frame && thumb && index === activeIndex && !prefersReducedMotion()) {
       isClosing.current = true
-      await morphOut(frame, trigger.getBoundingClientRect())
+      await morphOut(frame, thumb.getBoundingClientRect())
       isClosing.current = false
     }
     setIsOpen(false)
@@ -98,46 +124,80 @@ export function ProductImageLightbox({ images, productName, sizes }: ProductImag
 
   return (
     <div className={styles.gallery}>
+      <div data-fly-source className={styles.mainFrame}>
+        <div
+          ref={trackRef}
+          role={count > 1 ? "group" : undefined}
+          aria-roledescription={count > 1 ? "carousel" : undefined}
+          aria-label={count > 1 ? `${productName} photos` : undefined}
+          className={styles.track}
+        >
+          {images.map((image, imageIndex) => (
+            <div key={image.id ?? image.url} data-index={imageIndex} className={styles.slide}>
+              <button
+                ref={(element) => {
+                  photoButtons.current[imageIndex] = element
+                }}
+                type="button"
+                aria-label={
+                  count > 1 ? `View full image ${imageIndex + 1} of ${count}` : "View full image"
+                }
+                aria-haspopup="dialog"
+                // Only the photo in view can be reached (the others are off to the side).
+                inert={imageIndex !== activeIndex}
+                onClick={() => openAt(imageIndex)}
+                className={styles.trigger}
+              >
+                <Image
+                  src={image.url}
+                  alt={image.altText}
+                  fill
+                  priority={imageIndex === 0}
+                  loading={imageIndex === 0 ? undefined : "eager"}
+                  sizes={sizes}
+                  data-active-photo={imageIndex === activeIndex ? "" : undefined}
+                  className={styles.triggerImage}
+                />
+              </button>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {count > 1 && (
+        <ul className={styles.thumbs} aria-label={`${productName} photo list`}>
+          {images.map((image, imageIndex) => (
+            <li key={image.id ?? image.url} className={styles.thumbItem}>
+              <button
+                type="button"
+                aria-label={`Show photo ${imageIndex + 1} of ${count}`}
+                aria-pressed={imageIndex === activeIndex}
+                onClick={() => pickImage(imageIndex)}
+                className={styles.thumb}
+              >
+                <Image src={image.url} alt="" fill sizes="80px" className={styles.thumbImage} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
       <Dialog
         open={isOpen}
         onOpenChange={(open) => {
-          if (open) {
-            const trigger = triggerRef.current
-            enterFrom.current =
-              trigger && !prefersReducedMotion() ? trigger.getBoundingClientRect() : null
-            setIndex(activeIndex)
-            setIsOpen(true)
-          } else {
-            void requestClose()
-          }
+          if (!open) void requestClose()
         }}
       >
-        <div data-fly-source className={styles.mainFrame}>
-          <DialogTrigger asChild>
-            <button
-              ref={triggerRef}
-              type="button"
-              aria-label="View full image"
-              className={styles.trigger}
-            >
-              <Image
-                key={swapCount}
-                src={cover.url}
-                alt={cover.altText}
-                fill
-                priority
-                sizes={sizes}
-                className={cn(styles.triggerImage, swapCount > 0 && styles.triggerImageSwap)}
-              />
-            </button>
-          </DialogTrigger>
-        </div>
-
         <DialogContent
           showCloseButton={false}
           overlayClassName={styles.overlay}
           className={styles.content}
           onKeyDown={handleKeyDown}
+          // There is no Radix trigger (the photos are plain buttons): focus goes back to the one in view.
+          onCloseAutoFocus={(event) => {
+            event.preventDefault()
+            photoButtons.current[activeIndex]?.focus()
+          }}
         >
           <DialogTitle className="sr-only">{productName}</DialogTitle>
           <DialogDescription className="sr-only">
@@ -190,24 +250,6 @@ export function ProductImageLightbox({ images, productName, sizes }: ProductImag
           </div>
         </DialogContent>
       </Dialog>
-
-      {count > 1 && (
-        <ul className={styles.thumbs} aria-label={`${productName} photo list`}>
-          {images.map((image, imageIndex) => (
-            <li key={image.id ?? image.url} className={styles.thumbItem}>
-              <button
-                type="button"
-                aria-label={`Show photo ${imageIndex + 1} of ${count}`}
-                aria-pressed={imageIndex === activeIndex}
-                onClick={() => pickImage(imageIndex)}
-                className={styles.thumb}
-              >
-                <Image src={image.url} alt="" fill sizes="80px" className={styles.thumbImage} />
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
     </div>
   )
 }

@@ -22,6 +22,7 @@ antikode-cake-shop/
    │   ├─ page.tsx              /                  → <HomeScreen />
    │   ├─ shop/page.tsx         /shop              → <ShopScreen />
    │   ├─ products/[handle]/    /products/:handle  → <ProductDetailScreen params />; not-found.tsx → <NotFoundScreen /> ("Product not found")
+   │   ├─ group-order/ faq/ forgot-password/ terms/ privacy/   each a page.tsx → <ComingSoonScreen /> (not built yet)
    │   ├─ login/page.tsx        /login             → <LoginScreen />
    │   └─ register/page.tsx     /register          → <RegisterScreen />
    │
@@ -33,6 +34,7 @@ antikode-cake-shop/
    │   │   ├─ ProductPurchaseForm.tsx   (client) size, notes, quantity, Add to Cart / Out of Stock
    │   │   └─ ProductDetailScreen.utils.ts   splitSizeLabel, hasSizeChoice
    │   ├─ NotFoundScreen/       title + message + one button; used by the global 404 and "Product not found"
+   │   ├─ ComingSoonScreen/     "Coming soon" page (NotFoundScreen with fixed text); Group Order, FAQ, Forgot Password, Terms, Privacy
    │   ├─ LoginScreen/          LoginScreen (server) + LoginForm (client, calls useAuth().login)
    │   └─ RegisterScreen/       RegisterScreen (server) + RegisterForm (client, calls useAuth().register)
    │

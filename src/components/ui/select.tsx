@@ -7,12 +7,15 @@ import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react"
 import { Select as SelectPrimitive } from "radix-ui"
 
 // Union Bakery change (not from shadcn): the `variant` prop was added to SelectTrigger,
-// SelectContent and SelectItem. See docs/DESIGN.md "Changes to shadcn components".
+// SelectContent and SelectItem (variants "underline-lg", "box", "flat", "highlight"). See
+// docs/DESIGN.md "Changes to shadcn components".
 const selectTriggerVariants = {
   default: "",
   // Underlined field, 48px tall, 18px text, dark chevron (Delivery time).
   "underline-lg":
     "w-full cursor-pointer rounded-none border-0 border-b border-divider px-0 text-lg text-foreground focus-visible:border-foreground focus-visible:ring-0 data-placeholder:text-foreground/65 data-[size=default]:h-12 [&>svg]:size-5 [&>svg]:text-foreground",
+  // Small square box with a 1px border, 40px tall, 14px medium text (the Shop's sort menu).
+  box: "h-10 min-w-48 cursor-pointer rounded-none border-option-border bg-transparent px-3 text-sm font-medium text-foreground hover:border-foreground focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-[size=default]:h-10 [&>svg]:text-foreground",
 }
 
 const selectContentVariants = {
@@ -23,6 +26,8 @@ const selectContentVariants = {
 
 const selectItemVariants = {
   default: "",
+  // Plain square rows; the picked one is dark red with white text (the Shop's sort menu).
+  box: "cursor-pointer rounded-none py-2 pr-8 pl-3 text-sm focus:bg-foreground/5 data-[state=checked]:bg-price data-[state=checked]:text-primary-foreground data-[state=checked]:focus:bg-price data-[state=checked]:focus:**:text-primary-foreground",
   // Bigger uppercase rows; the picked one is dark red (price) with a white tick on the left.
   highlight:
     "cursor-pointer rounded-none py-2 pr-2 pl-8 text-base uppercase focus:bg-foreground/5 data-[state=checked]:bg-price data-[state=checked]:text-primary-foreground data-[state=checked]:focus:bg-price data-[state=checked]:focus:**:text-primary-foreground [&>span:first-child]:right-auto [&>span:first-child]:left-2",

@@ -16,7 +16,10 @@ export const styles = defineStyles({
   // ── Empty cart (not in Figma) ─────────────────────────────────────────────────────────
   // Centered in the panel body: small outline icon, a bold uppercase title, one line of text.
   empty: "flex h-full flex-col items-center justify-center gap-2 py-16 text-center",
-  emptyIcon: "mb-2 size-10 stroke-1 text-foreground/50",
+  // Light enough to stay a picture, not a button; the dark mode green is set in globals.css.
+  emptyIllustration: "mb-2 size-24 text-primary",
+  emptyEnter: "motion-safe:animate-in motion-safe:duration-500 motion-safe:fade-in",
+  emptyButton: "mt-4",
   // "Loading your cart..." spinner (same spot as the empty-cart icon, smaller, turning).
   updatingIcon: "size-8 animate-spin text-foreground/50",
   emptyTitle: "text-base leading-6 font-semibold uppercase",
