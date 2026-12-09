@@ -25,9 +25,10 @@ export const styles = defineStyles({
     "pointer-events-none absolute -top-[67px] -left-[122px] hidden h-[139px] w-[1716px] rounded-full bg-black/90 blur-[150px] lg:block",
   heroHeadline:
     "absolute bottom-10 left-4 w-[calc(100%-2rem)] font-display text-[32px] leading-[1.1] font-normal text-primary-foreground [text-shadow:0_1px_14px_rgb(0_0_0/0.4)]",
-  // Each sentence fades in and rises a little, one after the other (delays set inline).
+  // Each sentence fades in and rises a little, one after the other (delays set inline). It waits
+  // (paused, hidden) while the opening screen shows: `html[data-splash=active]`, see SplashScreen.
   heroHeadlineLine:
-    "block motion-safe:animate-in motion-safe:duration-700 motion-safe:fill-mode-backwards motion-safe:fade-in motion-safe:slide-in-from-bottom-3 md:whitespace-nowrap",
+    "block motion-safe:animate-in motion-safe:duration-700 motion-safe:fill-mode-backwards motion-safe:fade-in motion-safe:slide-in-from-bottom-3 md:whitespace-nowrap [html[data-splash=active]_&]:[animation-play-state:paused]",
   heroHeadlineDesktop:
     "md:bottom-12 md:left-10 md:w-auto md:text-[clamp(2rem,4.4vw,3.5rem)] lg:bottom-16",
 

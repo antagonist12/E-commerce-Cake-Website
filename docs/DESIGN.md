@@ -449,6 +449,16 @@ Subtle and fast; all of them are off when the visitor prefers reduced motion (`m
   cards: Price: High to low (the default), Price: Low to high, Name: A to Z, Name: Z to A; the
   picked row is dark red. Done in the browser on the loaded list (equal prices go A to Z); the
   cards fade in again after a change. The loading skeleton shows a grey block of the same size.
+- **Opening screen (SplashScreen, not in Figma, Adit's idea):** a black full screen with the
+  Union Bakery logo (faint at 20%); a white copy fills it from left to right (1.2s, to 85%) while
+  the page loads. When fonts and images are loaded (at least 1.2s, at most 3s) the last 15% fills
+  (0.3s), then the screen fades out (0.5s) and Home shows. Only on the Home page, only the first
+  time in a browser session (`sessionStorage` key `union-splash-seen`; a script in the HTML marks
+  `<html data-splash="seen">` before the first paint so a seen splash never flashes). The page does
+  not scroll while it shows. The hero headline waits (paused) until the screen starts to fade, so
+  its fade-in is seen (`html[data-splash=active]`). A client-side move to Home (the visit began on
+  another page) shows no splash. With reduced motion: no fill, it just fades when ready. Without
+  JavaScript it is hidden.
 - **SHOP NOW arrow:** the SHOP NOW buttons (Home section links and the empty cart) have a small
   arrow after the text that slides 4px right on hover or keyboard focus (`ArrowSlide`); no slide
   with reduced motion.

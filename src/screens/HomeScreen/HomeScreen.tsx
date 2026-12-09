@@ -7,6 +7,7 @@ import { ApiErrorDialog } from "@/components/ApiErrorDialog/ApiErrorDialog"
 import { ArrowSlide } from "@/components/ArrowSlide/ArrowSlide"
 import { ProductCard, ProductCardSkeleton } from "@/components/ProductCard/ProductCard"
 import { RevealFallback } from "@/components/RevealFallback/RevealFallback"
+import { SplashScreen } from "@/components/SplashScreen/SplashScreen"
 import { Button } from "@/components/ui/button"
 import { debugApi } from "@/lib/api/debug" // Debug: fakes a slow/failing API, see debug.ts
 import { getApiErrorDetails } from "@/lib/api/errors"
@@ -28,6 +29,7 @@ const CARD_IMAGE_SIZES =
 export function HomeScreen() {
   return (
     <div className={cn(styles.root, styles.rootDesktop)}>
+      <SplashScreen />
       <RevealFallback />
       <HeroSection />
       <Suspense fallback={<SignatureCakesSkeleton />}>
