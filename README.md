@@ -22,6 +22,9 @@ A cake shop storefront for Union Bakery
 - Accessibility: skip link, visible keyboard focus, focus returns after closing the cart, labelled controls, one h1 per page, AA text contrast
 - Responsive from small phones (375px) to wide desktop
 - Light / dark mode
+- Motion beyond Figma, all off with reduced motion: opening screen, scroll reveal and slow photo zoom on Home, a product that flies into the cart, shimmering skeletons, an image lightbox that grows out of the thumbnail
+- Shop: search and sort (price, name)
+- Navbar: cart count bubble, account menu (initials, Edit profile, Logout), mobile menu; back-to-top button
 - Error handling: validation errors inline, server / rate-limit / network errors as a popup
 - Cart per customer: put aside on logout, brought back on login; the cart you hold when you log in always wins
 - Products cache to stay under the API rate limit
@@ -63,7 +66,7 @@ npm run dev            # http://localhost:3000
 ```
 src/
 ├─ app/         routes, layout, global styles and tokens
-├─ screens/     one folder per page (Home, Shop, Product detail, Login, Register, Not found)
+├─ screens/     one folder per page (Home, Shop, Product detail, Login, Register, Not found, Coming soon)
 ├─ components/  shared UI (Navbar, Footer, CartDrawer, ProductCard, ...) and shadcn/ui in ui/
 ├─ providers/   site-wide state: auth, cart, delivery, checkout, theme
 ├─ lib/         API client and services, types, utils, mock data
@@ -86,6 +89,7 @@ More detail:
 - **Errors:** validation errors show inline under the field; server, rate-limit and network errors show as a popup.
 - **Phone number:** digits only, 9 to 13 digits, dashes added automatically (`0812-3456-7890`).
 - **Quantity** can be typed; minimum 1.
+- **Design beyond Figma:** the shapes are rounded (Figma is square) and the motion, search and menus above are additions; each is described in [docs/DESIGN.md](docs/DESIGN.md).
 - **Light mode** by default; the system setting is ignored and the navbar switch decides.
 
 ## Known issues and limitations
@@ -93,6 +97,6 @@ More detail:
 - Registering with an e-mail that is already used can get a 500 from the API instead of its "E-mail already taken" error (code 4).
 - A customer's cart only comes back in the same browser: the API has no "get cart by customer" endpoint.
 - The live API does not send `isPO` / `isPackaging` yet. The Pre-Order badge and the packaging filter on Home are ready for when it does.
-- Group Order, FAQ, Forgot Password, Terms of Service and Privacy Policy are placeholder links (no pages in Figma).
+- Group Order, FAQ, Forgot Password, Terms of Service, Privacy Policy and Edit Profile are "Coming soon" pages (no designs in Figma).
 - There is no logout or delete-cart endpoint: logout removes the cookie, and a placed order clears the local cart id.
 - The API rate limits are strict (about 3 requests per few seconds); a burst of actions can get a "Too many requests" popup.
