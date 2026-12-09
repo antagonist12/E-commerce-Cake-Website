@@ -1,8 +1,10 @@
 import type { Metadata } from "next"
+import { Suspense } from "react"
 import { EB_Garamond, Montserrat, Rozha_One } from "next/font/google"
 
 import { BackToTop } from "@/components/BackToTop/BackToTop"
 import { CartDrawer } from "@/components/CartDrawer/CartDrawer"
+import { EmptyCartSuggestions } from "@/components/CartDrawer/components/CartView/EmptyCartSuggestions"
 import { Footer } from "@/components/Footer/Footer"
 import { Navbar } from "@/components/Navbar/Navbar"
 import { Toaster } from "@/components/ui/sonner"
@@ -69,7 +71,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                   </main>
                   <Footer />
                   <BackToTop />
-                  <CartDrawer />
+                  <CartDrawer
+                    emptySuggestions={
+                      <Suspense fallback={null}>
+                        <EmptyCartSuggestions />
+                      </Suspense>
+                    }
+                  />
                 </CheckoutProvider>
               </DeliveryProvider>
             </CartProvider>

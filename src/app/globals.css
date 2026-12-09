@@ -5,8 +5,8 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Design tokens from Figma. Palette = raw Figma colors, never used in components; semantic =
- * what a color is for (`bg-primary`, `text-price`). No hex colors in components: add a token.
+ * Design tokens from Figma. Palette = raw colors; semantic = what a color is for.
+ * No hex in components: add a token.
  */
 :root {
   /* Palette (Figma color styles) */
@@ -20,6 +20,7 @@
   --army-green-light: #a3b46b; /* army green text/lines on dark */
   --raisin-black-deep: #141112; /* dark page background */
   --cream: #f3efe8; /* text on dark */
+  --army-green-bright: #5c6b2f; /* primary buttons on dark (3:1 on the page, white text AA) */
 
   /* Semantic: brand-specific (not part of shadcn) */
   --price: var(--philippine-brown); /* prices and cake size numbers */
@@ -42,7 +43,7 @@
     var(--white) 55%,
     transparent
   ); /* the light band that sweeps over a skeleton (not in Figma) */
-  /* Product card: a soft shadow instead of a border (not in Figma); deeper on hover */
+  /* Product card: soft shadow instead of a border (not in Figma) */
   --card-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 4px 16px -4px rgb(0 0 0 / 0.14);
   --card-shadow-hover: 0 2px 4px rgb(0 0 0 / 0.08), 0 12px 28px -6px rgb(0 0 0 / 0.24);
   --cart-badge: oklch(0.55 0.22 27); /* red count bubble on CART (not in Figma); white text */
@@ -66,14 +67,14 @@
   --color-cart-badge: var(--cart-badge);
   --shadow-card: var(--card-shadow);
   --shadow-card-hover: var(--card-shadow-hover);
-  /* Cart count bubble: grows a little and settles when the number changes. */
+  /* Cart count bubble: grows a little and settles. */
   --animate-pop: pop 300ms ease-out;
   @keyframes pop {
     40% {
       scale: 1.35;
     }
   }
-  /* Home hero and "Union made" photos: a slow Ken Burns that never stops (in, out, in...); linear so it never seems to slow or pause. */
+  /* Hero and "Union made" photos: a slow, endless zoom (linear, so it never seems to pause). */
   --animate-hero-zoom: hero-zoom 10s linear infinite alternate;
   @keyframes hero-zoom {
     from {
@@ -83,7 +84,71 @@
       scale: 1.1;
     }
   }
-  /* Skeleton shimmer: moves the `translate` property, which Tailwind's translate utilities share. */
+  /* Empty cart: the cake floats, the flame flickers, sparkles and bubbles come and go. */
+  --animate-cake-float: cake-float 4s ease-in-out infinite;
+  @keyframes cake-float {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    50% {
+      translate: 0 -7px;
+    }
+  }
+  --animate-flame: flame 1.4s ease-in-out infinite;
+  @keyframes flame {
+    0%,
+    100% {
+      scale: 1 1;
+      rotate: 0deg;
+    }
+    30% {
+      scale: 0.88 1.1;
+      rotate: -4deg;
+    }
+    65% {
+      scale: 1.06 0.94;
+      rotate: 3deg;
+    }
+  }
+  --animate-bubble: bubble 3.4s ease-in-out infinite;
+  @keyframes bubble {
+    0%,
+    100% {
+      opacity: 0.1;
+      scale: 0.6;
+    }
+    50% {
+      opacity: 1;
+      scale: 1.25;
+    }
+  }
+  --animate-twinkle: twinkle 2.8s ease-in-out infinite;
+  @keyframes twinkle {
+    0%,
+    100% {
+      opacity: 0;
+      scale: 0.4;
+      rotate: -20deg;
+    }
+    50% {
+      opacity: 1;
+      scale: 1;
+      rotate: 20deg;
+    }
+  }
+  /* Hero scroll hint: a light stretch runs down line one, then line two, in a loop. */
+  --animate-scroll-line: scroll-line 3.2s linear infinite;
+  @keyframes scroll-line {
+    0% {
+      translate: 0 -100%;
+    }
+    45%,
+    100% {
+      translate: 0 83.5%;
+    }
+  }
+  /* Skeleton shimmer (moves `translate`, shared with Tailwind's translate utilities). */
   --animate-shimmer: shimmer 1.6s ease-in-out infinite;
   @keyframes shimmer {
     from {
@@ -201,7 +266,8 @@
   --card-foreground: var(--cream);
   --popover: var(--raisin-black);
   --popover-foreground: var(--cream);
-  /* --primary and --primary-foreground stay army green / white (the brand accent). */
+  --primary: var(--army-green-bright);
+  --primary-foreground: var(--white);
   --secondary: color-mix(in oklab, var(--white) 8%, transparent);
   --secondary-foreground: var(--cream);
   --muted: color-mix(in oklab, var(--white) 8%, transparent);
@@ -225,13 +291,11 @@
 }
 
 /*
- * Scroll reveal (Home) and parallax. Motion only, no layout change, nothing scroll-listening:
- *  - `.reveal`: fades in and rises as it enters the screen. `.reveal-md` / `.reveal-sm` do it only
- *    from 768px up / below 768px (a horizontal card row can't use the page scroll there).
- *  - `--reveal-index` (set inline) staggers cards by sliding their range along.
- *  - Browsers with scroll-driven animations do it in CSS. Others get `RevealFallback`, which sets
- *    `data-reveal` ("hidden" below the fold, then "shown"). Without JS nothing is ever hidden.
- *  - `.parallax`: the photo inside drifts a little slower than the page (CSS only, no fallback).
+ * Scroll reveal (Home) and parallax: motion only, no layout change, no scroll listeners.
+ * - `.reveal`: fades in and rises on entering; `.reveal-md` / `.reveal-sm`: only from / below 768px.
+ * - `--reveal-index` (inline) staggers cards.
+ * - Without scroll-driven animations `RevealFallback` sets `data-reveal`; without JS nothing hides.
+ * - `.parallax`: the photo drifts slower than the page.
  */
 @keyframes reveal {
   from {
@@ -249,6 +313,20 @@
   }
   to {
     translate: 0 6%;
+  }
+}
+
+/* Hero scroll hint: fades out over the first 160px of scrolling. */
+@supports (animation-timeline: scroll()) {
+  .scroll-hint {
+    animation: scroll-hint-out linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 160px;
+  }
+}
+@keyframes scroll-hint-out {
+  to {
+    opacity: 0;
   }
 }
 
@@ -336,12 +414,22 @@
   * {
     @apply border-border outline-ring/50;
   }
-  /* Focus ring for anything without its own; --ring is white on the navbar and footer. */
+  /*
+   * Keep the scrollbar's space so a dialog or the cart does not shift the navbar.
+   * Radix's body margin would then double it, so it is off.
+   */
+  html {
+    scrollbar-gutter: stable;
+  }
+  body[data-scroll-locked] {
+    margin-right: 0 !important;
+  }
+  /* Focus ring for anything without its own (--ring is white on navbar and footer). */
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
-  /* Tailwind v4 resets buttons to the arrow; anything you can press shows the hand. */
+  /* Tailwind v4 resets buttons to the arrow: anything pressable shows the hand. */
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]),
   summary {

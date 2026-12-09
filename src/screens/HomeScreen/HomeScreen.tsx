@@ -21,11 +21,11 @@ import { styles } from "./HomeScreen.styles"
 /** The first products in the API's order. */
 const SIGNATURE_PRODUCT_COUNT = 4
 
-/** next/image `sizes`: a quarter of the page on desktop, half on tablet, 288px on mobile. */
+/** next/image `sizes`: 1/4 of the page on desktop, 1/2 on tablet, 288px on mobile. */
 const CARD_IMAGE_SIZES =
   "(min-width: 1440px) 322px, (min-width: 1024px) 25vw, (min-width: 768px) 50vw, 288px"
 
-/** Only "Our Signature Cakes" waits for the API (in `<Suspense>`); the rest shows at once. */
+/** Only "Our Signature Cakes" waits for the API; the rest shows at once. */
 export function HomeScreen() {
   return (
     <div className={cn(styles.root, styles.rootDesktop)}>
@@ -67,6 +67,17 @@ function HeroSection() {
             Made fresh daily.
           </span>
         </h1>
+
+        <div aria-hidden className={styles.scrollHint}>
+          <span className={styles.scrollHintTrack}>
+            <span className={styles.scrollHintBar} />
+          </span>
+          <span className={cn(styles.scrollHintWords, styles.scrollHintText)}>Scroll for more</span>
+          <span className={styles.scrollHintTrack}>
+            {/* Half a turn later than the first one. */}
+            <span className={styles.scrollHintBar} style={{ animationDelay: "1.6s" }} />
+          </span>
+        </div>
       </div>
     </section>
   )
@@ -123,7 +134,7 @@ function SignatureCakes({ products }: SignatureCakesProps) {
   )
 }
 
-/** Where the card is in the row: the scroll reveal starts a little later for each one. */
+/** Place in the row: the scroll reveal starts a little later for each card. */
 function getRevealIndexStyle(index: number) {
   return { "--reveal-index": index } as CSSProperties
 }
@@ -189,6 +200,8 @@ function BrandStorySection() {
           className={styles.storyImage}
         />
       </div>
+
+      <div aria-hidden className={styles.storyShade} />
 
       <div className={styles.storyStage}>
         <div className={cn(styles.storyContent, styles.storyContentDesktop, styles.reveal)}>
