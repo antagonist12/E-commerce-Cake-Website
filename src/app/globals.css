@@ -314,6 +314,24 @@
   }
 }
 
+/* Opening screen (SplashScreen): the logo's white fill, left to right. */
+@keyframes splash-fill {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 15% 0 0);
+  }
+}
+@keyframes splash-finish {
+  from {
+    clip-path: inset(0 15% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

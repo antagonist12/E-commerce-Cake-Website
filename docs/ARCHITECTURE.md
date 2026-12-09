@@ -34,6 +34,7 @@ antikode-cake-shop/
    │   │   ├─ ProductPurchaseForm.tsx   (client) size, notes, quantity, Add to Cart / Out of Stock
    │   │   └─ ProductDetailScreen.utils.ts   splitSizeLabel, hasSizeChoice
    │   ├─ NotFoundScreen/       title + message + one button; used by the global 404 and "Product not found"
+   │   ├─ SplashScreen/         opening black screen with the logo filling in white (client), used by HomeScreen, once per session
    │   ├─ BackToTop/            floating "back to top" button (client), rendered in the root layout
    │   ├─ ArrowSlide/           the arrow on SHOP NOW buttons (slides on hover)
    │   ├─ ComingSoonScreen/     "Coming soon" page (NotFoundScreen with fixed text); Group Order, FAQ, Forgot Password, Terms, Privacy
