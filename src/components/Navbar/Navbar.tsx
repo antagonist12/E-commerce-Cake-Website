@@ -5,7 +5,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 
-import { ChevronDownIcon, MenuIcon } from "lucide-react"
+import { ChevronDownIcon, LogOutIcon, MenuIcon } from "lucide-react"
 import { toast } from "sonner"
 
 import { ThemeToggle } from "@/components/ThemeToggle/ThemeToggle"
@@ -185,6 +185,7 @@ function AccountMenu() {
       </DropdownMenuTrigger>
       <DropdownMenuContent variant="flat" align="end" sideOffset={12}>
         <DropdownMenuItem variant="flat" onSelect={logOut}>
+          <LogOutIcon aria-hidden />
           Logout
         </DropdownMenuItem>
       </DropdownMenuContent>

@@ -6,7 +6,7 @@ export const styles = defineStyles({
   // self-start: keeps the photo square instead of stretching to the info column's height. The top
   // space is the same as the info column's, so the photo lines up with its first item.
   gallery: "flex w-full flex-col gap-3 self-start lg:mt-16",
-  mainFrame: "relative aspect-square w-full",
+  mainFrame: "relative aspect-square w-full overflow-hidden rounded-2xl",
   // The row of photos you swipe: one at a time (snap), no scrollbar, and a sideways swipe at the
   // end does not drag the page back. Vertical swipes still scroll the page.
   track:
@@ -16,7 +16,7 @@ export const styles = defineStyles({
   thumbs: "flex [scrollbar-width:none] gap-2 overflow-x-auto px-px pb-1",
   thumbItem: "shrink-0",
   thumb:
-    "relative block size-16 cursor-pointer overflow-hidden outline-2 -outline-offset-2 outline-transparent transition-[opacity,outline-color] duration-200 not-aria-pressed:opacity-60 not-aria-pressed:hover:opacity-100 focus-visible:outline-ring aria-pressed:outline-option-border-selected lg:size-20",
+    "relative block size-16 cursor-pointer overflow-hidden rounded-xl outline-2 -outline-offset-2 outline-transparent transition-[opacity,outline-color] duration-200 not-aria-pressed:opacity-60 not-aria-pressed:hover:opacity-100 focus-visible:outline-ring aria-pressed:outline-option-border-selected lg:size-20",
   thumbImage: "object-cover",
 
   // The page photo is the button; zoom-in cursor is the only hint.

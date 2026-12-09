@@ -56,7 +56,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
           // `!`: Sonner's own styles are more specific, so these win only when marked important.
           toast: "cn-toast font-sans text-sm! font-medium shadow-none!",
           actionButton:
-            "h-8! rounded-none! bg-primary! px-4! text-xs! font-bold! text-primary-foreground! uppercase hover:bg-primary/90!",
+            "h-8! rounded-xl! bg-primary! px-4! text-xs! font-bold! text-primary-foreground! uppercase hover:bg-primary/90!",
         },
       }}
       {...props}

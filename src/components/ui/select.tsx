@@ -7,7 +7,7 @@ import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react"
 import { Select as SelectPrimitive } from "radix-ui"
 
 // Union Bakery change (not from shadcn): the `variant` prop was added to SelectTrigger,
-// SelectContent and SelectItem (variants "underline-lg", "box", "flat", "highlight"). See
+// SelectContent and SelectItem (variants "underline-lg", "box", "field-box", "flat", "menu" and "highlight"). See
 // docs/DESIGN.md "Changes to shadcn components".
 const selectTriggerVariants = {
   default: "",
@@ -15,19 +15,26 @@ const selectTriggerVariants = {
   "underline-lg":
     "w-full cursor-pointer rounded-none border-0 border-b border-divider px-0 text-lg text-foreground focus-visible:border-foreground focus-visible:ring-0 data-placeholder:text-foreground/65 data-[size=default]:h-12 [&>svg]:size-5 [&>svg]:text-foreground",
   // Small square box with a 1px border, 40px tall, 14px medium text (the Shop's sort menu).
-  box: "h-10 min-w-48 cursor-pointer rounded-none border-option-border bg-transparent px-3 text-sm font-medium text-foreground hover:border-foreground focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-[size=default]:h-10 [&>svg]:text-foreground",
+  box: "h-11 min-w-56 cursor-pointer rounded-full border-option-border bg-transparent pr-3 pl-4 text-sm font-semibold text-foreground transition-all duration-200 hover:border-primary hover:shadow-card focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-[size=default]:h-11 [&>svg]:text-primary data-[state=open]:border-primary data-[state=open]:shadow-card [&>svg:last-child]:transition-transform data-[state=open]:[&>svg:last-child]:rotate-180",
+  // Full-width bordered field, 48px tall, with an icon at the start; the border turns green on hover and when open (Delivery time).
+  "field-box":
+    "w-full cursor-pointer justify-between rounded-2xl border-option-border bg-transparent px-4 text-base font-semibold text-foreground hover:border-primary focus-visible:border-primary focus-visible:ring-0 data-[state=open]:border-primary data-placeholder:font-normal data-placeholder:text-foreground/65 data-[size=default]:h-12 [&>svg]:size-5 [&>svg]:text-primary data-[state=open]:border-primary data-[state=open]:shadow-card [&>svg:last-child]:transition-transform data-[state=open]:[&>svg:last-child]:rotate-180",
 }
 
 const selectContentVariants = {
   default: "",
+  // Green bordered list with a soft shadow, rows touching (Delivery time).
+  menu: "rounded-2xl bg-background p-1.5 shadow-card-hover ring-1 ring-primary/30",
   // Square white list with a thin border and no shadow.
   flat: "rounded-none bg-background p-0 shadow-none ring-1 ring-foreground/30",
 }
 
 const selectItemVariants = {
   default: "",
-  // Plain square rows; the picked one is dark red with white text (the Shop's sort menu).
-  box: "cursor-pointer rounded-none py-2 pr-8 pl-3 text-sm focus:bg-foreground/5 data-[state=checked]:bg-price data-[state=checked]:text-primary-foreground data-[state=checked]:focus:bg-price data-[state=checked]:focus:**:text-primary-foreground",
+  // Tall rows, divided by thin lines; hover is light green, the picked one is filled army green with a white tick.
+  // Tall rows divided by thin lines. Hover or keyboard focus: light green with a green bar on the left.
+  // The picked row: bold green text on light green, with the same bar and a green tick.
+  menu: "h-11 cursor-pointer gap-3 rounded-xl px-3.5 text-sm font-semibold transition-colors duration-150 focus:bg-primary/10 focus:text-foreground data-[state=checked]:bg-primary/15 data-[state=checked]:text-primary data-[state=checked]:focus:text-primary [&>span:first-child]:right-3.5 [&>span:first-child]:text-primary",
   // Bigger uppercase rows; the picked one is dark red (price) with a white tick on the left.
   highlight:
     "cursor-pointer rounded-none py-2 pr-2 pl-8 text-base uppercase focus:bg-foreground/5 data-[state=checked]:bg-price data-[state=checked]:text-primary-foreground data-[state=checked]:focus:bg-price data-[state=checked]:focus:**:text-primary-foreground [&>span:first-child]:right-auto [&>span:first-child]:left-2",

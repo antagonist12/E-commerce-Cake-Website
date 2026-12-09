@@ -8,7 +8,7 @@ const textareaVariants = {
   default: "",
   // Note box (cake wording, greeting card): square, dark border, room at the bottom for the
   // character counter, red border when over the limit.
-  note: "rounded-none border-foreground bg-background px-3 pt-2.5 pb-7 text-sm aria-invalid:border-destructive md:text-sm",
+  note: "rounded-xl border-foreground bg-background px-3 pt-2.5 pb-7 text-sm aria-invalid:border-destructive md:text-sm",
 }
 
 function Textarea({

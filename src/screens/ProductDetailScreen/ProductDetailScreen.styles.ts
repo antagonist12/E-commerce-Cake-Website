@@ -27,9 +27,9 @@ export const styles = defineStyles({
   detailsDesktop: "lg:px-0 lg:pt-16",
 
   // ── Title, price, description ─────────────────────────────────────────────────────────
-  // The notch on the right end is a clip-path.
+  // A small pill.
   badge:
-    "self-start bg-primary py-1.5 pr-4 pl-2 text-xs leading-3 font-medium text-primary-foreground uppercase [clip-path:polygon(0_0,100%_0,calc(100%-8px)_50%,100%_100%,0_100%)]",
+    "self-start rounded-full bg-primary px-3 py-1.5 text-xs leading-3 font-medium text-primary-foreground uppercase",
   // first:mt-0: without a badge the title starts level with the top of the photo.
   titleRow: "mt-6 flex items-baseline justify-between gap-4 first:mt-0",
   titleRowDesktop: "lg:mt-8",
@@ -67,7 +67,7 @@ export const styles = defineStyles({
   // Figma: "Quantity changer is sticky at the bottom".
   quantityBar:
     "sticky bottom-0 z-10 -mx-4 mt-12 flex items-center justify-between gap-4 border-t border-foreground bg-background px-4 py-5",
-  quantityBarDesktop: "lg:mx-0 lg:mt-15 lg:border-x lg:p-6",
+  quantityBarDesktop: "lg:mx-0 lg:mt-15 lg:rounded-2xl lg:border lg:p-6",
   quantity: "flex flex-col gap-2",
   quantityLabel: "text-sm text-foreground/70 uppercase",
   // min-w: "Added" and "Adding..." keep the width of ADD TO CART, so the bar does not jump.
@@ -81,15 +81,15 @@ export const styles = defineStyles({
   // Same places and line heights as the real parts, so the page does not jump.
   // Light line: the default grey does not show on the dark green breadcrumb.
   skeletonBreadcrumbName: "h-3 w-32 bg-primary-foreground/30",
-  skeletonImage: "aspect-square w-full rounded-none",
-  skeletonBadge: "h-6 w-24 rounded-none",
+  skeletonImage: "aspect-square w-full rounded-2xl",
+  skeletonBadge: "h-6 w-24 rounded-full",
   skeletonTitle: "h-7 w-2/3",
   skeletonPrice: "h-7 w-16",
   skeletonLines: "mt-2 flex flex-col gap-2",
   skeletonLineFull: "h-4 w-full",
   skeletonLineShort: "h-4 w-3/4",
   skeletonLabel: "h-5 w-32",
-  skeletonSizes: "mt-2 h-44 w-full rounded-none",
+  skeletonSizes: "mt-2 h-44 w-full rounded-xl",
   skeletonSizesDesktop: "lg:mt-3 lg:h-20",
   // Same height as a NoteField row.
   skeletonNoteRow: "flex flex-col gap-2 py-4",

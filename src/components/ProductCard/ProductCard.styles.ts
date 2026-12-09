@@ -8,7 +8,7 @@ import { defineStyles } from "@/lib/utils/defineStyles"
  */
 export const styles = defineStyles({
   root: cva(
-    "group flex h-full flex-col rounded-none border border-transparent bg-card shadow-card transition-[box-shadow,translate] duration-200 hover:shadow-card-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:hover:-translate-y-0.5",
+    "group flex h-full flex-col rounded-2xl border border-transparent bg-card shadow-card transition-[box-shadow,translate] duration-200 hover:shadow-card-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:hover:-translate-y-0.5",
     {
       variants: {
         compactOnMobile: {
@@ -21,13 +21,13 @@ export const styles = defineStyles({
   // Fade in after the skeleton; `backwards` keeps the card hidden during its stagger delay.
   enter:
     "motion-safe:animate-in motion-safe:duration-200 motion-safe:fill-mode-backwards motion-safe:fade-in",
-  imageWrapper: "relative aspect-square w-full overflow-hidden",
+  imageWrapper: "relative aspect-square w-full overflow-hidden rounded-xl",
   // Slow zoom on hover / keyboard focus; the frame stays put (overflow-hidden).
   image:
     "object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out motion-safe:group-hover:scale-105 motion-safe:group-focus-visible:scale-105",
-  // Flush in the corner: Figma's sticking-out badge would cross the card border.
+  // A small pill inside the photo's corner.
   badge:
-    "absolute top-0 right-0 bg-primary px-2 py-1.5 text-xs leading-3 font-medium text-primary-foreground uppercase",
+    "absolute top-2 right-2 rounded-full bg-primary px-2.5 py-1.5 text-xs leading-3 font-medium text-primary-foreground uppercase",
   info: "flex items-baseline justify-between gap-4",
   name: cva("font-semibold uppercase", {
     variants: {
@@ -49,5 +49,5 @@ export const styles = defineStyles({
 
   // ── Loading skeleton (ProductCardSkeleton) ────────────────────────────────────────────
   skeletonRoot: "relative",
-  skeletonBlock: "absolute inset-0 rounded-none",
+  skeletonBlock: "absolute inset-0 rounded-2xl",
 })

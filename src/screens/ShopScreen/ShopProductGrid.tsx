@@ -2,6 +2,13 @@
 
 import { useState, type ReactNode } from "react"
 
+import {
+  ArrowDownAZIcon,
+  ArrowDownWideNarrowIcon,
+  ArrowDownZAIcon,
+  ArrowUpNarrowWideIcon,
+} from "lucide-react"
+
 import { ProductCard } from "@/components/ProductCard/ProductCard"
 import {
   Select,
@@ -16,10 +23,10 @@ import { cn } from "@/lib/utils"
 import { styles } from "./ShopScreen.styles"
 
 const SORT_OPTIONS = [
-  { id: "price-desc", label: "Price: High to low" },
-  { id: "price-asc", label: "Price: Low to high" },
-  { id: "name-asc", label: "Name: A to Z" },
-  { id: "name-desc", label: "Name: Z to A" },
+  { id: "price-desc", label: "Price: High to low", Icon: ArrowDownWideNarrowIcon },
+  { id: "price-asc", label: "Price: Low to high", Icon: ArrowUpNarrowWideIcon },
+  { id: "name-asc", label: "Name: A to Z", Icon: ArrowDownAZIcon },
+  { id: "name-desc", label: "Name: Z to A", Icon: ArrowDownZAIcon },
 ] as const
 
 type SortId = (typeof SORT_OPTIONS)[number]["id"]
@@ -48,9 +55,10 @@ export function ShopProductGrid({ products, imageSizes }: ShopProductGridProps) 
           <SelectTrigger variant="box" aria-label="Sort cakes">
             <SelectValue />
           </SelectTrigger>
-          <SelectContent position="popper" align="end" variant="flat">
-            {SORT_OPTIONS.map(({ id, label }) => (
-              <SelectItem key={id} value={id} variant="box">
+          <SelectContent position="popper" align="end" variant="menu">
+            {SORT_OPTIONS.map(({ id, label, Icon }) => (
+              <SelectItem key={id} value={id} variant="menu">
+                <Icon aria-hidden />
                 {label}
               </SelectItem>
             ))}

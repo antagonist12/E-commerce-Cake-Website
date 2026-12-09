@@ -21,7 +21,7 @@ const toggleVariants = cva(
         // the dashed border stays and a 2px solid ring (::after, covering it) fades in over it.
         // Sold-out sizes are faded and can't be picked.
         "size-option":
-          "relative flex-col rounded-none border border-dashed border-option-border bg-transparent text-foreground duration-200 after:pointer-events-none after:absolute after:-inset-px after:border-2 after:border-solid after:border-option-border-selected after:opacity-0 hover:border-option-border-selected hover:bg-transparent disabled:opacity-40 aria-pressed:bg-transparent data-[state=on]:bg-transparent data-[state=on]:after:opacity-100 motion-safe:after:transition-opacity motion-safe:after:duration-200",
+          "relative flex-col rounded-xl border border-dashed border-option-border bg-transparent text-foreground duration-200 after:pointer-events-none after:absolute after:-inset-px after:rounded-[inherit] after:border-2 after:border-solid after:border-option-border-selected after:opacity-0 hover:border-option-border-selected hover:bg-transparent disabled:opacity-40 aria-pressed:bg-transparent data-[state=on]:bg-transparent data-[state=on]:after:opacity-100 motion-safe:after:transition-opacity motion-safe:after:duration-200",
       },
       size: {
         default:

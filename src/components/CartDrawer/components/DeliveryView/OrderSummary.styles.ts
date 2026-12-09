@@ -3,7 +3,7 @@ import { defineStyles } from "@/lib/utils/defineStyles"
 /* The order summary on the delivery view (not in Figma). Same type as the cart lines. */
 export const styles = defineStyles({
   // A dashed box, like the lines in the cart panel.
-  root: "flex flex-col gap-3 border border-dashed border-option-border p-4",
+  root: "flex flex-col gap-3 rounded-2xl border border-dashed border-option-border p-4",
   title: "text-sm font-semibold text-foreground/70 uppercase",
   // Many lines scroll inside the box instead of pushing the fields away.
   lines: "flex max-h-40 flex-col divide-y divide-dashed divide-option-border overflow-y-auto",

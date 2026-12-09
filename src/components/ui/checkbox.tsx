@@ -12,7 +12,7 @@ const checkboxVariants = {
   default: "",
   // Square box with a dark border; filled dark with a light tick when checked.
   square:
-    "rounded-none border-foreground data-checked:border-foreground data-checked:bg-foreground data-checked:text-background",
+    "rounded-md border-foreground data-checked:border-foreground data-checked:bg-foreground data-checked:text-background",
 }
 
 const checkboxSizes = {

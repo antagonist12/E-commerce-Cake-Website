@@ -17,7 +17,7 @@ export const styles = defineStyles({
   gridSection: "flex flex-col gap-4",
   toolbar: "flex justify-end",
   // Same size as the menu (`box` select trigger), so the page does not move when it appears.
-  sortSkeleton: "h-10 w-48 rounded-none",
+  sortSkeleton: "h-11 w-56 rounded-full",
 
   // ── Product grid ──────────────────────────────────────────────────────────────────────
   // 2 columns on mobile, 3 on tablet (md), 4 on desktop.
