@@ -9,7 +9,8 @@ export const styles = defineStyles({
   // Same as the cart title (Figma: Montserrat bold 24/32, uppercase).
   title: "mt-2 text-2xl leading-8 font-bold text-foreground uppercase",
   // Mobile: the fields fill the panel and the button sits at the bottom.
-  body: "flex flex-1 flex-col gap-6 overflow-y-auto px-4",
+  // pb-1: room for the focus ring of the last field, which the scrolling body would cut off.
+  body: "flex flex-1 flex-col gap-6 overflow-y-auto px-4 pb-1",
   // Desktop: the button sits right under the fields (Figma 1440).
   bodyDesktop: "lg:flex-none lg:px-5",
   footer: "px-4 pt-6 pb-4",
