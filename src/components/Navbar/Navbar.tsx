@@ -1,6 +1,6 @@
 "use client"
 
-import { Suspense } from "react"
+import { Suspense, useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -33,6 +33,9 @@ const TRANSPARENT_NAVBAR_PATHS = ["/"]
 const LOGO_ONLY_PATHS = ["/login", "/register"]
 
 const SOLID_NAVBAR_SCROLL_THRESHOLD = 50
+
+/** The cart bubble shows "99+" above this. */
+const MAX_BADGE_COUNT = 99
 
 /** Site-wide top bar; behaviour in DESIGN.md "Home page" (Navbar behavior). */
 export function Navbar() {
@@ -91,9 +94,7 @@ function NavbarBar({ startsTransparent }: NavbarBarProps) {
           </li>
 
           <li>
-            <Button variant="text" size="inline" onClick={openCart}>
-              Cart
-            </Button>
+            <CartButton onOpen={openCart} />
           </li>
 
           <li className={styles.desktopOnly}>
@@ -110,6 +111,43 @@ function NavbarBar({ startsTransparent }: NavbarBarProps) {
         </ul>
       </nav>
     </header>
+  )
+}
+
+/** CART with a red bubble: the total quantity in the cart. It pops when the number changes. */
+function CartButton({ onOpen }: { onOpen: () => void }) {
+  const { items, isSyncing } = useCart()
+  const count = items.reduce((total, line) => total + line.quantity, 0)
+
+  // Pop only for a change after the cart is loaded (not when it first appears, not on a new page).
+  const [previousCount, setPreviousCount] = useState(count)
+  const [popKey, setPopKey] = useState(0)
+  if (count !== previousCount) {
+    setPreviousCount(count)
+    if (!isSyncing) setPopKey((key) => key + 1)
+  }
+
+  return (
+    <Button
+      variant="text"
+      size="inline"
+      onClick={onOpen}
+      data-cart-target
+      aria-label={count > 0 ? `Cart, ${count} ${count === 1 ? "item" : "items"}` : undefined}
+      className={styles.cartButton}
+    >
+      Cart
+      {count > 0 && (
+        <span
+          key={popKey}
+          aria-hidden
+          data-cart-badge
+          className={cn(styles.cartBadge, popKey > 0 && styles.cartBadgePop)}
+        >
+          {count > MAX_BADGE_COUNT ? `${MAX_BADGE_COUNT}+` : count}
+        </span>
+      )}
+    </Button>
   )
 }
 

@@ -16,10 +16,12 @@ const toggleVariants = cva(
       variant: {
         default: "bg-transparent",
         outline: "border border-input bg-transparent hover:bg-muted",
-        // Cake size option (product page): 1px dashed box; picked: 2px solid army green.
+        // Cake size option (product page): 1px dashed box; picked: 2px solid army green. A border
+        // cannot change from dashed to solid smoothly, and a wider border moves the box by 1px, so
+        // the dashed border stays and a 2px solid ring (::after, covering it) fades in over it.
         // Sold-out sizes are faded and can't be picked.
         "size-option":
-          "flex-col rounded-none border border-dashed border-option-border bg-transparent text-foreground duration-200 hover:border-option-border-selected hover:bg-transparent disabled:opacity-40 aria-pressed:bg-transparent data-[state=on]:border-2 data-[state=on]:border-solid data-[state=on]:border-option-border-selected data-[state=on]:bg-transparent",
+          "relative flex-col rounded-none border border-dashed border-option-border bg-transparent text-foreground duration-200 after:pointer-events-none after:absolute after:-inset-px after:border-2 after:border-solid after:border-option-border-selected after:opacity-0 hover:border-option-border-selected hover:bg-transparent disabled:opacity-40 aria-pressed:bg-transparent data-[state=on]:bg-transparent data-[state=on]:after:opacity-100 motion-safe:after:transition-opacity motion-safe:after:duration-200",
       },
       size: {
         default:

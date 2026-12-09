@@ -75,7 +75,7 @@ function ProductDetail({ product }: ProductDetailProps) {
       <Breadcrumb>{product.name}</Breadcrumb>
 
       <div className={cn(styles.root, styles.rootDesktop)}>
-        <div className={cn(styles.imageWrapper, styles.imageWrapperDesktop)}>
+        <div data-fly-source className={cn(styles.imageWrapper, styles.imageWrapperDesktop)}>
           <ProductImageLightbox
             images={product.images}
             productName={product.name}

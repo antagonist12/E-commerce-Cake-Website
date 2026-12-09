@@ -13,20 +13,22 @@ tokens in `src/app/globals.css`; this file is the reference for the rest.
 
 ## Colors
 
-| Figma style         | Hex       | Token                              | Used for                                                                                            |
-| ------------------- | --------- | ---------------------------------- | --------------------------------------------------------------------------------------------------- |
-| army-green          | `#3F4B1F` | `primary`                          | Navbar bg, primary button bg, badge bg, selected size option border (2px)                           |
-| raisin-black        | `#211D1F` | `foreground`                       | Main text (often 60 to 78% opacity)                                                                 |
-| philippine-brown    | `#661419` | `price`                            | Prices, cake size numbers                                                                           |
-| white               | `#FFFFFF` | `primary-foreground`, `background` | Text on green, quantity panel                                                                       |
-| #333333 at 60%      |           | `option-border`                    | Size option border, default (1px dashed, dash 4 4)                                                  |
-| raisin-black        | `#211D1F` | `footer`                           | Footer background (confirmed in Figma)                                                              |
-| white               | `#FFFFFF` | `footer-foreground`                | Footer links                                                                                        |
-| white at 60%        |           | `footer-muted`                     | Footer column headings, "WA." / "E." prefixes, copyright                                            |
-| white at 20%        |           | `footer-border`                    | Line above the copyright                                                                            |
-| raisin-black at 40% |           | `divider`                          | Solid lines between product detail sections                                                         |
-| army-green, dark    | `#2F3916` | `breadcrumb`                       | Breadcrumb bar under the navbar (product detail)                                                    |
-| raisin-black at 15% |           | `skeleton`                         | Loading placeholders (shadcn Skeleton default, not in Figma): grey enough to show on the cream page |
+| Figma style                 | Hex       | Token                              | Used for                                                                                            |
+| --------------------------- | --------- | ---------------------------------- | --------------------------------------------------------------------------------------------------- |
+| army-green                  | `#3F4B1F` | `primary`                          | Navbar bg, primary button bg, badge bg, selected size option border (2px)                           |
+| raisin-black                | `#211D1F` | `foreground`                       | Main text (often 60 to 78% opacity)                                                                 |
+| philippine-brown            | `#661419` | `price`                            | Prices, cake size numbers                                                                           |
+| white                       | `#FFFFFF` | `primary-foreground`, `background` | Text on green, quantity panel                                                                       |
+| #333333 at 60%              |           | `option-border`                    | Size option border, default (1px dashed, dash 4 4)                                                  |
+| raisin-black                | `#211D1F` | `footer`                           | Footer background (confirmed in Figma)                                                              |
+| white                       | `#FFFFFF` | `footer-foreground`                | Footer links                                                                                        |
+| white at 60%                |           | `footer-muted`                     | Footer column headings, "WA." / "E." prefixes, copyright                                            |
+| white at 20%                |           | `footer-border`                    | Line above the copyright                                                                            |
+| raisin-black at 40%         |           | `divider`                          | Solid lines between product detail sections                                                         |
+| army-green, dark            | `#2F3916` | `breadcrumb`                       | Breadcrumb bar under the navbar (product detail)                                                    |
+| raisin-black at 15%         |           | `skeleton`                         | Loading placeholders (shadcn Skeleton default, not in Figma): grey enough to show on the cream page |
+| white at 55%                |           | `skeleton-shine`                   | The light band that sweeps over a skeleton (shimmer, not in Figma)                                  |
+| red (`oklch(0.55 0.22 27)`) |           | `cart-badge`                       | The count bubble on CART in the navbar (not in Figma), white number                                 |
 
 **Page background:** Figma layer "BG" is a paper texture image at 20% opacity over white.
 The 20% is baked into `public/images/paper-texture.jpg` and set on `body` through the
@@ -316,7 +318,7 @@ AlertDialog, variant `flat`: square white box, no visible title (a screen-reader
   the button again when ready.
 
 While the products load, the section shows its title and four `ProductCardSkeleton`s: one grey
-block (`skeleton` color, pulsing) exactly the size of a product card, border included, so the
+block (`skeleton` color, with a light shimmer) exactly the size of a product card, border included, so the
 page does not move when the real cards replace them.
 
 ## Light / dark mode (not in Figma)
@@ -336,6 +338,7 @@ Dark mode only swaps the color tokens (`.dark` in `globals.css`):
 | `border`, `input`, `card-border`                                                                | light grey             | white 15%                             |
 | `divider`, `option-border`                                                                      | raisin / charcoal mix  | white 30% / 40%                       |
 | `skeleton`                                                                                      | raisin black 15%       | white 12%                             |
+| `skeleton-shine`                                                                                | white 55%              | white 10%                             |
 | `price`                                                                                         | `#661419`              | `#E2A3A7` (lighter, readable on dark) |
 | `primary` (navbar, buttons, badges)                                                             | army green `#3F4B1F`   | unchanged                             |
 | green text / lines (`text-primary`, `border-primary`, selected size, focus ring, logo on Login) | army green             | lighter army green `#A3B46B`          |
@@ -366,9 +369,44 @@ Subtle and fast; all of them are off when the visitor prefers reduced motion (`m
 - **Product cards:** the photo zooms to 105% over 500 ms on hover and keyboard focus (the frame
   stays); cards fade in after the skeleton, 40 ms apart (at most 200 ms in all).
 - **Buttons:** color changes ease over 200 ms; primary buttons shrink to 98% while pressed.
-- **Cake size options:** border and color ease over 200 ms when picked.
+- **Cake size options:** the dashed border stays and a 2px solid army green ring fades in over it
+  (200 ms) when picked, so the box never moves by 1px. Hover and color still ease over 200 ms.
+- **Price:** after another cake size is picked, the new price rises 8px into place and fades in
+  (300 ms). Not on page load.
+- **Skeletons:** a light band sweeps across every grey placeholder every 1.6 s (same timing, so
+  they move together). With reduced motion they stay plain grey.
 - **Theme switch:** the new sun/moon icon fades in with a quarter turn.
 - **Cart lines:** fade in when shown; a line fades to 40% while it is being removed.
+- **Add to Cart:** after a successful add the button shows a check and "Added" for 1.6 s (the
+  check zooms in; the button keeps its width). A copy of the photo then flies up to CART in the
+  navbar along a slight arc (0.75 s, `lib/utils/flyToCart.ts`; to remove it, delete that file
+  and its call, `data-fly-source` and `data-cart-target`). Not when the photo is off screen.
+- **CART count:** a red round bubble (`cart-badge` token, white number) with the total quantity
+  hangs off the top right of "CART" (no layout change); "99+" above 99. It pops (scale 1.35, 300 ms)
+  when the number changes after the cart has loaded. The button's label reads "Cart, N items".
+- **Cart panel:** lines slide in while fading (from the right in the side panel, from below in
+  the bottom sheet), 40 ms apart. The subtotal counts to its new value over 400 ms, only when it
+  changes (`useCountUp`, `tabular-nums`).
+- **Home hero and "Union made" photos:** the photo zooms slowly between 100% and 110%, 10 s each way at a steady
+  speed, and keeps going back and forth while the page is open. The hero headline's two sentences
+  fade in and rise, 400 ms apart.
+- **Scroll reveal (Home):** the Signature Cakes header, the cards, the "Union made" text and both
+  Group Order blocks fade in and rise 28px as they enter the screen. On tablet and desktop the
+  four cards start 8% apart; on mobile the whole card row reveals as one (it scrolls sideways).
+  Done in CSS (`animation-timeline: view()`, classes `reveal`, `reveal-md`, `reveal-sm` in
+  `globals.css`). Browsers without it get `RevealFallback` (IntersectionObserver): only what is
+  below the fold is hidden, then shown on scroll. Without JS or with reduced motion nothing is ever
+  hidden.
+- **Parallax:** the "Union made is well made" photo is 20% taller than its section and drifts
+  ±6% while the section passes, on top of the slow zoom (CSS only; browsers without scroll-driven
+  animations show it without the drift).
+  The section uses `overflow-clip`: `overflow-hidden` would make it a scroll container and stop
+  the scroll-driven animations inside.
+- **Image lightbox:** opening grows the photo out of the page thumbnail into place (and the
+  buttons fade in); closing shrinks it back (only for the first photo, which is the thumbnail).
+  The photo is only scaled evenly and cropped to the thumbnail's shape, never stretched
+  (`lightboxMorph.ts`; to remove it, restore `ProductImageLightbox.tsx` and its styles and delete
+  that file).
 - **Page change:** only the page content fades in and rises 8px (180 ms), also when going back
   to a page already visited; the navbar and footer stay still. Not on the first page of a visit.
 
@@ -387,7 +425,7 @@ from `overlayClassName` on `SheetContent` (cart backdrop) and `DialogContent` (i
 |                     | sizes `cta-sm` `cta` `cta-lg`                                   | 40px / 12px text, 40px / 14px, 48px / 14px                                                                                                      |
 |                     | sizes `inline` `inline-sm`                                      | No height or padding, 12px / 14px text (for `text`)                                                                                             |
 |                     | sizes `icon-round` `field`                                      | 32px circle (for `quantity`); 48px tall, no side padding (for `field`)                                                                          |
-| `skeleton.tsx`      | default color `bg-skeleton` (was `bg-muted`)                    | Darker grey placeholders that show on the cream page                                                                                            |
+| `skeleton.tsx`      | default color `bg-skeleton` (was `bg-muted`), shimmer band      | Darker grey placeholders that show on the cream page                                                                                            |
 | `alert-dialog.tsx`  | variant `flat` on `AlertDialogContent` and `AlertDialogFooter`  | Square white popup, centered text, buttons side by side with no grey strip: API error popup (`ApiErrorDialog`)                                  |
 | `input.tsx`         | variant `underline`, `underline-lg`                             | No box, line under the text; 40px/14px (Login, Register), 48px/18px (Delivery phone)                                                            |
 | `label.tsx`         | variant `field`, `field-sm`                                     | Semibold uppercase grey label, 14px (Delivery) or 10px (Login, Register)                                                                        |

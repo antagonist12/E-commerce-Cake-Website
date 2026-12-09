@@ -27,7 +27,8 @@ export const styles = defineStyles({
   footer: "border-t border-foreground bg-background px-4 pt-6 pb-4",
   subtotalRow: "flex items-baseline justify-between px-3 pb-5",
   subtotalLabel: "text-sm text-foreground/70 uppercase",
-  subtotalValue: "font-display text-2xl text-price",
+  // tabular-nums: the digits keep their width while the number counts.
+  subtotalValue: "font-display text-2xl text-price tabular-nums",
   // Figma: full-width army green button, 48px tall (Button primary, cta-lg).
   button: "w-full",
 })

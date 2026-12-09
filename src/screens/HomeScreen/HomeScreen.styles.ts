@@ -10,7 +10,8 @@ export const styles = defineStyles({
   // ── Hero ──────────────────────────────────────────────────────────────────────────────
   hero: "relative h-[640px] w-full overflow-hidden",
   heroDesktop: "lg:h-[780px]",
-  heroImage: "object-cover",
+  // Slow zoom in and out, for as long as the page is open (10 s each way, steady speed).
+  heroImage: "object-cover motion-safe:animate-hero-zoom",
   // Centered 1440px stage, so the overlays line up with the design on wide screens.
   heroStage: "relative mx-auto h-full max-w-page",
   // Not in Figma: keeps the white headline readable over the light cake.
@@ -23,8 +24,16 @@ export const styles = defineStyles({
     "pointer-events-none absolute top-[513px] right-[72px] hidden h-[224px] w-[607px] rounded-full bg-black/90 blur-[150px] lg:block",
   heroHeadline:
     "absolute bottom-10 left-4 w-[300px] text-xl leading-7 font-bold text-primary-foreground uppercase",
+  // Each sentence fades in and rises a little, one after the other (delays set inline).
+  heroHeadlineLine:
+    "block motion-safe:animate-in motion-safe:duration-700 motion-safe:fill-mode-backwards motion-safe:fade-in motion-safe:slide-in-from-bottom-3",
   heroHeadlineDesktop:
     "lg:top-[556px] lg:right-[186px] lg:bottom-auto lg:left-auto lg:w-[413px] lg:text-3xl lg:leading-10",
+
+  // ── Scroll reveal (globals.css "Scroll reveal"): a class each, so one place names them ──────
+  reveal: "reveal",
+  revealFromMd: "reveal-md",
+  revealBelowMd: "reveal-sm",
 
   // ── Signature Cakes ───────────────────────────────────────────────────────────────────
   // The space above and below sits here, so it goes away with the section.
@@ -45,9 +54,14 @@ export const styles = defineStyles({
   cakesShopButtonMobileOnly: "flex lg:hidden",
 
   // ── Brand story ("Union made is well made") ───────────────────────────────────────────
-  story: "relative h-[480px] w-full overflow-hidden",
+  // overflow-clip, not hidden: hidden makes it a scroll container, and the scroll-driven
+  // reveal and parallax inside it would follow that (which never scrolls) instead of the page.
+  story: "relative h-[480px] w-full overflow-clip",
   storyDesktop: "lg:h-[660px]",
-  storyImage: "object-cover",
+  // 10% taller above and below, so the parallax drift never shows an edge.
+  storyImageFrame: "absolute inset-x-0 -top-[10%] h-[120%]",
+  // The same slow zoom as the hero photo; the parallax moves the frame around it.
+  storyImage: "object-cover motion-safe:animate-hero-zoom",
   storyStage: "relative mx-auto h-full max-w-page",
   storyContent: "absolute inset-x-4 bottom-6 flex flex-col gap-2 text-primary-foreground",
   storyContentDesktop: "lg:inset-x-auto lg:bottom-12 lg:left-10 lg:w-[628px]",

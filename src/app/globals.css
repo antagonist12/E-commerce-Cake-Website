@@ -37,6 +37,12 @@
     var(--raisin-black) 15%,
     transparent
   ); /* loading placeholders (not in Figma); grey enough to show on the cream paper */
+  --skeleton-shine: color-mix(
+    in oklab,
+    var(--white) 55%,
+    transparent
+  ); /* the light band that sweeps over a skeleton (not in Figma) */
+  --cart-badge: oklch(0.55 0.22 27); /* red count bubble on CART (not in Figma); white text */
 
   /* Semantic: footer (dark surface) */
   --footer: var(--raisin-black);
@@ -53,6 +59,35 @@
   --color-option-border: var(--option-border);
   --color-card-border: var(--card-border);
   --color-skeleton: var(--skeleton);
+  --color-skeleton-shine: var(--skeleton-shine);
+  --color-cart-badge: var(--cart-badge);
+  /* Cart count bubble: grows a little and settles when the number changes. */
+  --animate-pop: pop 300ms ease-out;
+  @keyframes pop {
+    40% {
+      scale: 1.35;
+    }
+  }
+  /* Home hero and "Union made" photos: a slow Ken Burns that never stops (in, out, in...); linear so it never seems to slow or pause. */
+  --animate-hero-zoom: hero-zoom 10s linear infinite alternate;
+  @keyframes hero-zoom {
+    from {
+      scale: 1;
+    }
+    to {
+      scale: 1.1;
+    }
+  }
+  /* Skeleton shimmer: moves the `translate` property, which Tailwind's translate utilities share. */
+  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+  @keyframes shimmer {
+    from {
+      translate: -100% 0;
+    }
+    to {
+      translate: 100% 0;
+    }
+  }
   --color-option-border-selected: var(--option-border-selected);
   --color-divider: var(--divider);
   --color-breadcrumb: var(--breadcrumb);
@@ -149,6 +184,7 @@
   --divider: color-mix(in oklab, var(--white) 30%, transparent);
   --card-border: color-mix(in oklab, var(--white) 15%, transparent);
   --skeleton: color-mix(in oklab, var(--white) 12%, transparent);
+  --skeleton-shine: color-mix(in oklab, var(--white) 10%, transparent);
   --footer-border: color-mix(in oklab, var(--white) 15%, transparent);
 
   --background: var(--raisin-black-deep);
@@ -177,6 +213,96 @@
   }
   .dark .border-primary {
     border-color: var(--army-green-light);
+  }
+}
+
+/*
+ * Scroll reveal (Home) and parallax. Motion only, no layout change, nothing scroll-listening:
+ *  - `.reveal`: fades in and rises as it enters the screen. `.reveal-md` / `.reveal-sm` do it only
+ *    from 768px up / below 768px (a horizontal card row can't use the page scroll there).
+ *  - `--reveal-index` (set inline) staggers cards by sliding their range along.
+ *  - Browsers with scroll-driven animations do it in CSS. Others get `RevealFallback`, which sets
+ *    `data-reveal` ("hidden" below the fold, then "shown"). Without JS nothing is ever hidden.
+ *  - `.parallax`: the photo inside drifts a little slower than the page (CSS only, no fallback).
+ */
+@keyframes reveal {
+  from {
+    opacity: 0;
+    translate: 0 28px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes parallax {
+  from {
+    translate: 0 -6%;
+  }
+  to {
+    translate: 0 6%;
+  }
+}
+
+.reveal,
+.reveal-md,
+.reveal-sm {
+  --reveal-on: 0;
+}
+.reveal {
+  --reveal-on: 1;
+}
+@media (min-width: 48rem) {
+  .reveal-md {
+    --reveal-on: 1;
+  }
+}
+@media (max-width: 47.999rem) {
+  .reveal-sm {
+    --reveal-on: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Fallback (set by RevealFallback): hidden until it scrolls into view. */
+  :is(.reveal, .reveal-md, .reveal-sm)[data-reveal="hidden"] {
+    opacity: 0;
+    translate: 0 28px;
+  }
+  :is(.reveal, .reveal-md, .reveal-sm)[data-reveal="shown"] {
+    transition:
+      opacity 600ms ease-out calc(var(--reveal-index, 0) * 80ms),
+      translate 600ms ease-out calc(var(--reveal-index, 0) * 80ms);
+  }
+
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry calc(5% + var(--reveal-index, 0) * 8%) entry
+        calc(45% + var(--reveal-index, 0) * 8%);
+    }
+    @media (min-width: 48rem) {
+      .reveal-md {
+        animation: reveal linear both;
+        animation-timeline: view();
+        animation-range: entry calc(5% + var(--reveal-index, 0) * 8%) entry
+          calc(45% + var(--reveal-index, 0) * 8%);
+      }
+    }
+    @media (max-width: 47.999rem) {
+      .reveal-sm {
+        animation: reveal linear both;
+        animation-timeline: view();
+        animation-range: entry 5% entry 45%;
+      }
+    }
+
+    .parallax {
+      animation: parallax linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
   }
 }
 
