@@ -2,6 +2,7 @@ import Link from "next/link"
 
 import { Loader2Icon, XIcon } from "lucide-react"
 
+import { ArrowSlide } from "@/components/ArrowSlide/ArrowSlide"
 import { Button } from "@/components/ui/button"
 import { SheetClose, SheetTitle } from "@/components/ui/sheet"
 import type { CartLine } from "@/lib/cart/cart.types"
@@ -151,7 +152,10 @@ function EmptyCart() {
       {/* Closes the panel as it goes to the Shop. */}
       <SheetClose asChild>
         <Button asChild variant="primary" size="cta" className={styles.emptyButton}>
-          <Link href="/shop">Shop now</Link>
+          <Link href="/shop">
+            Shop now
+            <ArrowSlide />
+          </Link>
         </Button>
       </SheetClose>
     </div>

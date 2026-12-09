@@ -139,7 +139,8 @@ export function ProductPurchaseForm({ product, children }: ProductPurchaseFormPr
 
       {children}
 
-      <div className={cn(styles.quantityBar, styles.quantityBarDesktop)}>
+      {/* data-sticky-bar: the back-to-top button moves above this bar. */}
+      <div data-sticky-bar className={cn(styles.quantityBar, styles.quantityBarDesktop)}>
         <div className={styles.quantity}>
           <span id={quantityLabelId} className={styles.quantityLabel}>
             Quantity

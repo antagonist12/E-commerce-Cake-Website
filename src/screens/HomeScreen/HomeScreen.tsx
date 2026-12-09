@@ -4,6 +4,7 @@ import Link from "next/link"
 import { connection } from "next/server"
 
 import { ApiErrorDialog } from "@/components/ApiErrorDialog/ApiErrorDialog"
+import { ArrowSlide } from "@/components/ArrowSlide/ArrowSlide"
 import { ProductCard, ProductCardSkeleton } from "@/components/ProductCard/ProductCard"
 import { RevealFallback } from "@/components/RevealFallback/RevealFallback"
 import { Button } from "@/components/ui/button"
@@ -152,7 +153,10 @@ function SignatureCakesFrame({ children }: SignatureCakesFrameProps) {
       <div className={cn(styles.cakesHeader, styles.reveal)}>
         <h2 className={cn(styles.cakesTitle, styles.cakesTitleDesktop)}>Our Signature Cakes</h2>
         <Button asChild variant="text" size="inline-sm" className={styles.cakesShopLinkDesktopOnly}>
-          <Link href="/shop">Shop now</Link>
+          <Link href="/shop">
+            Shop now
+            <ArrowSlide />
+          </Link>
         </Button>
       </div>
 
@@ -161,7 +165,10 @@ function SignatureCakesFrame({ children }: SignatureCakesFrameProps) {
       </ul>
 
       <Button asChild variant="primary" size="cta" className={styles.cakesShopButtonMobileOnly}>
-        <Link href="/shop">Shop now</Link>
+        <Link href="/shop">
+          Shop now
+          <ArrowSlide />
+        </Link>
       </Button>
     </section>
   )
