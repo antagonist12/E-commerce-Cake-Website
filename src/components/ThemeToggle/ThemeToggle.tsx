@@ -14,17 +14,17 @@ const ICON_ENTER =
 type ThemeToggleProps = {
   /** Size of the icon, from the navbar styles. */
   iconClassName?: string
+  /** Extra classes for the button itself (the navbar makes it a 40px target). */
+  buttonClassName?: string
 }
 
 /**
- * Light/dark switch in the navbar (not in Figma). Shows a sun in light mode and a moon in dark
- * mode; a click switches to the other one.
+ * Light/dark switch in the navbar (not in Figma): a sun in light mode, a moon in dark.
  *
- * The saved theme is only known in the browser, so the server can't know which icon to draw.
- * Until the page runs in the browser the button keeps its size but shows no icon, so the server
- * HTML and the first browser render match (no hydration mismatch) and the bar never jumps.
+ * The saved theme is only known in the browser, so until then the button keeps its size with no
+ * icon: server and first browser render match, and the bar never jumps.
  */
-export function ThemeToggle({ iconClassName }: ThemeToggleProps) {
+export function ThemeToggle({ iconClassName, buttonClassName }: ThemeToggleProps) {
   const { resolvedTheme, setTheme } = useTheme()
   const isInBrowser = useIsInBrowser()
 
@@ -33,7 +33,14 @@ export function ThemeToggle({ iconClassName }: ThemeToggleProps) {
 
   if (!isInBrowser) {
     return (
-      <Button variant="text" size="icon-xs" aria-hidden tabIndex={-1} disabled>
+      <Button
+        variant="text"
+        size="icon-xs"
+        aria-hidden
+        tabIndex={-1}
+        disabled
+        className={buttonClassName}
+      >
         <span className={cn("block", iconClassName)} />
       </Button>
     )
@@ -45,9 +52,10 @@ export function ThemeToggle({ iconClassName }: ThemeToggleProps) {
       size="icon-xs"
       aria-label={label}
       title={label}
+      className={buttonClassName}
       onClick={() => setTheme(isDark ? "light" : "dark")}
     >
-      {/* A different icon remounts, so it turns and fades in on every switch. */}
+      {/* A new icon remounts, so it turns and fades in on every switch. */}
       {isDark ? (
         <MoonIcon aria-hidden className={cn(ICON_ENTER, iconClassName)} />
       ) : (
@@ -57,15 +65,12 @@ export function ThemeToggle({ iconClassName }: ThemeToggleProps) {
   )
 }
 
-/** Nothing to subscribe to: whether we are in the browser never changes after the first render. */
+/** Nothing to subscribe to: being in the browser never changes. */
 function subscribe() {
   return () => {}
 }
 
-/**
- * False on the server and during hydration, true afterwards. `useSyncExternalStore` gives the
- * server value during hydration, so no effect + state is needed for this.
- */
+/** False on the server and during hydration, true afterwards (no effect + state needed). */
 function useIsInBrowser() {
   return useSyncExternalStore(
     subscribe,

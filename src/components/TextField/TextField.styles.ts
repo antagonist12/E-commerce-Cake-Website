@@ -1,16 +1,15 @@
 import { defineStyles } from "@/lib/utils/defineStyles"
 
 /*
- * Figma "Login/Register" and "Register". Same look on every screen size, so there are no "Desktop" keys.
- * Label is the shadcn Label variant "field-sm", the text box is Input variant "underline" and
- * the eye is Button variant "text".
+ * Figma "Login/Register" and "Register". Same on every size, so no "Desktop" keys.
+ * Label: Label "field-sm"; text box: Input "underline"; the eye: Button "text".
  */
 export const styles = defineStyles({
   root: "flex flex-col",
   inputWrapper: "relative",
   // Room on the right for the eye button.
-  inputWithButton: "pr-8",
-  eyeSlot: "absolute top-1/2 right-0 flex -translate-y-1/2",
+  inputWithButton: "pr-12",
+  eyeSlot: "absolute top-1/2 right-4 flex -translate-y-1/2",
   eyeButton: "text-foreground",
   eyeIcon: "size-4",
   hint: "mt-2 text-xs leading-5 text-foreground/80",

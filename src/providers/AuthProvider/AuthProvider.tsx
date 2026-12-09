@@ -3,6 +3,10 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react"
 import { useRouter } from "next/navigation"
 
+import { toast } from "sonner"
+
+import { setSplashReplay } from "@/components/SplashScreen/splashReplay"
+
 import {
   getCustomer,
   login as loginRequest,
@@ -10,6 +14,7 @@ import {
 } from "@/lib/api/auth/auth"
 import { ApiError } from "@/lib/api/client"
 import type { AuthSession, Customer, NewCustomer } from "@/lib/auth/auth.types"
+import { LOGGED_IN, REGISTERED } from "@/lib/messages"
 
 import {
   deleteTokenCookie,
@@ -63,13 +68,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
         }
       })
       .catch((error: unknown) => {
-        // Only a 401 drops the cookie; other errors keep it so the next visit can try again.
+        // Only a 401 drops the cookie; other errors keep it for the next visit.
         if (error instanceof ApiError && error.status === 401) deleteTokenCookie()
       })
       .finally(() => setIsLoading(false))
   }, [])
 
-  /** Counts only once the customer is loaded; otherwise the cookie goes again (no half login). */
+  /** Counts only once the customer is loaded; otherwise the cookie goes again. */
   async function startSession(session: AuthSession) {
     writeTokenCookie(session.accessToken, session.expiresAt)
 
@@ -94,8 +99,16 @@ export function AuthProvider({ children }: AuthProviderProps) {
     isLoggedIn: customer !== null,
     isLoading,
     accessToken,
-    login: async (email, password) => startSession(await loginRequest(email, password)),
-    register: async (newCustomer) => startSession(await registerRequest(newCustomer)),
+    // The toast is here, not in `startSession`, so only a real login or sign-up shows it (the
+    // toaster is in the layout, so it stays over the move to Home).
+    login: async (email, password) => {
+      await startSession(await loginRequest(email, password))
+      toast(LOGGED_IN)
+    },
+    register: async (newCustomer) => {
+      await startSession(await registerRequest(newCustomer))
+      toast(REGISTERED)
+    },
     logout: () => {
       deleteTokenCookie()
       setAccessToken(null)
@@ -118,6 +131,9 @@ export function useLeaveWhenLoggedIn() {
   const router = useRouter()
 
   useEffect(() => {
-    if (isLoggedIn) router.replace(getRedirectTarget(window.location.search))
+    if (!isLoggedIn) return
+    // Leaving Login or Register logged in: no opening screen (see the Navbar).
+    setSplashReplay(false)
+    router.replace(getRedirectTarget(window.location.search))
   }, [isLoggedIn, router])
 }

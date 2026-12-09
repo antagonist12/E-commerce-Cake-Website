@@ -1,6 +1,8 @@
 import Link from "next/link"
 
-import { COPYRIGHT_TEXT, FOOTER_COLUMNS } from "@/config/site"
+import { cacheLife } from "next/cache"
+
+import { FOOTER_COLUMNS, getCopyrightText } from "@/config/site"
 import { cn } from "@/lib/utils"
 
 import { styles } from "./Footer.styles"
@@ -29,8 +31,20 @@ export function Footer() {
       </div>
 
       <div className={styles.bottomBar}>
-        <p className={cn(styles.copyright, styles.copyrightDesktop)}>{COPYRIGHT_TEXT}</p>
+        <p className={cn(styles.copyright, styles.copyrightDesktop)}>
+          <CopyrightText />
+        </p>
       </div>
     </footer>
   )
+}
+
+/**
+ * The copyright line with the current year. The time is read inside `use cache` (allowed by
+ * Cache Components): prerendered, renewed daily, so no browser clock and no hydration mismatch.
+ */
+async function CopyrightText() {
+  "use cache"
+  cacheLife("days")
+  return getCopyrightText(new Date().getFullYear())
 }

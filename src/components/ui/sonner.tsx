@@ -10,19 +10,10 @@ import {
 import { useTheme } from "next-themes"
 import { Toaster as Sonner, type ToasterProps } from "sonner"
 
-// Union Bakery change (not from shadcn): the theme follows the site's light/dark switch
-// (`next-themes`, light by default). The colors come from --background / --foreground, so the
-// toast turns dark with the page. The colors, square
-// corners, no shadow and the button look follow the design: white box with a dark 1px line,
-// Montserrat, and an army green action button like the site's primary button. The toast sits at
-// the top, just under the navbar (64px mobile, 72px desktop, plus 16px). See docs/DESIGN.md
-// "Changes to shadcn components".
+// Union Bakery change: follows the light/dark switch; rounded (16px), borderless, soft shadow,
+// Montserrat, army green action button, under the navbar. See DESIGN.md "Changes to shadcn components".
 
-/**
- * How long every toast stays, in ms (Sonner's own default is 4000). Sonner pauses this timer
- * while the pointer is over a toast (so the visitor can read it or press VIEW CART) and while the
- * browser tab is hidden; it carries on from where it stopped afterwards.
- */
+/** How long a toast stays (ms). Sonner pauses it on hover or a hidden tab. */
 const TOAST_DURATION = 3000
 
 const Toaster = ({ ...props }: ToasterProps) => {
@@ -47,14 +38,14 @@ const Toaster = ({ ...props }: ToasterProps) => {
         {
           "--normal-bg": "var(--background)",
           "--normal-text": "var(--foreground)",
-          "--normal-border": "var(--foreground)",
-          "--border-radius": "0px",
+          "--normal-border": "transparent",
+          "--border-radius": "16px",
         } as React.CSSProperties
       }
       toastOptions={{
         classNames: {
-          // `!`: Sonner's own styles are more specific, so these win only when marked important.
-          toast: "cn-toast font-sans text-sm! font-medium shadow-none!",
+          // `!`: Sonner's own styles are more specific, so these need to be important.
+          toast: "cn-toast font-sans text-sm! font-medium shadow-card-hover!",
           actionButton:
             "h-8! rounded-xl! bg-primary! px-4! text-xs! font-bold! text-primary-foreground! uppercase hover:bg-primary/90!",
         },
