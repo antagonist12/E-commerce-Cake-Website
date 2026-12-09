@@ -16,7 +16,8 @@ import { toast } from "sonner"
 import { updateCartBuyerIdentity } from "@/lib/api/cart/cart"
 import { checkout } from "@/lib/api/checkout/checkout"
 import { ApiError } from "@/lib/api/client"
-import { getApiErrorDetails, LOGGED_OUT, SOMETHING_WRONG } from "@/lib/api/errors"
+import { getApiErrorDetails } from "@/lib/api/errors"
+import { CHECKOUT_SUCCESS, LOGGED_OUT, LOGIN_TO_CHECKOUT, SOMETHING_WRONG } from "@/lib/messages"
 import {
   isDeliveryComplete,
   parseApiDeliveryDate,
@@ -31,9 +32,6 @@ import { isCartOf } from "@/providers/CartProvider/CartProvider.account"
 import { useDelivery } from "@/providers/DeliveryProvider/DeliveryProvider"
 
 import { getLoginUrl, savePendingCheckout, takePendingCheckout } from "./CheckoutProvider.utils"
-
-/** The API docs' text, used when the API sends no message. */
-const SUCCESS_FALLBACK = "Checkout has successfully!"
 
 /** Delivery fields a code 3 error can name; shown under that field. */
 export type CheckoutField = "deliveryDate" | "deliveryTime" | "phone"
@@ -64,8 +62,8 @@ type CheckoutProviderProps = {
 }
 
 /**
- * Checkout for the whole site. A provider, not cart panel code, because "carry on after login"
- * must run on any page, before the panel opens. Flow: ARCHITECTURE.md "Checkout".
+ * Checkout for the whole site. A provider (not cart panel code) because "carry on after login"
+ * must run on any page. Flow: ARCHITECTURE.md "Checkout".
  */
 export function CheckoutProvider({ children }: CheckoutProviderProps) {
   const { customer, isLoggedIn, isLoading: isAuthLoading, accessToken, logout } = useAuth()
@@ -97,7 +95,8 @@ export function CheckoutProvider({ children }: CheckoutProviderProps) {
     }
   }
 
-  function continueAfterLogin(details: DeliveryDetails) {
+  /** `isLoggedOut`: the logged out toast is up already, so the login hint is left out. */
+  function continueAfterLogin(details: DeliveryDetails, isLoggedOut = false) {
     if (details.date && details.timeSlotId) {
       savePendingCheckout({
         deliveryDate: toApiDeliveryDate(details.date),
@@ -106,6 +105,7 @@ export function CheckoutProvider({ children }: CheckoutProviderProps) {
       })
     }
     closeCart()
+    if (!isLoggedOut) toast(LOGIN_TO_CHECKOUT)
     router.push(getLoginUrl())
   }
 
@@ -137,7 +137,7 @@ export function CheckoutProvider({ children }: CheckoutProviderProps) {
         accessToken
       )
 
-      toast(message || SUCCESS_FALLBACK)
+      toast(message || CHECKOUT_SUCCESS)
       closeCart()
       clearCart()
       delivery.reset()
@@ -154,7 +154,7 @@ export function CheckoutProvider({ children }: CheckoutProviderProps) {
     if (error instanceof ApiError && (error.status === 401 || error.code === 6)) {
       toast(LOGGED_OUT)
       logout()
-      continueAfterLogin(details)
+      continueAfterLogin(details, true)
       return
     }
 
@@ -173,8 +173,8 @@ export function CheckoutProvider({ children }: CheckoutProviderProps) {
     setPopupMessage(errorDetails.display === "popup" ? errorDetails.message : SOMETHING_WRONG)
   }
 
-  // After login, carry on with a waiting checkout once the cart has synced. May start on /login:
-  // fine, the panel stays open across the redirect. (`usePathname()` here would stop prebuilding.)
+  // After login, carry on with a waiting checkout once the cart has synced. May start on /login
+  // (the panel stays open). `usePathname()` here would stop prebuilding.
   const canContinue = isLoggedIn && !isAuthLoading && !isCartPending
 
   const continuePendingCheckout = useEffectEvent(() => {

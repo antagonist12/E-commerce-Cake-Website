@@ -1,3 +1,11 @@
+import {
+  EMAIL_TAKEN,
+  LOGGED_OUT,
+  SOMETHING_WRONG,
+  TOO_MANY_REQUESTS,
+  WRONG_LOGIN,
+} from "@/lib/messages"
+
 import { ApiError } from "./client"
 
 /** "inline": the visitor can fix it in the form; "popup": they can't (server, 429, network). */
@@ -10,19 +18,8 @@ export type ApiErrorDetails = {
   display: ApiErrorDisplay
 }
 
-/** Code 0 / 500, no network and anything unknown. */
-export const SOMETHING_WRONG = "Something went wrong. Please try again."
-/** Code 2 / 429: over the API's rate limit. */
-export const TOO_MANY_REQUESTS = "Too many requests. Please try again in a moment."
-/** Code 4. */
-export const EMAIL_TAKEN = "E-mail already taken"
-/** Code 5. */
-export const WRONG_LOGIN = "Invalid E-mail or Password"
-/** Code 6 / 401: the token is missing or no longer accepted. */
-export const LOGGED_OUT = "Your session has expired. Please log in again."
-
 /**
- * The one source of error texts: API error code (or HTTP status) → what the visitor sees.
+ * Turns an API error (code or HTTP status) into what the visitor sees and how to show it. The texts are in `lib/messages.ts`.
  *
  * @example getApiErrorDetails(new ApiError(400, "E-mail already taken", 4))
  * // { message: "E-mail already taken", fieldErrors: { email: "..." }, display: "inline" }
