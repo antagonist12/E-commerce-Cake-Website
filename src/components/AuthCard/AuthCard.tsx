@@ -10,10 +10,7 @@ type AuthCardProps = {
   children: ReactNode
 }
 
-/**
- * White box with a title and a short line under it, used for the account boxes on Login
- * ("Returning customers", "New customers") and Register ("New customers").
- */
+/** White box with a title and a short line, for the account boxes on Login and Register. */
 export function AuthCard({ title, description, children }: AuthCardProps) {
   return (
     <section className={cn(styles.root, styles.rootDesktop)}>

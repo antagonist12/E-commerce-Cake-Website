@@ -26,9 +26,8 @@ export function saveCartId(cartId: string | null) {
 }
 
 /*
- * Cart per customer, in this browser only (the API can't look up a customer's cart):
- * "cartId" = active cart, "cartOwner" = its customer id, "cartId:<customerId>" = put aside at
- * logout.
+ * Cart per customer, in this browser only (the API can't look one up): "cartId" = active cart,
+ * "cartOwner" = its customer id, "cartId:<customerId>" = put aside at logout.
  */
 
 const CART_OWNER_STORAGE_KEY = "cartOwner"

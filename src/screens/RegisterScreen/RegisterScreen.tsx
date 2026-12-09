@@ -6,9 +6,9 @@ import { RegisterForm } from "./RegisterForm"
 import { styles } from "./RegisterScreen.styles"
 
 /**
- * Figma "Register". Opened from REGISTER on the Login page.
- * One box: email, password (with its rules), first and last name, the promotions tick box,
- * REGISTER and the terms line. Under it, a link back to Login (not in Figma).
+ * Figma "Register", opened from REGISTER on Login. One box: email, password (with its rules),
+ * first and last name, the promotions tick box, REGISTER and the terms line, plus a link back
+ * to Login (not in Figma).
  */
 export function RegisterScreen() {
   return (

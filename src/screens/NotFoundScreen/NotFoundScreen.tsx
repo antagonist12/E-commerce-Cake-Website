@@ -14,10 +14,9 @@ type NotFoundScreenProps = {
 }
 
 /**
- * A "not found" page: a title, a short message and one button. Used for unknown URLs
- * (`app/not-found.tsx`) and unknown products (`app/products/[handle]/not-found.tsx`). Not in
- * Figma; the title and button use the same styles as the Shop title and the site's primary
- * buttons, and every color comes from the theme tokens, so it works in light and dark.
+ * A "not found" page: a title, a short message and one button, for unknown URLs and products
+ * (`app/not-found.tsx`, `app/products/[handle]/not-found.tsx`). Not in Figma; it uses the Shop
+ * title and primary button styles and theme tokens only, so it works in light and dark.
  */
 export function NotFoundScreen({ title, message, linkHref, linkLabel }: NotFoundScreenProps) {
   return (

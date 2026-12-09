@@ -7,8 +7,8 @@ export const metadata: Metadata = {
 }
 
 /**
- * The 404 page for any URL the site does not have (e.g. /cakes). Rendered inside the root layout,
- * so the navbar and footer stay.
+ * The 404 page for any URL the site does not have (e.g. /cakes). Inside the root layout, so the
+ * navbar and footer stay.
  */
 export default function NotFound() {
   return (

@@ -19,9 +19,9 @@ type NoteFieldProps = {
 }
 
 /**
- * A tickable extra (cake wording, greeting card), used on Product Detail and in Edit Cart.
- * Ticking it shows a text box with a character counter. Typing past the limit is allowed on
- * purpose: the counter and border turn red and an error shows, so the user sees what to shorten.
+ * A tickable extra (cake wording, greeting card) on Product Detail and Edit Cart. Ticking shows a
+ * text box with a counter. Typing past the limit is allowed on purpose: the counter and border
+ * turn red with an error, so the user sees what to shorten.
  */
 export function NoteField({ label, maxLength, value, onChange }: NoteFieldProps) {
   const id = useId()

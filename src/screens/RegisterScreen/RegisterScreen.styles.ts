@@ -4,7 +4,7 @@ import { defineStyles } from "@/lib/utils/defineStyles"
 
 /*
  * Figma "Register": desktop 1440, mobile 360.
- * Keys without a suffix are mobile (base); "Desktop" keys hold the `lg:` overrides.
+ * No suffix = mobile; "Desktop" keys hold the `lg:` overrides.
  */
 export const styles = defineStyles({
   // Same column as Login.
@@ -14,8 +14,8 @@ export const styles = defineStyles({
   form: "flex flex-col gap-4",
   // Not in Figma: the API's message just above REGISTER, same red as the field errors.
   formError: "text-xs text-destructive",
-  // Password checklist (not in Figma, chosen for UX): one line per rule with a small icon in
-  // front, no bullets. Grey until something is typed, then green (met) or red (not met).
+  // Password checklist (not in Figma): one line per rule with a small icon. Grey until typed,
+  // then green (met) or red (not met).
   passwordRules: "flex list-none flex-col gap-0.5",
   passwordRule: cva("flex items-center gap-1", {
     variants: {

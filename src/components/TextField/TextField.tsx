@@ -28,9 +28,8 @@ type TextFieldProps = {
 }
 
 /**
- * A labelled text box with a line under it (Figma "Login/Register" and "Register").
- * A password field gets an eye button to show or hide what was typed.
- * The error looks like the note error on the product page (red text, red line).
+ * A labelled text box with a line under it (Figma "Login/Register" and "Register"). A password
+ * field gets an eye button. The error looks like the product page note error (red text and line).
  */
 export function TextField({
   label,

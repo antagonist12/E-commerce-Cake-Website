@@ -1,9 +1,8 @@
 import { defineStyles } from "@/lib/utils/defineStyles"
 
 /*
- * Not in Figma: a small centered message box for when the API fails. The box itself is the
- * shadcn AlertDialog with variant "flat" (square, white). Buttons are the site's buttons:
- * TRY AGAIN primary, CLOSE text.
+ * Not in Figma: a small centered message box for when the API fails. The shadcn AlertDialog
+ * with variant "flat"; TRY AGAIN is primary, CLOSE is text.
  */
 export const styles = defineStyles({
   // No visible title in the design; the title is still read by screen readers.

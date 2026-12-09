@@ -11,10 +11,10 @@ type ThemeProviderProps = {
 /**
  * Light / dark mode for the whole site, with `next-themes`:
  * - the class "dark" on <html> switches the colors (`.dark` in `app/globals.css`);
- * - the choice is saved in localStorage ("theme") and set by a small script before the page is
- *   drawn, so a dark visitor never sees a white flash;
- * - light by default, system setting ignored (product decision): the navbar switch decides;
- * - no color transitions while switching, so everything changes at once.
+ * - the choice is saved in localStorage ("theme") and set by a small script before the first
+ *   paint, so a dark visitor never sees a white flash;
+ * - light by default, system setting ignored (product decision);
+ * - no color transitions while switching.
  */
 export function ThemeProvider({ children }: ThemeProviderProps) {
   return (

@@ -4,7 +4,7 @@ import { defineStyles } from "@/lib/utils/defineStyles"
 
 /*
  * Figma: "Add Cake Wording" / "Add Greeting Card" rows on Product Detail and Edit Cart.
- * Keys without a suffix are mobile (base). Keys ending in "Desktop" hold the `lg:` overrides.
+ * No suffix = mobile; "Desktop" keys hold the `lg:` overrides.
  */
 export const styles = defineStyles({
   root: "py-4",
@@ -18,9 +18,8 @@ export const styles = defineStyles({
   // The tick box is Checkbox variant "square", size "lg" (24px, dark border, filled when checked).
   // Figma "Edit Cart": white box with a dark 1px border under the ticked option.
   textareaWrapper: "relative mt-3",
-  // The text box is Textarea variant "note" (room at the bottom for the counter, red border
-  // over the limit).
-  // Not in Figma (chosen for UX): "12/50" in the bottom-right corner of the text box.
+  // The text box is Textarea "note" (room for the counter, red over the limit).
+  // Not in Figma: the "12/50" counter in its bottom-right corner.
   counter: cva("pointer-events-none absolute right-3 bottom-2 text-xs tabular-nums", {
     variants: {
       overLimit: {

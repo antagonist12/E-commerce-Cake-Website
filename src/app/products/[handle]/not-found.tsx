@@ -1,9 +1,6 @@
 import { NotFoundScreen } from "@/screens/NotFoundScreen/NotFoundScreen"
 
-/**
- * Shown when `notFound()` is called for /products/[handle], i.e. the API has no product with
- * that handle.
- */
+/** Shown when `notFound()` is called for /products/[handle] (the API has no such product). */
 export default function ProductNotFound() {
   return (
     <NotFoundScreen

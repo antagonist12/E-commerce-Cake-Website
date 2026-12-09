@@ -1,6 +1,6 @@
 /*
  * Demo labels: the API sends no bestseller/seasonal or "only in Surabaya" yet. Remove this file
- * and its calls once it does. Keyed by handle, so a product looks the same on every page.
+ * and its calls once it does. Keyed by handle, so a product looks the same everywhere.
  */
 
 const DEMO_BADGES: Readonly<Record<string, string>> = {
