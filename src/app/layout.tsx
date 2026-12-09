@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { EB_Garamond, Montserrat, Rozha_One } from "next/font/google"
 
+import { BackToTop } from "@/components/BackToTop/BackToTop"
 import { CartDrawer } from "@/components/CartDrawer/CartDrawer"
 import { Footer } from "@/components/Footer/Footer"
 import { Navbar } from "@/components/Navbar/Navbar"
@@ -67,6 +68,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                     {children}
                   </main>
                   <Footer />
+                  <BackToTop />
                   <CartDrawer />
                 </CheckoutProvider>
               </DeliveryProvider>

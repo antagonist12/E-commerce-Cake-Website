@@ -449,6 +449,14 @@ Subtle and fast; all of them are off when the visitor prefers reduced motion (`m
   cards: Price: High to low (the default), Price: Low to high, Name: A to Z, Name: Z to A; the
   picked row is dark red. Done in the browser on the loaded list (equal prices go A to Z); the
   cards fade in again after a change. The loading skeleton shows a grey block of the same size.
+- **SHOP NOW arrow:** the SHOP NOW buttons (Home section links and the empty cart) have a small
+  arrow after the text that slides 4px right on hover or keyboard focus (`ArrowSlide`); no slide
+  with reduced motion.
+- **Back to top:** a 48px round army green button at the bottom right (16px from the edge, 24px
+  from 1024px), shown after scrolling 600px (fades in and rises 12px). Click scrolls to the top
+  smoothly (at once with reduced motion). Under the cart panel and dialogs. On the product page it
+  sits 112px (128px desktop) above the bottom so it stays above the sticky Add to Cart bar
+  (`data-sticky-bar`).
 - **Image lightbox:** opening grows the photo out of the page thumbnail into place (and the
   buttons fade in); closing shrinks it back (only for the first photo, which is the thumbnail).
   The photo is only scaled evenly and cropped to the thumbnail's shape, never stretched
