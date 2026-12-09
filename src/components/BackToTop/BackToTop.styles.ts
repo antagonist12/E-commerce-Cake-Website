@@ -8,6 +8,6 @@ export const styles = defineStyles({
   shown: "translate-y-0 opacity-100",
   // On a product page the Add to Cart bar sticks to the bottom, so the button sits above it.
   lowPosition: "bottom-4 lg:bottom-6",
-  highPosition: "bottom-28 lg:bottom-32",
+  highPosition: "bottom-24 lg:bottom-32",
   icon: "size-5",
 })
