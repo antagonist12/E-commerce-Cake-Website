@@ -42,14 +42,19 @@ type ProductImageLightboxProps = {
 }
 
 /**
- * The product photo as a button that opens every product image full screen. Arrows are always
- * there (disabled at the ends or with one image); ← → keys work too. Opening grows the photo out
+ * The product photo as a button that opens every product image full screen, with a row of
+ * thumbnails under it when there is more than one image. Arrows are always there in the
+ * lightbox (disabled at the ends or with one image); ← → keys work too. Opening grows the photo out
  * of the page photo and closing shrinks it back (lightboxMorph.ts).
  */
 export function ProductImageLightbox({ images, productName, sizes }: ProductImageLightboxProps) {
   const [isOpen, setIsOpen] = useState(false)
   const [index, setIndex] = useState(0)
-  const cover = images[0]
+  // The photo shown on the page: picked with the thumbnails (and the last one looked at in the lightbox).
+  const [activeIndex, setActiveIndex] = useState(0)
+  // Counts picks of another photo: the page photo is keyed by it, so it fades in on a change only.
+  const [swapCount, setSwapCount] = useState(0)
+  const cover = images[activeIndex]
   const count = images.length
   const canGoBack = index > 0
   const canGoForward = index < count - 1
@@ -63,15 +68,22 @@ export function ProductImageLightbox({ images, productName, sizes }: ProductImag
     setIndex(Math.min(Math.max(next, 0), count - 1))
   }
 
+  function pickImage(next: number) {
+    if (next === activeIndex) return
+    setActiveIndex(next)
+    setSwapCount((count) => count + 1)
+  }
+
   /**
-   * Back into the page photo first, then close. Another image than the first one has no page
-   * photo to go back to, so the lightbox just fades.
+   * Back into the page photo first, then close. If another image was opened meanwhile, the page
+   * shows that one and the lightbox just fades.
    */
   async function requestClose() {
     const frame = frameRef.current
     const trigger = triggerRef.current
     if (isClosing.current) return
-    if (frame && trigger && index === 0 && !prefersReducedMotion()) {
+    if (index !== activeIndex) pickImage(index)
+    if (frame && trigger && index === activeIndex && !prefersReducedMotion()) {
       isClosing.current = true
       await morphOut(frame, trigger.getBoundingClientRect())
       isClosing.current = false
@@ -85,95 +97,118 @@ export function ProductImageLightbox({ images, productName, sizes }: ProductImag
   }
 
   return (
-    <Dialog
-      open={isOpen}
-      onOpenChange={(open) => {
-        if (open) {
-          const trigger = triggerRef.current
-          enterFrom.current =
-            trigger && !prefersReducedMotion() ? trigger.getBoundingClientRect() : null
-          setIndex(0)
-          setIsOpen(true)
-        } else {
-          void requestClose()
-        }
-      }}
-    >
-      <DialogTrigger asChild>
-        <button
-          ref={triggerRef}
-          type="button"
-          aria-label="View full image"
-          className={styles.trigger}
-        >
-          <Image
-            src={cover.url}
-            alt={cover.altText}
-            fill
-            priority
-            sizes={sizes}
-            className={styles.triggerImage}
-          />
-        </button>
-      </DialogTrigger>
-
-      <DialogContent
-        showCloseButton={false}
-        overlayClassName={styles.overlay}
-        className={styles.content}
-        onKeyDown={handleKeyDown}
+    <div className={styles.gallery}>
+      <Dialog
+        open={isOpen}
+        onOpenChange={(open) => {
+          if (open) {
+            const trigger = triggerRef.current
+            enterFrom.current =
+              trigger && !prefersReducedMotion() ? trigger.getBoundingClientRect() : null
+            setIndex(activeIndex)
+            setIsOpen(true)
+          } else {
+            void requestClose()
+          }
+        }}
       >
-        <DialogTitle className="sr-only">{productName}</DialogTitle>
-        <DialogDescription className="sr-only">
-          Click or double-tap the image to zoom. Use the arrow keys to see the other images.
-        </DialogDescription>
-
-        <DialogClose asChild>
-          <Button variant="ghost" size="icon-lg" aria-label="Close" className={styles.close}>
-            <XIcon className={styles.closeIcon} />
-          </Button>
-        </DialogClose>
-
-        {/* A new image starts unzoomed (the key remounts it). */}
-        <ZoomableImage
-          key={index}
-          image={images[index]}
-          frameRef={frameRef}
-          takeEnterFrom={() => {
-            const from = enterFrom.current
-            enterFrom.current = null
-            return from
-          }}
-          onClose={() => void requestClose()}
-        />
-
-        <div className={styles.bottomBar}>
-          <Button
-            variant="ghost"
-            size="icon-lg"
-            aria-label="Previous image"
-            disabled={!canGoBack}
-            onClick={() => showImage(index - 1)}
-            className={styles.arrow}
-          >
-            <ChevronLeftIcon className={styles.arrowIcon} />
-          </Button>
-          <p aria-live="polite" className={styles.counter}>
-            {index + 1} / {count}
-          </p>
-          <Button
-            variant="ghost"
-            size="icon-lg"
-            aria-label="Next image"
-            disabled={!canGoForward}
-            onClick={() => showImage(index + 1)}
-            className={styles.arrow}
-          >
-            <ChevronRightIcon className={styles.arrowIcon} />
-          </Button>
+        <div data-fly-source className={styles.mainFrame}>
+          <DialogTrigger asChild>
+            <button
+              ref={triggerRef}
+              type="button"
+              aria-label="View full image"
+              className={styles.trigger}
+            >
+              <Image
+                key={swapCount}
+                src={cover.url}
+                alt={cover.altText}
+                fill
+                priority
+                sizes={sizes}
+                className={cn(styles.triggerImage, swapCount > 0 && styles.triggerImageSwap)}
+              />
+            </button>
+          </DialogTrigger>
         </div>
-      </DialogContent>
-    </Dialog>
+
+        <DialogContent
+          showCloseButton={false}
+          overlayClassName={styles.overlay}
+          className={styles.content}
+          onKeyDown={handleKeyDown}
+        >
+          <DialogTitle className="sr-only">{productName}</DialogTitle>
+          <DialogDescription className="sr-only">
+            Click or double-tap the image to zoom. Use the arrow keys to see the other images.
+          </DialogDescription>
+
+          <DialogClose asChild>
+            <Button variant="ghost" size="icon-lg" aria-label="Close" className={styles.close}>
+              <XIcon className={styles.closeIcon} />
+            </Button>
+          </DialogClose>
+
+          {/* A new image starts unzoomed (the key remounts it). */}
+          <ZoomableImage
+            key={index}
+            image={images[index]}
+            frameRef={frameRef}
+            takeEnterFrom={() => {
+              const from = enterFrom.current
+              enterFrom.current = null
+              return from
+            }}
+            onClose={() => void requestClose()}
+          />
+
+          <div className={styles.bottomBar}>
+            <Button
+              variant="ghost"
+              size="icon-lg"
+              aria-label="Previous image"
+              disabled={!canGoBack}
+              onClick={() => showImage(index - 1)}
+              className={styles.arrow}
+            >
+              <ChevronLeftIcon className={styles.arrowIcon} />
+            </Button>
+            <p aria-live="polite" className={styles.counter}>
+              {index + 1} / {count}
+            </p>
+            <Button
+              variant="ghost"
+              size="icon-lg"
+              aria-label="Next image"
+              disabled={!canGoForward}
+              onClick={() => showImage(index + 1)}
+              className={styles.arrow}
+            >
+              <ChevronRightIcon className={styles.arrowIcon} />
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {count > 1 && (
+        <ul className={styles.thumbs} aria-label={`${productName} photo list`}>
+          {images.map((image, imageIndex) => (
+            <li key={image.id ?? image.url} className={styles.thumbItem}>
+              <button
+                type="button"
+                aria-label={`Show photo ${imageIndex + 1} of ${count}`}
+                aria-pressed={imageIndex === activeIndex}
+                onClick={() => pickImage(imageIndex)}
+                className={styles.thumb}
+              >
+                <Image src={image.url} alt="" fill sizes="80px" className={styles.thumbImage} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   )
 }
 

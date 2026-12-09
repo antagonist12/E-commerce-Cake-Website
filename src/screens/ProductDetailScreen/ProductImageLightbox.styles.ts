@@ -2,10 +2,24 @@ import { defineStyles } from "@/lib/utils/defineStyles"
 
 /* Product image lightbox (not in Figma), see DESIGN.md "Product detail". */
 export const styles = defineStyles({
+  // The photo column: the square photo, then the thumbnails (only with more than one image).
+  // self-start: keeps the photo square instead of stretching to the info column's height. The top
+  // space is the same as the info column's, so the photo lines up with its first item.
+  gallery: "flex w-full flex-col gap-3 self-start lg:mt-16",
+  mainFrame: "relative aspect-square w-full",
+  // One row; a long list scrolls sideways.
+  thumbs: "flex [scrollbar-width:none] gap-2 overflow-x-auto px-px pb-1",
+  thumbItem: "shrink-0",
+  thumb:
+    "relative block size-16 cursor-pointer overflow-hidden outline-2 -outline-offset-2 outline-transparent transition-[opacity,outline-color] duration-200 not-aria-pressed:opacity-60 not-aria-pressed:hover:opacity-100 focus-visible:outline-ring aria-pressed:outline-option-border-selected lg:size-20",
+  thumbImage: "object-cover",
+
   // The page photo is the button; zoom-in cursor is the only hint.
   trigger:
     "absolute inset-0 cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
   triggerImage: "object-cover",
+  // A swapped photo fades in (not the first one on page load).
+  triggerImageSwap: "motion-safe:animate-in motion-safe:duration-300 motion-safe:fade-in",
 
   overlay:
     "bg-black/90 supports-backdrop-filter:backdrop-blur-none motion-safe:duration-300 motion-reduce:animate-none",

@@ -16,19 +16,20 @@ export const styles = defineStyles({
   heroStage: "relative mx-auto h-full max-w-page",
   // Not in Figma: keeps the white headline readable over the light cake.
   heroShadeBottom:
-    "pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-black/60 to-transparent",
+    "pointer-events-none absolute inset-x-0 bottom-0 h-3/5 bg-linear-to-t from-black/70 via-black/35 to-transparent",
+  // Not in Figma: the white logo and CART sit on a light part of the photo on small screens.
+  heroShadeTopMobile:
+    "pointer-events-none absolute inset-x-0 top-0 h-32 bg-linear-to-b from-black/50 to-transparent lg:hidden",
   // Figma "Ellipse 69/70" (desktop). Figma blur 300 ≈ CSS blur(150px); anchored to the right.
   heroShadeTopDesktop:
     "pointer-events-none absolute -top-[67px] -left-[122px] hidden h-[139px] w-[1716px] rounded-full bg-black/90 blur-[150px] lg:block",
-  heroShadeHeadlineDesktop:
-    "pointer-events-none absolute top-[513px] right-[72px] hidden h-[224px] w-[607px] rounded-full bg-black/90 blur-[150px] lg:block",
   heroHeadline:
-    "absolute bottom-10 left-4 w-[300px] text-xl leading-7 font-bold text-primary-foreground uppercase",
+    "absolute bottom-10 left-4 w-[calc(100%-2rem)] font-display text-[32px] leading-[1.1] font-normal text-primary-foreground [text-shadow:0_1px_14px_rgb(0_0_0/0.4)]",
   // Each sentence fades in and rises a little, one after the other (delays set inline).
   heroHeadlineLine:
-    "block motion-safe:animate-in motion-safe:duration-700 motion-safe:fill-mode-backwards motion-safe:fade-in motion-safe:slide-in-from-bottom-3",
+    "block motion-safe:animate-in motion-safe:duration-700 motion-safe:fill-mode-backwards motion-safe:fade-in motion-safe:slide-in-from-bottom-3 md:whitespace-nowrap",
   heroHeadlineDesktop:
-    "lg:top-[556px] lg:right-[186px] lg:bottom-auto lg:left-auto lg:w-[413px] lg:text-3xl lg:leading-10",
+    "md:bottom-12 md:left-10 md:w-auto md:text-[clamp(2rem,4.4vw,3.5rem)] lg:bottom-16",
 
   // ── Scroll reveal (globals.css "Scroll reveal"): a class each, so one place names them ──────
   reveal: "reveal",
@@ -40,12 +41,13 @@ export const styles = defineStyles({
   cakes: "mx-auto my-10 flex w-full max-w-page flex-col gap-6 px-4",
   cakesDesktop: "lg:my-20 lg:px-10",
   cakesHeader: "flex items-center justify-between",
-  cakesTitle: "text-[22px] leading-7 font-bold uppercase",
-  cakesTitleDesktop: "lg:text-3xl lg:leading-10",
+  cakesTitle: "font-display text-[28px] leading-[1.15] font-normal",
+  cakesTitleDesktop: "lg:text-4xl lg:leading-[1.15]",
   cakesShopLinkDesktopOnly: "hidden text-primary lg:inline-flex",
   // Mobile: cards scroll sideways and the next card peeks in. Tablet (md): 2×2 grid, no scroll.
+  // The padding is room for the card shadows: a scrolling box clips them, and the cards look cut off.
   cakesList:
-    "-mx-4 flex snap-x snap-mandatory scroll-px-4 [scrollbar-width:none] gap-2 overflow-x-auto px-4 md:mx-0 md:grid md:grid-cols-2 md:gap-6 md:overflow-visible md:px-0",
+    "-mx-4 -mt-2 -mb-2 flex snap-x snap-mandatory scroll-px-4 [scrollbar-width:none] gap-2 overflow-x-auto px-4 pt-2 pb-4 md:mx-0 md:mt-0 md:mb-0 md:grid md:grid-cols-2 md:gap-6 md:overflow-visible md:px-0 md:pt-0 md:pb-0",
   cakesListDesktop: "lg:grid-cols-4",
   cakesItem: "w-[288px] shrink-0 snap-start md:w-auto",
   // Not in Figma.
@@ -65,8 +67,8 @@ export const styles = defineStyles({
   storyStage: "relative mx-auto h-full max-w-page",
   storyContent: "absolute inset-x-4 bottom-6 flex flex-col gap-2 text-primary-foreground",
   storyContentDesktop: "lg:inset-x-auto lg:bottom-12 lg:left-10 lg:w-[628px]",
-  storyTitle: "text-xl font-bold uppercase",
-  storyTitleDesktop: "lg:text-2xl",
+  storyTitle: "font-display text-[28px] leading-[1.15] font-normal",
+  storyTitleDesktop: "lg:text-4xl lg:leading-[1.15]",
   storyDescription: "text-sm",
 
   // ── Group Order ───────────────────────────────────────────────────────────────────────
@@ -77,8 +79,8 @@ export const styles = defineStyles({
   groupOrderIntro: "flex flex-col gap-4",
   groupOrderLogo: "h-8 w-[162px]",
   groupOrderText: "flex flex-col gap-4",
-  groupOrderTitle: "text-xl font-bold uppercase",
-  groupOrderTitleDesktop: "lg:text-3xl lg:leading-8",
+  groupOrderTitle: "font-display text-[28px] leading-[1.15] font-normal",
+  groupOrderTitleDesktop: "lg:text-4xl lg:leading-[1.15]",
   groupOrderDescription: "text-sm text-muted-foreground",
   groupOrderCta: "w-fit",
   groupOrderImageWrapper: "relative aspect-[5/4] w-full",

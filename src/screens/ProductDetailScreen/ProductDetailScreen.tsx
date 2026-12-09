@@ -75,13 +75,11 @@ function ProductDetail({ product }: ProductDetailProps) {
       <Breadcrumb>{product.name}</Breadcrumb>
 
       <div className={cn(styles.root, styles.rootDesktop)}>
-        <div data-fly-source className={cn(styles.imageWrapper, styles.imageWrapperDesktop)}>
-          <ProductImageLightbox
-            images={product.images}
-            productName={product.name}
-            sizes="(min-width: 1440px) 708px, (min-width: 1024px) 50vw, 100vw"
-          />
-        </div>
+        <ProductImageLightbox
+          images={product.images}
+          productName={product.name}
+          sizes="(min-width: 1440px) 708px, (min-width: 1024px) 50vw, 100vw"
+        />
 
         <div className={cn(styles.details, styles.detailsDesktop)}>
           <ProductPurchaseForm product={product}>
@@ -102,8 +100,10 @@ function ProductDetailSkeleton() {
       </Breadcrumb>
 
       <div aria-hidden className={cn(styles.root, styles.rootDesktop)}>
-        <div className={cn(styles.imageWrapper, styles.imageWrapperDesktop)}>
-          <Skeleton className={styles.skeletonImage} />
+        <div className={cn(styles.gallery, styles.galleryDesktop)}>
+          <div className={styles.imageWrapper}>
+            <Skeleton className={styles.skeletonImage} />
+          </div>
         </div>
 
         <div className={cn(styles.details, styles.detailsDesktop)}>

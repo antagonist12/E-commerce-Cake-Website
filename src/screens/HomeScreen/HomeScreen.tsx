@@ -51,10 +51,10 @@ function HeroSection() {
       />
 
       <div aria-hidden className={styles.heroShadeBottom} />
+      <div aria-hidden className={styles.heroShadeTopMobile} />
 
       <div className={styles.heroStage}>
         <div aria-hidden className={styles.heroShadeTopDesktop} />
-        <div aria-hidden className={styles.heroShadeHeadlineDesktop} />
         <h1 className={cn(styles.heroHeadline, styles.heroHeadlineDesktop)}>
           {/* One sentence per line, each entering a little after the other. */}
           <span className={styles.heroHeadlineLine} style={{ animationDelay: "250ms" }}>
